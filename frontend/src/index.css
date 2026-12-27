@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+/* The colours of the approved screens in reference/screens. */
+@theme {
+  --font-sans: "IBM Plex Sans", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+  --color-ink: #17242b;
+  --color-soft: #3f4f57;
+  --color-muted: #52636b;
+  --color-navy: #12343b;
+  --color-teal: #0b5a66;
+  --color-label: #f2b705;
+  --color-page: #f3f6f7;
+  --color-head: #edf1f2;
+  --color-line: #cfd8dc;
+  --color-row: #e1e7e9;
+  --color-edge: #7c8b92;
+  --color-off: #e6ebed;
+  --color-info: #dceef1;
+  --color-info-ink: #0b4a54;
+  --color-good: #ddefe2;
+  --color-good-ink: #1e5631;
+  --color-wait: #fcebb6;
+  --color-wait-ink: #5c4300;
+  --color-bad: #a3211a;
+}
+
+@layer base {
+  body {
+    @apply bg-page font-sans text-base text-ink;
+  }
+  a {
+    @apply text-teal underline;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-label);
+    outline-offset: 2px;
+  }
+}
