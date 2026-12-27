@@ -100,3 +100,7 @@ These change or extend the specification. The team accepted them with `approved`
 | D-60 | Examination uses The Sleuth Kit and YARA, and does not read disks with our own code. | Laboratories know these tools, and reading a file system correctly is hard. |
 | D-61 | The examiner is a separate program without our settings. | It reads files of suspects, so a fault in it must not reach the server. |
 | D-62 | The custody entry holds a summary and the hash of the result, not the whole result. | A result can have thousands of lines, and the hash is enough to see a change. |
+| D-63 | Hayabusa runs as an unchanged, separate program, and only in the Docker image. | It is a Linux program with its own licence. A fixed SHA-256 makes sure that we always get the same file. |
+| D-64 | When Hayabusa has read a log, its alerts replace ours, except those about guessed passwords. | The shared rules are better known than our own, and two alerts for one event would confuse. |
+| D-65 | The timeline and the indicators are calculated when the page opens, and are not saved. | They always fit the newest results, and no new table is needed. |
+| D-66 | A search adds no custody entry. | It changes nothing, and it does not save a result. |

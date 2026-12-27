@@ -153,6 +153,18 @@ A story is finished only when it meets section 13 of `BUILD_SPEC.md`.
 - A recovered file becomes new evidence with its own hash.
 - A changed result is noticed.
 
+## Release 1.3
+
+**US-30 Understand what files tell** (Should, 8). As an investigator, I want known tools to read emails, histories, logs and macros, so that I see signs of an attack quickly. Added by CR-05.
+- A phishing email shows each sign in a sentence.
+- A Windows log is compared with Sigma rules.
+- Damaged files do not stop the examination.
+- A word is also found in a deleted file.
+
+**US-31 See the whole case** (Should, 5). As an investigator, I want one timeline and links to my other cases, so that I see what happened and what belongs together. Added by CR-05.
+- All examined files are in one list, in the order of time.
+- A link shows only cases that I belong to.
+
 Not planned in detail:
 
 - Plots of case activity

@@ -95,6 +95,6 @@ def read_macros(content: bytes, name: str) -> dict | None:
     """Return None when the document has no macro."""
     document = VBA_Parser(name, data=content)
     try:
-        return explain_macros(document.analyze_macros()) if document.detect_vba_macros() else None
+        return explain_macros(document.analyze_macros()) if document.detect_macros() else None
     finally:
         document.close()

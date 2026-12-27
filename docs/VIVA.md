@@ -84,3 +84,12 @@ Say the answers in your own words. An answer that you only remember will not sur
 54. **Why is the examiner a separate program?** A suspect's file may attack the program that reads it. The examiner gets no password or key in its settings, and is stopped after 200 seconds. It is not a full sandbox.
 55. **How do you know that the examination did not change the evidence?** We copy the file, compare the hash of the copy with the first custody entry, and examine only the copy.
 56. **Did you write the disk reader yourselves?** No. The Sleuth Kit reads the disk. Our part is the safe start, the alerts, the custody entries and the check that a result was not changed.
+
+## The open-source tools and the findings
+
+57. **What did you make, and what did others make?** Others made The Sleuth Kit, YARA, Hayabusa and olevba. We start them safely, turn their output into one form, and join it with custody, a timeline and links between cases. We also wrote the readers for emails and browser histories.
+58. **What is Sigma?** A common format for rules that find attacks in logs. Hayabusa compares each event with its rules. One rule says, for example, that a user was added to the local administrators.
+59. **How do you see that an email is phishing?** We compare the sender with the answer address, the shown name and the real links. We also read the SPF, DKIM and DMARC results and look for attachments that can run. These are signs, not proof.
+60. **Why is a second case shown beside an address?** The same address was found there too, so the cases may be connected. We compare only cases of which you are a member.
+61. **What happens if Hayabusa fails?** The page says that it could not read the log, and our own summary of the log stays.
+62. **Why not use Autopsy?** Autopsy examines much more. But custody, handovers, review and a signed export are not its purpose. CaseTrace joins a small examination with that record.

@@ -22,7 +22,7 @@ In stage 2 the AI opened every main screen in headless Chrome at two widths and 
 
 In stages 3 to 9 the team asked the AI to do all remaining stages without stopping. The AI wrote nearly all of the code, tests and documents of these stages. It ran the tests and the security tools, drove the whole story through the real screens in headless Chrome, and measured the speed on one computer. A separate AI reviewer, which had not written the code, looked for faults (`REVIEW.md`).
 
-After stage 9 the AI also made the Windows installer and CR-04, the examination of disk images. It chose the tools for CR-04 after the project owner asked for something that real laboratories use.
+After stage 9 the AI also made the Windows installer and CR-04, the examination of disk images. It chose the tools for CR-04 after the project owner asked for something that real laboratories use. It did the same for CR-05, which runs Hayabusa and olevba and joins the findings. The AI searched the web to see what known programs offer.
 
 This means that the team has not yet read most of the code. Before the defence, each member should follow `CODE_TOUR.md`, do some of `LEARNING_TASKS.md`, and fill in the two tables below.
 

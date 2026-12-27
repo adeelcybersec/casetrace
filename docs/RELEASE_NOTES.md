@@ -2,6 +2,12 @@
 
 These versions are on branches. Nothing is published or deployed yet. The team decides the date: TO BE FILLED BY THE TEAM.
 
+## 1.3
+
+- **New:** examination explains emails, browser histories, Windows event logs (with Hayabusa and Sigma rules) and Office macros (with olevba) (CR-05).
+- **New:** search inside a file or disk image, one timeline for each case, and links between your cases.
+- **For the administrator:** install the packages again. The Windows installer does it. Examine old files again to see the new reports.
+
 ## 1.2
 
 - **New:** examine a file or a raw disk image, see deleted and disguised files, and recover a file as evidence (CR-04).

@@ -17,6 +17,7 @@ flowchart TD
     cp --> cu
     cp --> ev
     cp --> ex["evidence.examination"]
+    in["evidence.indicators"] --> ti["evidence.timeline"]
     ex --> ev
     ex --> cu
     ex --> st

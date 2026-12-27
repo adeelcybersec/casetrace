@@ -98,3 +98,7 @@ Tick a box only when the work meets section 13 of `BUILD_SPEC.md`. After an inte
 ## Release 1.2
 
 - [x] CR-04 Examine disk images and recover deleted files
+
+## Release 1.3
+
+- [x] CR-05 Run known forensic tools and join their findings
