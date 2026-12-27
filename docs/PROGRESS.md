@@ -14,7 +14,7 @@ Tick a box only when the work meets section 13 of `BUILD_SPEC.md`. After an inte
 - [x] `DEFENCE_1.md`
 - [x] `CLAUDE.md`, `DECISIONS.md`, `AI_USE.md`
 - [x] Own check: requirements, tests, names and scope agree in every file
-- [ ] The team replied `approved`
+- [x] The team replied `approved`
 
 ## Stage 2: front-end prototype
 

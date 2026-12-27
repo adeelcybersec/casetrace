@@ -2,9 +2,9 @@
 
 Small choices made while following `BUILD_SPEC.md`, each with its reason.
 
-## Please confirm
+## Confirmed by the team
 
-These change or extend the specification. Replying `approved` to stage 1 accepts them, unless the team says otherwise.
+These change or extend the specification. The team accepted them with `approved` at the end of stage 1.
 
 | No. | Decision | Reason |
 |---|---|---|
