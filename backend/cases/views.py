@@ -6,7 +6,7 @@ from rest_framework.response import Response
 from config.inputs import checked
 
 from . import services
-from .dashboard import cases_of, search_cases
+from .dashboard import cases_of, search_cases, tasks_of
 from .models import Case
 from .permissions import EVERYONE, LEAD_ONLY, get_case_for
 from .serializers import (
@@ -22,9 +22,8 @@ from .serializers import (
 @api_view(["GET"])
 def dashboard(request):
     cases = cases_of(request.user).exclude(state=Case.State.CLOSED)
-    return Response(
-        {"tasks": [], "open_cases": [case_summary(case, request.user) for case in cases]}
-    )
+    open_cases = [case_summary(case, request.user) for case in cases]
+    return Response({"tasks": tasks_of(request.user), "open_cases": open_cases})
 
 
 @api_view(["GET", "POST"])

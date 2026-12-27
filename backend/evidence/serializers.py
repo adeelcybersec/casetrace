@@ -4,6 +4,7 @@ from rest_framework import serializers
 
 from accounts.serializers import person_data
 from config.inputs import required_text
+from custody.models import Handover
 
 from .models import DigitalFile, Exhibit, HashCheck
 
@@ -59,6 +60,11 @@ class TypedHashInput(serializers.Serializer):
     validate_sha256 = staticmethod(lower_hash)
 
 
+class OutcomeInput(serializers.Serializer):
+    outcome = serializers.ChoiceField(choices=Exhibit.Outcome.choices)
+    note = required_text("Say where the item went, or how it was disposed of.")
+
+
 def check_data(check: HashCheck) -> dict:
     return {
         "id": check.pk,
@@ -84,7 +90,27 @@ def file_data(file: DigitalFile) -> dict:
     }
 
 
+def handover_data(handover: Handover) -> dict:
+    exhibit = handover.exhibit
+    return {
+        "id": handover.pk,
+        "exhibit_id": str(exhibit.pk),
+        "exhibit_number": exhibit.number,
+        "make_model": exhibit.make_model,
+        "seal_number": exhibit.seal_number,
+        "case_id": exhibit.case_id,
+        "case_number": exhibit.case.number,
+        "sender": person_data(handover.sender),
+        "receiver": person_data(handover.receiver),
+        "purpose": handover.purpose,
+        "state": handover.state,
+        "reason": handover.reason,
+        "sent_at": handover.sent_at,
+    }
+
+
 def exhibit_data(exhibit: Exhibit) -> dict:
+    pending = exhibit.handovers.filter(state=Handover.State.PENDING).first()
     fields = ("kind", "make_model", "serial_number", "received_from", "condition")
     fields += ("seal_number", "storage_place", "held_since", "outcome_note")
     return {field: getattr(exhibit, field) for field in fields} | {
@@ -94,5 +120,5 @@ def exhibit_data(exhibit: Exhibit) -> dict:
         "holder": person_data(exhibit.holder),
         "outcome": exhibit.outcome or None,
         "files": [file_data(file) for file in exhibit.files.all()],
-        "pending_handover": None,
+        "pending_handover": handover_data(pending) if pending else None,
     }

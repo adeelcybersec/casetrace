@@ -16,6 +16,7 @@ from .models import DigitalFile, Exhibit
 from .serializers import (
     ExhibitInput,
     FileInput,
+    OutcomeInput,
     OutsideFileInput,
     TypedHashInput,
     check_data,
@@ -103,3 +104,10 @@ def local_file(request, token):
     except FileNotFoundError as error:
         raise NotFound("The stored file is missing. Tell the case lead.") from error
     return FileResponse(file, as_attachment=True, filename=link["name"], content_type=kind)
+
+
+@api_view(["POST"])
+def outcome(request, exhibit_id):
+    exhibit_for(request.user, exhibit_id, EVERYONE)
+    services.record_outcome(exhibit_id, request.user, **checked(OutcomeInput, request))
+    return Response(exhibit_data(exhibit_for(request.user, exhibit_id, EVERYONE)))

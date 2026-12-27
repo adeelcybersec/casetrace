@@ -12,7 +12,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from cases.models import Case
 from cases.permissions import ACTIVE_STATES, lock_case, require_state
 from config.errors import Conflict, SaveFailed
-from custody.models import CustodyEntry
+from custody.models import CustodyEntry, Handover
 from custody.services import append_entry, person
 
 from . import storage
@@ -172,6 +172,27 @@ def require_holder(exhibit: Exhibit, user) -> None:
         raise PermissionDenied("Only the holder of this item can do this.")
 
 
-def require_no_outcome(exhibit: Exhibit) -> None:
+def require_free(exhibit: Exhibit) -> None:
+    """An item can move or get an outcome only when neither has happened or is waiting."""
     if exhibit.outcome:
         raise Conflict("This item already has an outcome.")
+    if exhibit.handovers.filter(state=Handover.State.PENDING).exists():
+        raise Conflict("A handover of this item is still waiting.")
+
+
+@transaction.atomic
+def record_outcome(exhibit_id, user, *, outcome, note) -> Exhibit:
+    """Record what finally happened to an item. It can never be changed."""
+    case_id = Exhibit.objects.get(pk=exhibit_id).case_id
+    case = lock_case(case_id)
+    exhibit = Exhibit.objects.get(pk=exhibit_id)  # read again, now that the case is locked
+    require_holder(exhibit, user)
+    require_state(case, *ACTIVE_STATES)
+    require_free(exhibit)
+    exhibit.outcome, exhibit.outcome_note = outcome, note
+    exhibit.outcome_at = timezone.now()
+    exhibit.save()
+    details = {"exhibit_id": str(exhibit.pk), "exhibit": exhibit.number}
+    details |= {"outcome": outcome, "note": note}
+    append_entry(case_id=case_id, action="OUTCOME_RECORDED", actor=user, details=details)
+    return exhibit

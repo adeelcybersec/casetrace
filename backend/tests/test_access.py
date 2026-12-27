@@ -5,6 +5,7 @@ import re
 import pytest
 
 from config import urls
+from custody.handovers import send_handover
 
 from .conftest import Browser, make_user
 
@@ -24,6 +25,12 @@ ADDRESSES = [
     ("POST", "exhibits/{exhibit}/outside-files", {L, I}),
     ("POST", "files/{file}/hash-checks", {L, I, R}),
     ("GET", "files/{file}/link", {L, I, R}),
+    # Being the holder, sender or receiver is a rule about one item, not about a role.
+    ("POST", "exhibits/{exhibit}/outcome", {L, I, R}),
+    ("POST", "exhibits/{exhibit}/handovers", {L, I, R}),
+    ("POST", "handovers/{handover}/reject", {L, I, R}),
+    ("POST", "handovers/{handover}/accept", {R}),
+    ("POST", "handovers/{handover}/cancel", {I}),
 ]
 NOT_ABOUT_ONE_CASE = {
     "me",
@@ -32,13 +39,21 @@ NOT_ABOUT_ONE_CASE = {
     "users/{user}",
     "dashboard",
     "cases",
+    "handovers",
     "local-files/<str:token>",
 }
 
 
 @pytest.fixture
 def ids(team, phone):
-    return {"case": team.case.pk, "exhibit": phone.pk, "file": phone.files.get().pk}
+    handover = send_handover(phone.pk, team.ali, receiver=team.hina.pk, purpose="Review")
+    file = phone.files.get()
+    return {
+        "case": team.case.pk,
+        "exhibit": phone.pk,
+        "file": file.pk,
+        "handover": handover.pk,
+    }
 
 
 def request_as(user, method, address):

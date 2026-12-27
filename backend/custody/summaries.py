@@ -6,14 +6,22 @@ SENTENCES = {
     "EXHIBIT_REGISTERED": "{exhibit} registered, seal {seal_number}",
     "FILE_ADDED": "{file} added: {name}",
     "HASH_CHECKED": "{file} hash checked, {result}",
+    "HANDOVER_ACCEPTED": "{exhibit} handed from {from[name]} to {to[name]}",
+    "OUTCOME_RECORDED": "{exhibit} {outcome_text} {note}",
     "CASE_REOPENED": "Case reopened: {reason}",
 }
 
 
+OUTCOMES = {"RETURNED": "returned to", "KEPT": "kept in", "DISPOSED": "disposed of by"}
+
+
 def summary(entry) -> str:
     try:
-        result = "it matches" if entry.details.get("matches") else "it does not match"
-        return SENTENCES[entry.action].format(**{"result": result} | entry.details)
+        words = {
+            "result": "it matches" if entry.details.get("matches") else "it does not match",
+            "outcome_text": OUTCOMES.get(entry.details.get("outcome")),
+        }
+        return SENTENCES[entry.action].format(**words | entry.details)
     except (KeyError, TypeError, AttributeError):
         # Someone changed the entry in the database. The page must still open and show this.
         return f"{entry.action} (this entry cannot be read)"
