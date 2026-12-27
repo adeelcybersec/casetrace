@@ -96,3 +96,4 @@ These change or extend the specification. The team accepted them with `approved`
 | D-56 | The reminder command is started from outside, for example by cron. | A job system would be another package to install and explain. |
 | D-57 | The full check also compares the evidence tables with the entries. | A technician could change only a table, and the server would then sign wrong details in the PDF or export. |
 | D-58 | The addresses of allauth for a logged-in account are closed. | We do not use them, and one could set a password without an emailed link. |
+| D-59 | The Windows installer carries the Docker images and needs Docker Desktop. | It runs the same image that we tested, and adds no package. |

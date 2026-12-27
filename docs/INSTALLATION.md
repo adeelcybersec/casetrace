@@ -35,6 +35,20 @@ docker exec -it casetrace python manage.py createsuperuser
 
 Open http://localhost:8001. While `EMAIL_HOST` is empty, `docker logs casetrace` shows the emails with their links. `seed_demo` does not work here, because it is only for development. The volume `casetrace-data` holds the files and the signing key.
 
+### With the Windows installer
+
+`CaseTrace-Setup-1.1.0.exe` does the steps above for you. It needs Docker Desktop, and it is for one computer only.
+
+1. Run the setup file. It is not signed, so Windows may warn you about an unknown publisher.
+2. At the end, choose "Create an administrator" and type an email and a password.
+3. Open CaseTrace from the desktop. The address is http://localhost:8001.
+
+The Start menu also has "Show emails" (for the links that confirm an account) and "Stop CaseTrace". The secrets are made on your computer, in `%LOCALAPPDATA%\Programs\CaseTrace\.env`. Keep that file, because the database only opens with its password.
+
+Uninstalling keeps the cases, the files, the signing key and `.env`. To delete the cases too, which cannot be undone, run `docker volume rm casetrace-app_postgres casetrace-app_data` after uninstalling.
+
+To build the setup file, install Inno Setup 6, commit your work, and run `installer\build.ps1`.
+
 ## 3. Before other people use it
 
 - **HTTPS.** Without `DJANGO_DEBUG`, login cookies are sent only over HTTPS. Put a server such as Caddy or nginx in front, let it send `X-Forwarded-Proto`, and set `DJANGO_BEHIND_PROXY=1`. Do not set this without such a server, because a visitor could then lie about their address.

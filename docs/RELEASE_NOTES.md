@@ -6,6 +6,7 @@ These versions are on branches. Nothing is published or deployed yet. The team d
 
 - **New:** the receiver of an item gets one email if the handover has waited 24 hours, and the dashboard says so (CR-01).
 - **Changed:** Django 5.2 and REST Framework 3.18 (CR-02).
+- **New:** a Windows installer for one computer. It needs Docker Desktop. See `INSTALLATION.md`.
 - **For the administrator:** install the packages again, run `python manage.py migrate`, and run `python manage.py send_reminders` every hour.
 
 ## 1.0
