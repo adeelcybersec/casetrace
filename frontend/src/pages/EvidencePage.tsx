@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { useParams } from "react-router";
-import { cancelHandover, describeOutcome, getCase, getExhibit } from "../api";
+import { cancelHandover, describeOutcome, getCase, getExhibit, getFileLink } from "../api";
 import { Button } from "../components/Button";
 import { formatTime } from "../components/format";
 import { useMe } from "../components/Layout";
@@ -8,16 +8,22 @@ import { Loaded } from "../components/Loaded";
 import { ErrorMessage, EvidenceTag, Facts, Message, PageHeader, Panel, Section } from "../components/Parts";
 import { useAction } from "../components/useAction";
 import { useLoad } from "../components/useLoad";
-import type { Exhibit, Handover } from "../types";
+import type { DigitalFile, Exhibit, Handover } from "../types";
 import { AddFileForm, HandOverForm, OutcomeForm, OutsideFileForm } from "./EvidenceForms";
 import { FileCard } from "./FileCard";
+
+function Photo({ file }: { file: DigitalFile }) {
+  const link = useLoad(useCallback(() => getFileLink(file.id), [file.id]));
+  if (!link.data) return <>Photo of the item: {file.name}</>;
+  return <img src={link.data} alt={`Photo of the item: ${file.name}`} className="max-h-full max-w-full rounded" />;
+}
 
 function ItemFacts({ exhibit }: { exhibit: Exhibit }) {
   const photo = exhibit.files.find((file) => file.kind === "PHOTO");
   return (
     <Panel className="flex flex-wrap gap-7">
       <div className="flex aspect-4/3 w-60 items-center justify-center rounded-lg bg-off p-3 text-center text-[15px] text-soft">
-        {photo ? `Photo of the item: ${photo.name}` : "Photo of the item"}
+        {photo ? <Photo file={photo} /> : "Photo of the item"}
       </div>
       <div className="flex-[1_1_340px]">
         <Facts
@@ -117,7 +123,7 @@ export function EvidencePage() {
               {form === "outside" && <OutsideFileForm exhibitId={id} close={close} />}
               {files.length ? (
                 files.map((file) => (
-                  <FileCard key={file.id} file={file} exhibitId={id} canCheck={!["DRAFT", "CLOSED"].includes(detail.state)} canType={detail.my_role !== "REVIEWER"} reload={state.reload} />
+                  <FileCard key={file.id} file={file} canCheck={!["DRAFT", "CLOSED"].includes(detail.state)} canType={detail.my_role !== "REVIEWER"} reload={state.reload} />
                 ))
               ) : (
                 <Panel>No files yet.</Panel>

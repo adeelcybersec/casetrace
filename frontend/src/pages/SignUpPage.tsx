@@ -3,13 +3,13 @@ import { Link } from "react-router";
 import { signUp } from "../api";
 import { Button } from "../components/Button";
 import { TextField } from "../components/Fields";
-import { Message } from "../components/Parts";
+import { ErrorMessage, Message } from "../components/Parts";
 import { useAction } from "../components/useAction";
 import { AuthFrame } from "./AuthFrame";
 import { readForm, text } from "../components/formText";
 
 export function SignUpPage() {
-  const { run, busy, fields } = useAction();
+  const { run, busy, error, fields } = useAction();
   const [sentTo, setSentTo] = useState("");
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -33,6 +33,7 @@ export function SignUpPage() {
       <form onSubmit={submit} className="flex flex-col gap-5" noValidate>
         <TextField name="email" label="Email" type="email" autoComplete="email" error={fields.email} />
         <TextField name="password" label="Password, at least 12 characters" type="password" autoComplete="new-password" error={fields.password} />
+        {!Object.keys(fields).length && <ErrorMessage error={error} />}
         <Button type="submit" disabled={busy}>
           Create account
         </Button>

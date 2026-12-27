@@ -1,27 +1,17 @@
 import type { FormEvent } from "react";
-import { Link, useNavigate } from "react-router";
-import { login, loginWithGoogle, resetStore } from "../api";
+import { Link, useNavigate, useSearchParams } from "react-router";
+import { login, loginWithGoogle } from "../api";
 import { Button } from "../components/Button";
 import { TextField } from "../components/Fields";
+import { Message } from "../components/Parts";
 import { useAction } from "../components/useAction";
 import { AuthFrame } from "./AuthFrame";
 import { readForm, text } from "../components/formText";
 
-function PrototypeHelp() {
-  return (
-    <div className="rounded-lg bg-head p-4 text-sm leading-normal text-soft">
-      <strong>Prototype with invented data.</strong> Log in as sana, ali, bilal, hina or omar, followed by
-      @example.com. The password is sample-password.
-      <button type="button" className="block min-h-11 cursor-pointer underline" onClick={resetStore}>
-        Put the sample data back
-      </button>
-    </div>
-  );
-}
-
 export function LoginPage() {
   const navigate = useNavigate();
   const { run, busy, error } = useAction();
+  const googleFailed = useSearchParams()[0].get("error") === "google";
 
   function submit(event: FormEvent<HTMLFormElement>) {
     const form = readForm(event);
@@ -33,7 +23,8 @@ export function LoginPage() {
 
   return (
     <AuthFrame title="Log in">
-      <Button look="plain" disabled={busy} onClick={() => run(() => loginWithGoogle().then(() => navigate("/")))}>
+      {googleFailed && <Message look="wait">Google login did not work. Try again, or use your email.</Message>}
+      <Button look="plain" disabled={busy} onClick={() => run(loginWithGoogle)}>
         Continue with Google
       </Button>
       <div className="flex items-center gap-3 text-sm text-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
@@ -52,7 +43,6 @@ export function LoginPage() {
       <p className="text-[15px] text-muted">
         New here? <Link to="/signup">Create an account</Link>
       </p>
-      <PrototypeHelp />
     </AuthFrame>
   );
 }

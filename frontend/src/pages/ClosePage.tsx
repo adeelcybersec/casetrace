@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 import { useParams } from "react-router";
-import { closeCase, getCase, getClosing } from "../api";
+import { closeCase, exportAddress, getCase, getClosing } from "../api";
 import { Button } from "../components/Button";
 import { Loaded } from "../components/Loaded";
 import { Check, ErrorMessage, Message, PageHeader, Panel } from "../components/Parts";
@@ -54,7 +54,12 @@ export function ClosePage() {
             <PageHeader title="Close the case and export" back={[{ to: "/cases", text: "Cases" }, { to: `/cases/${id}`, text: detail.number }]}>
               The signed file lets a lawyer or examiner check the record on their own computer.
             </PageHeader>
-            {closed && <Message look="good">This case is closed. The real file download is built in stage 7.</Message>}
+            {closed && <Message look="good">This case is closed.</Message>}
+            {closed && (
+              <div>
+                <Button onClick={() => window.location.assign(exportAddress(id))}>Download the signed file</Button>
+              </div>
+            )}
             <Lists closing={closing} ready={ready} />
             <Panel>
               <div className="text-[15px] text-soft">Key fingerprint. Send this separately from the file, for example by phone.</div>
@@ -63,7 +68,10 @@ export function ClosePage() {
             <ErrorMessage error={error} />
             {!closed && (
               <div className="flex flex-wrap items-center gap-4">
-                <Button disabled={busy || !ready} onClick={() => run(() => closeCase(id).then(state.reload))}>
+                <Button disabled={busy || !ready} onClick={() => run(() => closeCase(id).then(() => {
+                    window.location.assign(exportAddress(id));
+                    state.reload();
+                  }))}>
                   Close case and download
                 </Button>
                 <span className="text-[15px] text-soft">A closed case can be reopened only with a reason.</span>

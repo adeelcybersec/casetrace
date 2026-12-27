@@ -1,6 +1,6 @@
 import { useCallback, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import { approveReport, getCase, getExhibits, getReport, returnReport } from "../api";
+import { approveReport, getCase, getExhibits, getPdfLink, getReport, returnReport } from "../api";
 import { Button } from "../components/Button";
 import { TextArea } from "../components/Fields";
 import { REPORT_STATES } from "../components/format";
@@ -110,12 +110,17 @@ function Checks({ checks }: { checks: ReportChecks }) {
 }
 
 function Result({ report, detail }: { report: Report; detail: CaseDetail }) {
+  const { run, busy, error } = useAction();
   const lead = detail.people.find((one) => one.role === "LEAD");
   if (report.state !== "APPROVED") return <p>This version was returned.</p>;
   return (
     <div className="flex flex-col gap-3">
       <strong className="text-good-ink">Version {report.version} is approved.</strong>
       <span>{lead?.name} can now close the case.</span>
+      <Button look="plain" disabled={busy} onClick={() => run(() => getPdfLink(report.id).then((link) => window.location.assign(link)))}>
+        Download the PDF
+      </Button>
+      <ErrorMessage error={error} />
       <Link to={`/cases/${detail.id}`}>Go to the case</Link>
     </div>
   );

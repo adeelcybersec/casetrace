@@ -69,12 +69,13 @@ export function PasswordForgottenPage() {
 }
 
 export function PasswordResetPage() {
+  const { key = "" } = useParams();
   return (
     <OneStepPage
       title="Choose a new password"
       button="Save password"
       done="Your new password is saved."
-      work={(form) => resetPassword(text(form, "password"))}
+      work={(form) => resetPassword(key, text(form, "password"))}
     >
       {(fields) => (
         <TextField name="password" label="New password, at least 12 characters" type="password" error={fields.password} />

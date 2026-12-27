@@ -62,7 +62,7 @@ export function AddNoteForm({ caseId, exhibits, close }: { caseId: number; exhib
           <SelectField name="exhibit" label="Evidence (optional)">
             <option value="">None</option>
             {exhibits.map((one) => (
-              <option key={one.id} value={one.number}>
+              <option key={one.id} value={one.id}>
                 {one.number} {one.make_model}
               </option>
             ))}

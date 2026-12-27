@@ -3,4 +3,4 @@ export * from "./cases";
 export * from "./evidence";
 export * from "./handovers";
 export * from "./reports";
-export { ApiError, resetStore } from "./store";
+export { ApiError } from "./http";

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { checkHash } from "../api";
+import { checkHash, getFileLink } from "../api";
 import { Button } from "../components/Button";
 import { TextField } from "../components/Fields";
 import { formatSize } from "../components/format";
@@ -20,14 +20,13 @@ function Hash({ label, value }: { label: string; value: string }) {
 
 interface FileCardProps {
   file: DigitalFile;
-  exhibitId: string;
   canCheck: boolean;
   /** A reviewer may check a stored file, but may not type a hash. */
   canType: boolean;
   reload: () => void;
 }
 
-export function FileCard({ file, exhibitId, canCheck, canType, reload }: FileCardProps) {
+export function FileCard({ file, canCheck, canType, reload }: FileCardProps) {
   const [typing, setTyping] = useState(false);
   const { run, busy, error } = useAction();
   const outside = file.kind === "OUTSIDE";
@@ -62,7 +61,7 @@ export function FileCard({ file, exhibitId, canCheck, canType, reload }: FileCar
           title="Record a new hash"
           button="Compare"
           close={close}
-          save={(form) => checkHash(exhibitId, file.id, text(form, "sha256"), text(form, "reason"))}
+          save={(form) => checkHash(file.id, text(form, "sha256"), text(form, "reason"))}
         >
           {(fields) => (
             <>
@@ -72,13 +71,18 @@ export function FileCard({ file, exhibitId, canCheck, canType, reload }: FileCar
           )}
         </InlineForm>
       )}
-      {canCheck && !typing && (!outside || canType) && (
-        <div>
-          <Button look="plain" disabled={busy} onClick={() => (outside ? setTyping(true) : run(() => checkHash(exhibitId, file.id).then(reload)))}>
+      <div className="flex flex-wrap gap-3">
+        {!outside && (
+          <Button look="plain" disabled={busy} onClick={() => run(() => getFileLink(file.id).then((link) => window.location.assign(link)))}>
+            Download
+          </Button>
+        )}
+        {canCheck && !typing && (!outside || canType) && (
+          <Button look="plain" disabled={busy} onClick={() => (outside ? setTyping(true) : run(() => checkHash(file.id).then(reload)))}>
             {outside ? "Record a new hash" : "Check the file now"}
           </Button>
-        </div>
-      )}
+        )}
+      </div>
     </Panel>
   );
 }
