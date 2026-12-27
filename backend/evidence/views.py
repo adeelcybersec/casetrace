@@ -13,7 +13,8 @@ from config.errors import Conflict
 from config.inputs import checked
 
 from . import services, storage
-from .examination import examine_file, recover_file
+from .examination import examine_file, recover_file, search_file
+from .indicators import linked_indicators
 from .models import DigitalFile, Examination, Exhibit
 from .timeline import case_timeline
 from .serializers import (
@@ -23,6 +24,7 @@ from .serializers import (
     OutsideFileInput,
     RecoverInput,
     TypedHashInput,
+    WordsInput,
     check_data,
     examination_data,
     exhibit_data,
@@ -103,6 +105,18 @@ def examination(request, file_id):
         raise Conflict("This file was not examined yet.")
     last.file = file  # it already knows the case and the role of this person
     return Response(examination_data(last))
+
+
+@api_view(["POST"])
+def search(request, file_id):
+    file = file_for(request.user, file_id, EVERYONE)
+    return Response(search_file(file, checked(WordsInput, request)["words"]))
+
+
+@api_view(["GET"])
+def indicators(request, case_id):
+    get_case_for(request.user, case_id, EVERYONE)
+    return Response(linked_indicators(case_id, request.user))
 
 
 @api_view(["GET"])

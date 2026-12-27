@@ -106,6 +106,12 @@ def examine_file(file: DigitalFile, user) -> Examination:
     return examination
 
 
+def search_file(file: DigitalFile, words: str) -> list[dict]:
+    """Search inside a file or a disk image. This changes nothing, so it adds no entry."""
+    with checked_copy(file) as path:
+        return json.loads(run_examiner("search", path, file.name, words))
+
+
 def recover_file(file: DigitalFile, user, *, number: int) -> DigitalFile:
     """Take one file out of an examined image, and add it to the evidence with its own hash."""
     require_state(file.case, Case.State.OPEN)

@@ -158,7 +158,12 @@ export function CasePage() {
             )}
             {form === "person" && <AddPersonForm detail={detail} close={close} />}
             {form === "reopen" && <ReopenForm caseId={id} close={close} />}
-            <Section title="Evidence" action={canWork && <LinkButton look="plain" to={`/cases/${id}/register`}>Register evidence</LinkButton>}>
+            <Section title="Evidence" action={
+                <div className="flex flex-wrap gap-3">
+                  <LinkButton look="plain" to={`/cases/${id}/findings`}>Findings</LinkButton>
+                  {canWork && <LinkButton look="plain" to={`/cases/${id}/register`}>Register evidence</LinkButton>}
+                </div>
+              }>
               <EvidenceTable exhibits={exhibits} />
             </Section>
             <Section title="Notes and findings" action={canWork && !form && <Button look="plain" onClick={() => setForm("note")}>Add note</Button>}>

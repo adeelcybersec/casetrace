@@ -36,6 +36,8 @@ ADDRESSES = [
     ("POST", "handovers/{handover}/accept", {R}),
     ("POST", "handovers/{handover}/cancel", {I}),
     ("GET", "cases/{case}/timeline", {L, I, R}),
+    ("GET", "cases/{case}/indicators", {L, I, R}),
+    ("POST", "files/{file}/search", {L, I, R}),
     ("GET", "cases/{case}/notes", {L, I, R}),
     ("POST", "cases/{case}/notes", {L, I}),
     ("GET", "cases/{case}/reports", {L, I, R}),

@@ -1,6 +1,7 @@
 """Examine one evidence file. This runs as a separate program, never inside the server.
 
     python -I examine.py list <file> <name>              prints the result as JSON
+    python -I examine.py search <file> <name> <words>    prints the files that hold the words
     python -I examine.py extract <file> <start> <inode>  prints the content of one file inside
 
 An evidence file comes from a suspect, so it may be made to attack the program that reads it.
@@ -12,12 +13,14 @@ import io
 import json
 import sqlite3
 import struct
+import subprocess  # nosec B404
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
 import pytsk3
 import yara
+from oletools.olevba import OlevbaBaseException
 from PIL import Image
 
 # The option -I hides the folder of this program, so that nothing strange is loaded from it.
@@ -25,8 +28,10 @@ sys.path.append(str(Path(__file__).parent))
 import read_browser  # noqa: E402
 import read_email  # noqa: E402
 import read_events  # noqa: E402
+import run_tools  # noqa: E402
 
 MAX_FILES = 2000
+MAX_MATCHES = 200
 MAX_CONTENT = 50 * 1024 * 1024
 TOO_LARGE = "Larger than 50 MB, so its content was not examined."
 RULES = yara.compile(str(Path(__file__).with_name("rules.yar")))
@@ -48,6 +53,7 @@ KINDS = [
     (b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1", "Old Office document", ()),
 ]
 BROKEN = (ValueError, LookupError, TypeError, AttributeError, OSError, RuntimeError)
+OFFICE = ("ZIP archive or Office document", "Old Office document")
 PHOTOS = ("JPEG picture", "PNG picture")
 CAMERA_TAGS = {"camera": (271, 272), "taken": (36867,)}  # numbers from the EXIF standard
 EXIF_PART, GPS_PART = 0x8769, 0x8825
@@ -104,13 +110,17 @@ def report_of(content: bytes, kind: str, name: str) -> dict | None:
     try:
         if kind == "Windows event log":
             found = read_events.read(content)
+            if run_tools.has_hayabusa():
+                found = run_tools.add_hayabusa(found, run_tools.run_hayabusa(content))
         elif kind == "SQLite database":
             found = read_browser.read(content)
+        elif kind in OFFICE:
+            found = run_tools.read_macros(content, name)
         elif not kind and read_email.fits(content, name):
             found = read_email.read(content)
         else:
             return None
-    except (*BROKEN, sqlite3.Error):
+    except (*BROKEN, sqlite3.Error, subprocess.SubprocessError, OlevbaBaseException):
         return {"title": "Damaged file", "facts": [], "events": [], "alerts": []}
     return cleaned(found) if found else None
 
@@ -237,12 +247,46 @@ def examine(path: str, name: str) -> dict:
     image = pytsk3.Img_Info(path)
     systems = open_parts(image)
     files, complete = files_in_image(systems) if systems else ([single_file(path, name)], True)
+    tools = [f"The Sleuth Kit {pytsk3.TSK_VERSION_STR}", f"YARA {yara.YARA_VERSION}", "olevba"]
+    tools += ["Hayabusa with Sigma rules"] if run_tools.has_hayabusa() else []
     return {
-        "tools": f"The Sleuth Kit {pytsk3.TSK_VERSION_STR}, YARA {yara.YARA_VERSION}",
+        "tools": ", ".join(tools),
         "disk_image": bool(systems),
         "complete": complete,
         "files": files,
     }
+
+
+def places_of(content: bytes, words: str) -> list[int]:
+    """Look for the words as normal text and as the two-byte text that Windows uses."""
+    small = content.lower()
+    forms = {words.lower().encode("utf-8"), words.lower().encode("utf-16-le")}
+    return [place for form in forms if (place := small.find(form)) >= 0]
+
+
+def search(path: str, name: str, words: str) -> list[dict]:
+    """Find the files that hold the words, also deleted files."""
+    systems, matches = open_parts(pytsk3.Img_Info(path)), []
+    if systems:
+        found = (one for _, system in systems for one in walk(system.open_dir("/"), "/", set()))
+        files = ((where, entry.info.meta.size, entry.read_random) for where, _, entry in found)
+    else:
+        content = Path(path).read_bytes()[:MAX_CONTENT]
+        files = [(name, len(content), lambda start, size: content[start : start + size])]
+    for where, size, read in files:
+        if not 0 < size <= MAX_CONTENT:
+            continue
+        try:
+            content = read(0, size)
+        except OSError:
+            continue  # the disk has used the space of this deleted file again
+        for place in places_of(content, words)[:1]:
+            near = content[max(0, place - 60) : place + 140].replace(b"\x00", b"")
+            text = "".join(one if one.isprintable() else " " for one in clean(near))
+            matches.append({"path": where, "text": text})
+        if len(matches) == MAX_MATCHES:
+            break
+    return matches
 
 
 def extract(path: str, start: str, inode: str) -> bytes:
@@ -259,4 +303,4 @@ if __name__ == "__main__":
     if action == "extract":
         sys.stdout.buffer.write(extract(*values))
     else:
-        print(json.dumps(examine(*values)))
+        print(json.dumps(search(*values) if action == "search" else examine(*values)))

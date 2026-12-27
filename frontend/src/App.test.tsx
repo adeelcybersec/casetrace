@@ -218,7 +218,7 @@ describe("case", () => {
 });
 
 describe("examination", () => {
-  const found = { size: 60, created: "", modified: "2026-11-28T22:47:10+00:00", sha256: "a".repeat(64), kind: "", disguised: false, photo: {}, rules: [], note: "" };
+  const found = { size: 60, created: "", modified: "2026-11-28T22:47:10+00:00", sha256: "a".repeat(64), kind: "", disguised: false, photo: {}, rules: [], report: null, note: "" };
   const result = {
     file_number: "E01-F1",
     file_name: "usb.dd",
@@ -266,6 +266,24 @@ describe("examination", () => {
     open("/files/f1/examination");
     await screen.findByText("/plan.txt");
     expect(screen.queryByRole("button", { name: /Recover/ })).toBeNull();
+  });
+});
+
+describe("findings", () => {
+  const line = { time: "2026-11-28T09:06:00+00:00", clock: "UTC", file_id: "f1", file: "E01-F1", path: "/History" };
+
+  test("an indicator of another case is shown, and the timeline can be filtered", async () => {
+    serve({
+      "GET /api/me": me(ali),
+      "GET /api/cases/1/indicators": [{ kind: "IP address", value: "203.0.113.77", files: ["E01-F1"], cases: [{ id: 2, number: "CT-2026-0002" }] }],
+      "GET /api/cases/1/timeline": { complete: true, lines: [{ ...line, text: "Visited a bank" }, { ...line, text: "Downloaded viewer.exe" }] },
+    });
+    open("/cases/1/findings");
+    await screen.findByText(/1 of these also appear in another case/);
+    expect(screen.getByRole("link", { name: "CT-2026-0002" })).toBeTruthy();
+    await user.type(screen.getByLabelText("Show only lines with"), "viewer");
+    expect(screen.queryByText("Visited a bank")).toBeNull();
+    expect(screen.getByText("Downloaded viewer.exe")).toBeTruthy();
   });
 });
 

@@ -1,4 +1,4 @@
-import type { DigitalFile, Examination, Exhibit, ExhibitFields, Outcome } from "../types";
+import type { DigitalFile, Examination, Exhibit, ExhibitFields, FoundWords, Indicator, Outcome, Timeline } from "../types";
 import { ApiError, formData, get, post } from "./http";
 
 const MAX_FILE = 500 * 1024 * 1024;
@@ -31,6 +31,10 @@ export const checkHash = (fileId: string, sha256 = "", reason = "") =>
 
 export const getExamination = (fileId: string) => get<Examination>(`files/${fileId}/examination`);
 export const examineFile = (fileId: string) => post<Examination>(`files/${fileId}/examination`);
+
+export const searchFile = (fileId: string, words: string) => post<FoundWords[]>(`files/${fileId}/search`, { words });
+export const getTimeline = (caseId: string) => get<Timeline>(`cases/${caseId}/timeline`);
+export const getIndicators = (caseId: string) => get<Indicator[]>(`cases/${caseId}/indicators`);
 
 /** Take one file out of the image. The server adds it to the evidence and gives it a number. */
 export const recoverFile = (fileId: string, number: number) => post<DigitalFile>(`files/${fileId}/recoveries`, { number });

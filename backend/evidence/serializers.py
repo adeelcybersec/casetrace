@@ -65,6 +65,15 @@ class OutcomeInput(serializers.Serializer):
     note = required_text("Say where the item went, or how it was disposed of.")
 
 
+class WordsInput(serializers.Serializer):
+    words = required_text("Enter at least three letters.", max_length=100)
+
+    def validate_words(self, value: str) -> str:
+        if len(value) < 3:
+            raise serializers.ValidationError("Enter at least three letters.")
+        return value
+
+
 class RecoverInput(serializers.Serializer):
     number = serializers.IntegerField(min_value=0, max_value=MAX_SIZE)
 

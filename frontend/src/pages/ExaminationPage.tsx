@@ -1,16 +1,18 @@
-import { useCallback, useState } from "react";
+import { useCallback, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router";
-import { getExamination, recoverFile } from "../api";
+import { getExamination, recoverFile, searchFile } from "../api";
 import { Button } from "../components/Button";
+import { TextField } from "../components/Fields";
+import { readForm, text } from "../components/formText";
 import { count, formatDiskTime, formatExactTime, formatSize } from "../components/format";
 import { Loaded } from "../components/Loaded";
 import { Check, ErrorMessage, Facts, Message, PageHeader, Panel, Section } from "../components/Parts";
 import { Table } from "../components/Table";
 import { useAction } from "../components/useAction";
 import { useLoad } from "../components/useLoad";
-import type { Examination, FoundFile } from "../types";
+import type { Examination, FoundFile, FoundWords } from "../types";
 
-const hasAlert = (file: FoundFile) => file.disguised || file.rules.length > 0;
+const hasAlert = (file: FoundFile) => file.disguised || file.rules.length > 0 || Boolean(file.report?.alerts.length);
 
 const FILTERS: [string, (file: FoundFile) => boolean][] = [
   ["All", () => true],
@@ -37,8 +39,9 @@ function Details({ file }: { file: FoundFile }) {
         {file.kind || "Kind not known"}
         {file.disguised && ", but the name hides this"}
       </span>
-      {file.rules.map((one) => (
-        <span key={one.rule} className="font-semibold text-bad">
+      {file.report && <span className="font-semibold">{file.report.title}</span>}
+      {[...file.rules, ...(file.report?.alerts ?? [])].map((one) => (
+        <span key={one.meaning} className="font-semibold text-bad">
           {one.meaning}
           {one.technique && ` (${one.technique})`}
         </span>
@@ -105,6 +108,65 @@ function Files({ fileId, result }: { fileId: string; result: Examination }) {
   );
 }
 
+/** What each email, history, log or document tells. */
+function Reports({ files }: { files: FoundFile[] }) {
+  const told = files.filter((file) => file.report?.facts.length);
+  if (!told.length) return null;
+  return (
+    <Section title="What the files tell">
+      {told.map((file) => (
+        <Panel key={file.path}>
+          <details>
+            <summary className="min-h-11 cursor-pointer content-center font-semibold wrap-anywhere">
+              {file.report?.title}: {file.path}
+            </summary>
+            <dl className="mt-3 flex flex-col gap-2">
+              {file.report?.facts.map(([label, value], index) => (
+                <div key={index} className="flex flex-wrap gap-x-4">
+                  <dt className="w-44 text-[15px] text-muted">{label}</dt>
+                  <dd className="min-w-0 flex-1 wrap-anywhere">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </details>
+        </Panel>
+      ))}
+    </Section>
+  );
+}
+
+function SearchInside({ fileId }: { fileId: string }) {
+  const [found, setFound] = useState<FoundWords[] | null>(null);
+  const { run, busy, error, fields } = useAction();
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    const words = text(readForm(event), "words");
+    void run(async () => setFound(await searchFile(fileId, words)));
+  }
+
+  return (
+    <Section title="Search inside">
+      <form onSubmit={submit} className="flex flex-wrap items-end gap-3" noValidate>
+        <div className="flex-[1_1_260px]">
+          <TextField name="words" label="Words in any file, also deleted ones" error={fields.words} />
+        </div>
+        <Button type="submit" disabled={busy}>
+          {busy ? "Searching…" : "Search"}
+        </Button>
+      </form>
+      <ErrorMessage error={error} />
+      {found && (
+        <Table
+          label="Search results"
+          columns={[["File", 35], ["Text around the words", 65]]}
+          rows={found.map((one, index) => ({ key: index, cells: [one.path, <span className="font-mono text-sm wrap-anywhere">{one.text}</span>] }))}
+          empty="No file holds these words."
+        />
+      )}
+    </Section>
+  );
+}
+
 export function ExaminationPage() {
   const { id = "" } = useParams();
   const state = useLoad(useCallback(() => getExamination(id), [id]));
@@ -137,6 +199,8 @@ export function ExaminationPage() {
                 <p className="text-[15px] text-soft">An alert is a hint for a person. It proves nothing by itself.</p>
               </Panel>
             </Section>
+            <Reports files={result.files} />
+            <SearchInside fileId={id} />
             <Files fileId={id} result={result} />
             <Section title="How it was examined">
               <Panel>

@@ -185,3 +185,14 @@ def test_examiner_gets_no_secret(monkeypatch):
     monkeypatch.setattr(subprocess, "run", fake_run)
     examination.run_examiner("list", "x", "x")
     assert seen.keys() == {"TZ", "SYSTEMROOT"}
+
+
+def test_search_finds_words_in_a_deleted_file(team, stick):
+    answer = Browser(team.hina).send("POST", f"files/{stick.pk}/search", {"words": "OLD Bridge"})
+    assert [one["path"] for one in answer.json()] == ["/meeting plan.txt"]
+    assert "Meet at the old bridge" in answer.json()[0]["text"]
+
+
+def test_search_needs_three_letters(team, stick):
+    answer = Browser(team.ali).send("POST", f"files/{stick.pk}/search", {"words": "ab"})
+    assert answer.status_code == 400
