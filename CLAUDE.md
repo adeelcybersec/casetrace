@@ -60,9 +60,9 @@ CaseTrace records forensic cases, evidence, custody and reports, and exports a s
 
 ## Commands
 
-The stage 2 commands work now. The others are planned for the stage shown.
+All of these commands work.
 
-| Planned from | Folder | Command | Use |
+| Since | Folder | Command | Use |
 |---|---|---|---|
 | Stage 2 | `frontend` | `npm ci` | Install packages |
 | Stage 2 | `frontend` | `npm run dev` | Start the screens |

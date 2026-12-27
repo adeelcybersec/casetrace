@@ -8,14 +8,14 @@ Every result here comes from a real run on one Windows 11 computer, on 2026-12-2
 
 | Check | Command | Result |
 |---|---|---|
-| Server tests | `pytest --cov` in `backend` | @@TESTS@@ |
+| Server tests | `pytest --cov` in `backend` | 293 passed, 99% of lines covered |
 | Screen tests | `npm test -- --run` in `frontend` | 22 passed |
 | Types and lint | `npm run typecheck`, `npm run lint` | No problem |
 | Style | `black --check`, `flake8` | No problem |
 | Bandit | `bandit -ll` | No finding |
 | Semgrep | The command in `ci.yml`, in Docker | 0 findings in 187 files |
 | Packages | `pip-audit` | No known weakness, one named exception (`changes/CR-02.md`) |
-| Docker image | `docker build`, then the whole story in Chrome against it | Built (435 MB) with Django 5.2.20, and the story passed |
+| Docker image | `docker build`, then the whole story in Chrome against it | Built (435 MB) with Django 5.2.20, and the story passed. This was before the repairs of the second review. After them, the story passed again with the development server. |
 | CI on GitHub | `ci.yml` | **Not run yet.** It starts with the first pull request or a push to `main`. |
 
 ## 2. Test-first, with proof

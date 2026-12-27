@@ -29,7 +29,7 @@ Tick a box only when the work meets section 13 of `BUILD_SPEC.md`. After an inte
 ## Stage 3: accounts and cases
 
 - [x] Set up Django, PostgreSQL, CI and the pre-commit hook
-- [ ] `06_TEST_REPORT.md` started, then filled in every later stage from real runs
+- [x] `06_TEST_REPORT.md` started, then filled in every later stage from real runs
 - [x] Secure pull request checklist and coding standard in `templates/`
 - [x] US-02 Sign up and log in
 - [x] US-03 Log in with Google
@@ -86,8 +86,8 @@ Tick a box only when the work meets section 13 of `BUILD_SPEC.md`. After an inte
 
 ## Stage 9: review and defence pack
 
-- [ ] `REVIEW.md`, with every critical, high and medium problem fixed
-- [ ] Second review
+- [x] `REVIEW.md`, with every critical, high and medium problem fixed
+- [x] Second review
 - [x] `DEFENCE_FINAL.md`
 - [x] `VIVA.md`
 - [x] `CODE_TOUR.md`

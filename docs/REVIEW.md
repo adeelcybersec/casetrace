@@ -32,3 +32,20 @@ One high, ten medium and nine low problems. All 20 were repaired. The tests for 
 | 20 | Low | `requirements-app.txt` | Pillow was used but not listed | It is listed | Read |
 
 Numbers 11, 17 and 20 have no automatic test. Number 6 has a test of the setting only, because filling the cache would be slow.
+
+## Second review: the repairs and the documents
+
+It found no false alarm: a renamed holder, rejected and cancelled handovers, an outside file, and a reopened case were all accepted. It found two high, two medium and two low problems in the code. The tests are in `backend/tests/test_second_review.py`, and 11 of the 14 failed before the repair. The other three protect what already worked.
+
+| No. | Severity | File | Problem | Repair | Found |
+|---|---|---|---|---|---|
+| 21 | High | `verifier/verify.py` | Text inside a false export could print its own "RESULT: The record is unchanged" | Text from the file is printed without control characters, and the case is named only when the signature is correct | Ran |
+| 22 | High | `export/comparison.py`, `cases/services.py` | A changed case number, title or authority was signed | The full check compares them with the first entry, and the checker compares the number | Ran |
+| 23 | Medium | `verifier/verify.py` | Some changed letters in the key, or strange JSON, stopped the checker with a program error | It gives a plain sentence | Ran |
+| 24 | Medium | Documents | We did not say that a false entry can be added after the last checkpoint and is then signed | `05_SECURITY.md`, `02_DESIGN.md` and `VIVA.md` say it. This is a limit of the design, not repaired | Ran |
+| 25 | Low | `export/comparison.py` | A false handover entry with a wrong shape gave 500 | The page opens and shows the problem | Ran |
+| 26 | Low | `config/errors.py` | Too many form fields gave 500 | It gives 400 | Ran |
+
+It also found 13 mistakes in the documents, such as three wrong arrows in the package diagram and a missing setting in the installation guide. All were corrected.
+
+**Not reviewed by anyone yet:** the repairs of this second review. They have tests, but no third reviewer has read them. Real Google login, R2 and email were also not tried.
