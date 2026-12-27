@@ -46,4 +46,4 @@
 
 14. **Why does a phone have no hash?** A hash is calculated from bytes. A phone is a physical object, and only a digital file, such as a copy of its memory, has bytes.
 
-15. **Why use Django 5.1 when it no longer gets security fixes?** It is the chosen version for 1.0, and we use only invented data. Upgrading to 5.2 in stage 8 is our real example of platform adaptation.
+15. **Why did you begin with Django 5.1, which no longer gets security fixes?** It is the chosen version for 1.0, and we use only invented data. Upgrading to 5.2 in stage 8 is our real example of platform adaptation.

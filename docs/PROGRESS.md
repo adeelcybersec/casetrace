@@ -30,7 +30,7 @@ Tick a box only when the work meets section 13 of `BUILD_SPEC.md`. After an inte
 
 - [x] Set up Django, PostgreSQL, CI and the pre-commit hook
 - [ ] `06_TEST_REPORT.md` started, then filled in every later stage from real runs
-- [ ] Secure pull request checklist and coding standard in `templates/`
+- [x] Secure pull request checklist and coding standard in `templates/`
 - [x] US-02 Sign up and log in
 - [x] US-03 Log in with Google
 - [x] US-04 Lock password guessing
@@ -74,23 +74,23 @@ Tick a box only when the work meets section 13 of `BUILD_SPEC.md`. After an inte
 - [x] US-27 Check the file
 - [x] Full story test and attack tests
 - [x] `seed_demo` command
-- [ ] README, user manual, installation guide and release notes
+- [x] README, user manual, installation guide and release notes
 
 ## Stage 8: evolution
 
-- [ ] Change request form in `templates/`
-- [ ] CR-01 Remind the receiver after 24 hours
-- [ ] CR-02 Upgrade to Django 5.2 and Django REST Framework 3.18
-- [ ] CR-03 Emergency repair exercise
-- [ ] One page on the old paper and Excel system, marked as an assumption
+- [x] Change request form in `templates/`
+- [x] CR-01 Remind the receiver after 24 hours
+- [x] CR-02 Upgrade to Django 5.2 and Django REST Framework 3.18
+- [x] CR-03 Emergency repair exercise
+- [x] One page on the old paper and Excel system, marked as an assumption
 
 ## Stage 9: review and defence pack
 
 - [ ] `REVIEW.md`, with every critical, high and medium problem fixed
 - [ ] Second review
-- [ ] `DEFENCE_FINAL.md`
-- [ ] `VIVA.md`
-- [ ] `CODE_TOUR.md`
-- [ ] `LEARNING_TASKS.md`
-- [ ] `templates/` complete
-- [ ] `REUSE_GUIDE.md`
+- [x] `DEFENCE_FINAL.md`
+- [x] `VIVA.md`
+- [x] `CODE_TOUR.md`
+- [x] `LEARNING_TASKS.md`
+- [x] `templates/` complete
+- [x] `REUSE_GUIDE.md`

@@ -91,6 +91,7 @@ A **service requirement** says what the system provides. A **constraint requirem
 | SR-28 | provide a separate checker that works without CaseTrace or internet and checks the signature, every file, the whole custody chain, every checkpoint, and that the evidence list and report match the chain. | UR-12 |
 | SR-29 | make the checker answer in plain sentences, name the first wrong entry, warn when no key fingerprint was given, and say that an unchanged record is not proof of a true one. | UR-12 |
 | SR-30 | show each person the handovers they must answer, the reports they must review or correct, and their open cases. | UR-13 |
+| SR-31 | When a handover has waited 24 hours, the system shall email the receiver once, without private details, and the dashboard shall say that it is late. Added in release 1.1 by CR-01. | UR-07 |
 
 ### 2.2 Constraints
 
@@ -337,6 +338,7 @@ Every name below exists in the code. All test files are in `backend/tests/`, exc
 | UR-12 | SR-28 | US-27 | `verifier/verify.py` | `test_verifier.py`: `test_edited_entry_is_found`, `test_deleted_entry_is_found`, `test_added_entry_is_found`, `test_reordered_entries_are_found`, `test_removed_last_entry_is_found`, `test_changed_report_is_found`, `test_changed_evidence_list_is_found`, `test_replaced_key_is_found`, `test_rebuilt_chain_is_found` |
 | UR-12 | SR-29 | US-27 | `verifier/verify.py` | `test_verifier.py`: `test_missing_fingerprint_gives_warning` |
 | UR-13 | SR-30 | US-19 | `cases/dashboard.py` | `test_cases.py`: `test_dashboard_shows_only_my_tasks` |
+| UR-07 | SR-31 | US-28 | `custody/handovers.py` `send_reminders`, `cases/dashboard.py` | `test_reminders.py`: `test_reminder_is_sent_after_24_hours`, `test_reminder_is_sent_once_and_only_to_the_receiver`, `test_reminder_names_no_private_details` |
 | URC-2 | SC-01 | US-26 | whole system | *manual*: timed run with 20 users, before release 1.0 |
 | URC-3 | SC-02 | US-01 | `frontend/src/` | *manual*: browser checklist |
 | URC-4 | SC-03 | US-01 | `frontend/src/` | *manual*: keyboard checklist |

@@ -138,11 +138,18 @@ A story is finished only when it meets section 13 of `BUILD_SPEC.md`.
 
 **Total: 27 stories, 101 points.**
 
-## Release 1.1 (not planned in detail)
+## Release 1.1
+
+**US-28 Remind the receiver** (Should, 2). As a sender, I want the receiver to be reminded, so that my item does not wait for ever. Added by CR-01.
+- After 24 hours the receiver gets one email, and never a second one for the same handover.
+- The email holds no title, item or name.
+- The dashboard says that the handover is late.
+
+Not planned in detail:
 
 - Plots of case activity
 - Custom settings
 - Importing from other tools
 - Moving an item whose holder's account was disabled
 
-Release 1.0 is followed by three change requests in stage 8: CR-01, CR-02 and CR-03. They are not stories yet.
+Release 1.0 is followed by three change requests in stage 8. CR-01 became US-28. CR-02 is technical work, and CR-03 is an exercise, so they have no story.

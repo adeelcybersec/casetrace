@@ -4,6 +4,8 @@
 
 **Question:** can people who have never seen CaseTrace finish its three most important tasks without help?
 
+**Which version:** the prototype with sample data is on the branch `stage-2-prototype`. The later branches need the real server.
+
 **What we test:** the screens, their words and their order. The prototype uses sample data and has no server, so we do not test speed, security or real hashes.
 
 **People:** five people who did not build CaseTrace. If possible, include someone who has handled evidence or records.
