@@ -16,7 +16,8 @@ Every result here comes from a real run on one Windows 11 computer, on 2026-12-2
 | Semgrep | The command in `ci.yml`, in Docker | 0 findings in 212 files |
 | Packages | `pip-audit` | No known weakness, one named exception (`changes/CR-02.md`) |
 | Docker image | `docker build`, then the whole story in Chrome against it | Built (435 MB) with Django 5.2.20, and the story passed. This was before the repairs of the second review. After them, the story passed again with the development server. |
-| CI on GitHub | `ci.yml` | **Not run yet.** It starts with the first pull request or a push to `main`. |
+| CI on GitHub | `ci.yml` | **Never run.** GitHub did not start the jobs on 2026-12-27 because of an account billing problem. |
+| The CI steps on our own computer | the commands of `ci.yml`, in Linux containers, on a fresh copy of `main` (`3534d0e`) | **All 15 pass** (2026-12-27): 293 server tests with 98.68% coverage, 22 screen tests, no Semgrep findings, and no known vulnerable package except the one ignored Pillow entry. This does not test the GitHub workflow file itself. |
 
 ## 2. Test-first, with proof
 
