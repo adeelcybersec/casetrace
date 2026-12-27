@@ -1,0 +1,10 @@
+-r requirements-app.txt
+# Tools for development and tests.
+black
+flake8
+moto[s3]
+pre-commit
+pytest
+pytest-cov
+pytest-django
+bandit
