@@ -2,7 +2,7 @@
 
 from django.db.models import Q
 
-from custody.handovers import waiting_for
+from custody.handovers import waiting_for, waits_too_long
 
 from reports.models import Report
 
@@ -34,11 +34,14 @@ def task(kind: str, text: str, case: Case, since, *, exhibit_number=None, report
 
 
 def handover_tasks(user) -> list[dict]:
-    text = "Confirm that you received"
-    return [
-        task("HANDOVER", text, one.exhibit.case, one.sent_at, exhibit_number=one.exhibit.number)
-        for one in waiting_for(user)
-    ]
+    tasks = []
+    for one in waiting_for(user):
+        text = "Confirm that you received"
+        if waits_too_long(one):
+            text = "Waiting more than 24 hours: confirm that you received"
+        number = one.exhibit.number
+        tasks.append(task("HANDOVER", text, one.exhibit.case, one.sent_at, exhibit_number=number))
+    return tasks
 
 
 def report_tasks(user) -> list[dict]:

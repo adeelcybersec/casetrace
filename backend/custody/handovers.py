@@ -1,5 +1,9 @@
 """Rules for handing an item from one person to another. The receiver must agree."""
 
+from datetime import timedelta
+
+from django.conf import settings
+from django.core.mail import send_mail
 from django.db import transaction
 from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied, ValidationError
@@ -11,6 +15,8 @@ from evidence.services import require_free, require_holder, set_holder
 
 from .models import CustodyEntry, Handover
 from .services import append_entry, person
+
+REMIND_AFTER = timedelta(hours=24)
 
 
 def waiting_for(user):
@@ -80,3 +86,31 @@ def reject_handover(handover_id, user, reason: str) -> None:
 @transaction.atomic
 def cancel_handover(handover_id, user) -> None:
     finish(lock_pending(handover_id, user, "sender"), Handover.State.CANCELLED)
+
+
+def waits_too_long(handover: Handover) -> bool:
+    return timezone.now() - handover.sent_at >= REMIND_AFTER
+
+
+def send_reminders() -> int:
+    """Email each receiver once. The email holds no title, item or name, because email is not private."""
+    late = timezone.now() - REMIND_AFTER
+    waiting = Handover.objects.filter(
+        state=Handover.State.PENDING,
+        sent_at__lte=late,
+        reminded_at=None,
+        receiver__is_active=True,
+    )
+    count = 0
+    for handover in waiting.select_related("exhibit__case", "receiver"):
+        number = handover.exhibit.case.number
+        send_mail(
+            f"CaseTrace: an item in {number} is waiting for you",
+            f"Someone sent you an item in case {number} more than 24 hours ago.\n"
+            f"Accept or reject it here: {settings.FRONTEND_URL}/handovers\n",
+            None,
+            [handover.receiver.email],
+        )
+        Handover.objects.filter(pk=handover.pk).update(reminded_at=timezone.now())
+        count += 1
+    return count
