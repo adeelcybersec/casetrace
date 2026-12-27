@@ -60,7 +60,7 @@ CaseTrace records forensic cases, evidence, custody and reports, and exports a s
 
 ## Commands
 
-**None of these work yet.** Each one is planned for the stage shown. Remove the mark when it works.
+The stage 2 commands work now. The others are planned for the stage shown.
 
 | Planned from | Folder | Command | Use |
 |---|---|---|---|

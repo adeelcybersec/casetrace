@@ -30,7 +30,7 @@
 | Beta testing | Team | 7 | `06_TEST_REPORT.md` | Real users try the software before its final release. The team must find such users and write down what they say. |
 | Evolution | Used | 8 | `BACKLOG.md` | Software keeps changing after release. Stage 8 makes three changes to show this. |
 | Rework, change anticipation and change tolerance | Used | 2, 8 | `00_PROJECT_PLAN.md` §5 | Rework is repeating finished work after a change; anticipation finds changes early, and tolerance makes them cheap. The prototype helps with anticipation, and small stages help with tolerance. |
-| Prototyping | Used | 2 | `02_DESIGN.md` §7 | An early version answers questions about the screens. Ours uses sample data and is to be tested by five people. |
+| Prototyping | Used | 2 | `PROTOTYPE_TEST.md` | An early version answers questions about the screens. Ours uses sample data and is to be tested by five people. |
 | Incremental delivery | Compared | 7 | `00_PROJECT_PLAN.md` §6 | Each increment is given to users to use for real. We build in increments but plan only one release, 1.0, before the changes in stage 8. |
 | Refactoring | Used | 3–8 | `DECISIONS.md` | The structure is improved without changing behaviour. Tests that still pass give us confidence that nothing broke. |
 | Improvement cycle and metrics | Team | 3 onward | `templates/` | We measure, study and then change our process. The team must record its own speed and faults, and none may be invented. |
