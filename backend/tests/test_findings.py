@@ -1,5 +1,6 @@
 """CR-05: what emails, browser histories, Windows logs and Office documents tell."""
 
+import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
@@ -113,6 +114,16 @@ def test_hayabusa_findings_become_alerts():
     report = run_tools.add_hayabusa(empty, [finding("high")] * 2 + [finding("low", "Small")])
     assert report["alerts"] == [("User Added To Local Admin Grp (high, 2 times)", "T1098")]
     assert Counter(one["time"] for one in report["events"]) == {"2013-10-23T16:22:40+00:00": 3}
+
+
+def test_failure_of_hayabusa_is_said_and_keeps_our_reading(monkeypatch):
+    def fail(content):
+        raise subprocess.TimeoutExpired("hayabusa", 120)
+
+    monkeypatch.setattr(run_tools, "run_hayabusa", fail)
+    report = run_tools.with_hayabusa(read_events.explain([event(1102)]), b"")
+    assert ["Hayabusa", "It could not read this log."] in report["facts"]
+    assert sentences(report) == "The security log was erased by unknown"
 
 
 @pytest.mark.skipif(not run_tools.has_hayabusa(), reason="Only the Docker image has Hayabusa")

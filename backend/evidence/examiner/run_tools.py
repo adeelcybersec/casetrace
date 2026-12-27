@@ -72,6 +72,14 @@ def add_hayabusa(report: dict, findings: list[dict]) -> dict:
     }
 
 
+def with_hayabusa(report: dict, content: bytes) -> dict:
+    """Keep our own reading of the log when Hayabusa fails, and say that it failed."""
+    try:
+        return add_hayabusa(report, run_hayabusa(content))
+    except (subprocess.SubprocessError, OSError, ValueError, LookupError):
+        return report | {"facts": report["facts"] + [["Hayabusa", "It could not read this log."]]}
+
+
 def explain_macros(findings) -> dict:
     """Each finding of olevba has a type, a keyword and a description."""
     kinds = {kind for kind, _, _ in findings}

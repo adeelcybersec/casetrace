@@ -111,7 +111,7 @@ def report_of(content: bytes, kind: str, name: str) -> dict | None:
         if kind == "Windows event log":
             found = read_events.read(content)
             if run_tools.has_hayabusa():
-                found = run_tools.add_hayabusa(found, run_tools.run_hayabusa(content))
+                found = run_tools.with_hayabusa(found, content)
         elif kind == "SQLite database":
             found = read_browser.read(content)
         elif kind in OFFICE:
