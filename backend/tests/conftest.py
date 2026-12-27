@@ -4,17 +4,20 @@ from types import SimpleNamespace
 
 import pytest
 from allauth.account.models import EmailAddress
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client
 
 from accounts.models import User
 from cases.services import open_case
+from evidence.services import register_exhibit
 
 PASSWORD = "a-long-test-passphrase-1"
 
 
-def make_user(name: str, **extra) -> User:
+def make_user(name: str, password=None, **extra) -> User:
+    """Without a password the test runs faster, because Argon2 is slow on purpose."""
     email = f"{name.lower()}@example.com"
-    user = User.objects.create_user(email, PASSWORD, first_name=name, **extra)
+    user = User.objects.create_user(email, password, first_name=name, **extra)
     EmailAddress.objects.create(user=user, email=email, verified=True, primary=True)
     return user
 
@@ -34,6 +37,12 @@ class Browser(Client):
         return self._encode_json(data or {}, "application/json")
 
 
+@pytest.fixture(autouse=True)
+def own_folder(settings, tmp_path):
+    """Every test keeps its files in its own temporary folder."""
+    settings.MEDIA_ROOT = tmp_path
+
+
 @pytest.fixture
 def team(db):
     """The team of the story: Sana leads, Ali and Bilal investigate, Hina reviews."""
@@ -49,3 +58,25 @@ def team(db):
     return SimpleNamespace(
         case=case, sana=sana, ali=ali, bilal=bilal, hina=hina, outsider=make_user("Zara")
     )
+
+
+PNG = b"\x89PNG\r\n\x1a\n" + b"invented photo"
+PHONE = {
+    "kind": "Mobile phone",
+    "make_model": "Samsung Galaxy A14",
+    "serial_number": "R58X00SAMPLE",
+    "received_from": "Hostel office",
+    "condition": "Screen cracked, powered off",
+    "seal_number": "S-1042",
+    "storage_place": "Locker 3",
+}
+
+
+def upload(content: bytes, name: str = "file.bin") -> SimpleUploadedFile:
+    return SimpleUploadedFile(name, content)
+
+
+@pytest.fixture
+def phone(team):
+    """Ali registers the stolen phone, so he is its first holder."""
+    return register_exhibit(team.case.pk, team.ali, photo=upload(PNG, "phone.png"), **PHONE)

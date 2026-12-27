@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     "accounts",
     "cases",
     "custody",
+    "evidence",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.messages",
@@ -173,6 +174,14 @@ REST_FRAMEWORK = {
     "EXCEPTION_HANDLER": "config.errors.answer_error",
 }
 
+# Files. "local" keeps them in a folder, and "r2" in a private Cloudflare R2 bucket.
+
+STORAGE_BACKEND = os.environ.get("STORAGE_BACKEND", "local")
+MEDIA_ROOT = os.environ.get("MEDIA_ROOT", BASE_DIR / "media")
+R2_BUCKET = os.environ.get("R2_BUCKET", "")
+R2_ENDPOINT = os.environ.get("R2_ENDPOINT", "")
+R2_ACCESS_KEY_ID = os.environ.get("R2_ACCESS_KEY_ID", "")
+R2_SECRET_ACCESS_KEY = os.environ.get("R2_SECRET_ACCESS_KEY", "")
 MB = 1024 * 1024
 MAX_FILE_BYTES = 500 * MB
 MAX_PHOTO_BYTES = 15 * MB

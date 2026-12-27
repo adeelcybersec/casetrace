@@ -44,16 +44,16 @@ def test_unverified_email_cannot_log_in(client, mailoutbox):
 
 
 def test_capital_letters_in_an_email_do_not_matter(client):
-    make_user("Ali")
+    make_user("Ali", PASSWORD)
     assert login(client, "Ali@Example.com") == 200
 
 
 def test_password_is_stored_as_argon2():
-    assert make_user("Ali").password.startswith("argon2")
+    assert make_user("Ali", PASSWORD).password.startswith("argon2")
 
 
 def test_two_wrong_passwords_do_not_lock(client):
-    make_user("Ali")
+    make_user("Ali", PASSWORD)
     assert login(client, "ali@example.com", "wrong-1") == 400
     assert login(client, "ali@example.com", "wrong-2") == 400
     assert login(client, "ali@example.com") == 200
@@ -61,7 +61,7 @@ def test_two_wrong_passwords_do_not_lock(client):
 
 def test_correct_login_does_not_reset_the_count():
     """Decision D-01: the lock counts three wrong passwords within 15 minutes."""
-    make_user("Ali")
+    make_user("Ali", PASSWORD)
     for password in ("wrong-1", "wrong-2"):
         login(Browser(), "ali@example.com", password)
     assert login(Browser(), "ali@example.com") == 200
@@ -70,15 +70,15 @@ def test_correct_login_does_not_reset_the_count():
 
 
 def test_lock_of_one_person_does_not_lock_another():
-    make_user("Ali")
-    make_user("Bilal")
+    make_user("Ali", PASSWORD)
+    make_user("Bilal", PASSWORD)
     for _ in range(3):
         login(Browser(), "ali@example.com", "wrong")
     assert login(Browser(), "bilal@example.com") == 200
 
 
 def test_password_is_not_logged(client, caplog):
-    make_user("Ali")
+    make_user("Ali", PASSWORD)
     with caplog.at_level(logging.DEBUG):
         login(client, "ali@example.com", "my-secret-wrong-password")
         login(client, "ali@example.com")
@@ -104,7 +104,7 @@ def test_person_without_name_cannot_join_case(team):
 
 
 def test_disabled_user_cannot_log_in():
-    admin, ali = make_user("Omar", is_staff=True), make_user("Ali")
+    admin, ali = make_user("Omar", is_staff=True), make_user("Ali", PASSWORD)
     open_session = Browser(ali)
     assert open_session.get("/api/me").status_code == 200
     change = {"name": "Ali", "can_create_cases": False, "is_active": False}
@@ -114,7 +114,7 @@ def test_disabled_user_cannot_log_in():
 
 
 def test_account_cannot_be_deleted():
-    admin, ali = make_user("Omar", is_staff=True), make_user("Ali")
+    admin, ali = make_user("Omar", is_staff=True), make_user("Ali", PASSWORD)
     assert Browser(admin).send("DELETE", f"users/{ali.pk}").status_code == 405
     assert User.objects.filter(pk=ali.pk).exists()
 

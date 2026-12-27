@@ -17,29 +17,50 @@ ADDRESSES = [
     ("POST", "cases/{case}/members", {L}),
     ("POST", "cases/{case}/reopen", {L}),
     ("GET", "cases/{case}/custody", {L, I, R}),
+    ("GET", "cases/{case}/exhibits", {L, I, R}),
+    ("POST", "cases/{case}/exhibits", {L, I}),
+    ("GET", "exhibits/{exhibit}", {L, I, R}),
+    ("POST", "exhibits/{exhibit}/files", {L, I}),
+    ("POST", "exhibits/{exhibit}/outside-files", {L, I}),
+    ("POST", "files/{file}/hash-checks", {L, I, R}),
+    ("GET", "files/{file}/link", {L, I, R}),
 ]
-NOT_ABOUT_ONE_CASE = {"me", "people", "users", "users/{user}", "dashboard", "cases"}
+NOT_ABOUT_ONE_CASE = {
+    "me",
+    "people",
+    "users",
+    "users/{user}",
+    "dashboard",
+    "cases",
+    "local-files/<str:token>",
+}
 
 
 @pytest.fixture
-def ids(team):
-    return {"case": team.case.pk}
+def ids(team, phone):
+    return {"case": team.case.pk, "exhibit": phone.pk, "file": phone.files.get().pk}
+
+
+def request_as(user, method, address):
+    if method == "POST" and address.endswith(("/exhibits", "/files")):
+        return Browser(user).post(f"/api/{address}")  # these two accept a form, not JSON
+    return Browser(user).send(method, address)
 
 
 @pytest.mark.parametrize(("method", "address", "allowed"), ADDRESSES)
 def test_every_address_for_every_role(team, ids, method, address, allowed):
     for name in (L, I, R):
-        status = Browser(getattr(team, name)).send(method, address.format(**ids)).status_code
+        status = request_as(getattr(team, name), method, address.format(**ids)).status_code
         assert (status != 403) == (name in allowed), f"{name} got {status}"
-        assert status in {200, 400, 403, 409}, f"{name} got {status}"
+        assert status in {200, 201, 400, 403, 409}, f"{name} got {status}"
 
 
 @pytest.mark.parametrize(("method", "address", "allowed"), ADDRESSES)
 def test_outsider_gets_404(team, ids, method, address, allowed):
     admin = make_user("Omar", is_staff=True)
     for person in (team.outsider, admin):
-        assert Browser(person).send(method, address.format(**ids)).status_code == 404
-    assert Browser().send(method, address.format(**ids)).status_code == 401
+        assert request_as(person, method, address.format(**ids)).status_code == 404
+    assert request_as(None, method, address.format(**ids)).status_code == 401
 
 
 def test_this_file_knows_every_address():

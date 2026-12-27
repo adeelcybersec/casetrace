@@ -45,12 +45,13 @@ def case_data(case: Case) -> dict:
 
 def case_summary(case: Case, user) -> dict:
     lead = next(member for member in case.members.all() if member.role == Role.LEAD)
+    held = [one for one in case.exhibits.all() if one.holder_id == user.pk and not one.outcome]
     return {
         "id": case.pk,
         "number": case.number,
         "title": case.title,
         "state": case.state,
         "lead": lead.user.name,
-        "exhibit_count": 0,
-        "held_by_me": 0,
+        "exhibit_count": len(case.exhibits.all()),
+        "held_by_me": len(held),
     }

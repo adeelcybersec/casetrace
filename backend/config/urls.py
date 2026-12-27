@@ -5,6 +5,7 @@ from django.urls import include, path, re_path
 from accounts import views as accounts
 from cases import views as cases
 from custody import views as custody
+from evidence import views as evidence
 
 from . import errors, pages
 
@@ -19,6 +20,13 @@ api = [
     path("cases/<int:case_id>/members", cases.members),
     path("cases/<int:case_id>/reopen", cases.reopen),
     path("cases/<int:case_id>/custody", custody.custody_record),
+    path("cases/<int:case_id>/exhibits", evidence.exhibits),
+    path("exhibits/<uuid:exhibit_id>", evidence.exhibit_detail),
+    path("exhibits/<uuid:exhibit_id>/files", evidence.files),
+    path("exhibits/<uuid:exhibit_id>/outside-files", evidence.outside_files),
+    path("files/<uuid:file_id>/hash-checks", evidence.hash_checks),
+    path("files/<uuid:file_id>/link", evidence.file_link),
+    path("local-files/<str:token>", evidence.local_file),
 ]
 
 urlpatterns = [
