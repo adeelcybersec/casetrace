@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Log in to CaseTrace</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#0B5A66}a:hover{color:#083F48}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #F2B705;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 860px; box-sizing: border-box; display: flex; flex-wrap: wrap; background: #FFFFFF; color: #17242B; font-family: 'IBM Plex Sans', sans-serif">
+<div style="flex: 1 1 460px; box-sizing: border-box; background: #12343B; color: #FFFFFF; padding: 56px; display: flex; flex-direction: column; justify-content: space-between; gap: 48px">
+<div style="font-size: 22px; font-weight: 700">CaseTrace</div>
+<div style="align-self: center; width: 100%; max-width: 400px; background: #F2B705; color: #17242B; border-radius: 12px; padding: 24px 28px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+<div style="align-self: center; width: 26px; height: 26px; border-radius: 50%; background: #12343B"></div>
+<div style="display: flex; justify-content: space-between; gap: 16px; font-size: 14px; font-weight: 600"><span>EVIDENCE</span><span>Sample label</span></div>
+<div style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 26px">CT-2026-0001/E01</div>
+<div style="border-top: 2px solid #17242B; padding-top: 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; font-size: 15px">
+<div>Item<br><strong>Mobile phone</strong></div>
+<div>Seal<br><strong>S-1042</strong></div>
+<div>Given by<br><strong>Ali</strong></div>
+<div>Accepted by<br><strong>Bilal</strong></div>
+</div>
+</div>
+<p style="margin: 0; font-size: 24px; line-height: 1.35; font-weight: 600; max-width: 24em; text-wrap: balance">Know who held every item, and show that the record has not changed.</p>
+</div>
+<div style="flex: 1 1 460px; box-sizing: border-box; padding: 56px 32px; display: flex; align-items: center; justify-content: center">
+<div style="width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 20px">
+<h1 style="margin: 0; font-size: 32px; line-height: 1.2">Log in</h1>
+<a href="Dashboard.dc.html" style="min-height: 48px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: 1px solid #7C8B92; border-radius: 8px; font-size: 16px; font-weight: 600; color: #17242B; text-decoration: none">Continue with Google</a>
+<div style="display: flex; align-items: center; gap: 12px; font-size: 14px; color: #52636B"><span style="flex: 1; height: 1px; background: #CFD8DC"></span>or use your email<span style="flex: 1; height: 1px; background: #CFD8DC"></span></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="email" style="font-size: 15px; font-weight: 600">Email</label><input id="email" type="email" value="ali@example.com" style="height: 48px; box-sizing: border-box; width: 100%; border: 1px solid #7C8B92; border-radius: 8px; padding: 0 14px; font: inherit; font-size: 16px; color: #17242B; background: #FFFFFF"></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><div style="display: flex; justify-content: space-between; gap: 12px; font-size: 15px"><label for="password" style="font-weight: 600">Password</label><a href="#forgot">Forgot password?</a></div><input id="password" type="password" value="sample-password" style="height: 48px; box-sizing: border-box; width: 100%; border: 1px solid #B3261E; border-radius: 8px; padding: 0 14px; font: inherit; font-size: 16px; color: #17242B; background: #FFFFFF"><span style="font-size: 14px; line-height: 1.4; color: #A3211A">Email or password is wrong. After 3 failed tries, the account locks for 15 minutes.</span></div>
+<a href="Dashboard.dc.html" style="min-height: 48px; display: flex; align-items: center; justify-content: center; background: #0B5A66; color: #FFFFFF; border-radius: 8px; font-size: 16px; font-weight: 600; text-decoration: none">Log in</a>
+<p style="margin: 0; font-size: 15px; color: #52636B">New here? <a href="#signup">Create an account</a></p>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
