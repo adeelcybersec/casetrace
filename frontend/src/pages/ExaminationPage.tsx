@@ -36,7 +36,7 @@ function Details({ file }: { file: FoundFile }) {
   return (
     <div className="flex flex-col gap-1.5">
       <span className={file.disguised ? "font-semibold text-bad" : ""}>
-        {file.kind || "Kind not known"}
+        {file.kind || (file.report ? "Text" : "Kind not known")}
         {file.disguised && ", but the name hides this"}
       </span>
       {file.report && <span className="font-semibold">{file.report.title}</span>}

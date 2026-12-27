@@ -8,12 +8,12 @@ Every result here comes from a real run on one Windows 11 computer, on 2026-12-2
 
 | Check | Command | Result |
 |---|---|---|
-| Server tests | `pytest --cov` in `backend` | 324 passed, 99% of lines covered |
-| Screen tests | `npm test -- --run` in `frontend` | 24 passed |
+| Server tests | `pytest --cov` in `backend` | 353 passed, 98% of lines covered. This run was inside the Docker image, so the test with the real Hayabusa ran too. On Windows it is skipped. |
+| Screen tests | `npm test -- --run` in `frontend` | 25 passed |
 | Types and lint | `npm run typecheck`, `npm run lint` | No problem |
 | Style | `black --check`, `flake8` | No problem |
 | Bandit | `bandit -ll` | No finding |
-| Semgrep | The command in `ci.yml`, in Docker | 0 findings in 223 files |
+| Semgrep | The command in `ci.yml`, in Docker | 0 findings in 233 files |
 | Packages | `pip-audit` | No known weakness, one named exception (`changes/CR-02.md`) |
 | Docker image | `docker build`, then the whole story in Chrome against it | Built (435 MB) with Django 5.2.20, and the story passed. This was before the repairs of the second review. After them, the story passed again with the development server. |
 | Windows installer | Installed, removed and installed again on one Windows 11 computer (2026-12-27) | The page opens, login works, and the account and the signing key were still there after the second installation. Version 1.2.0 was then installed over 1.1.0, and the accounts and the case were still there. The clickable setup pages and a computer without Docker Desktop were not tried. |
@@ -73,6 +73,7 @@ One script in headless Chrome used the real server, with four people logged in a
 | Twelve addresses at 375 and 1280 pixels wide | No sideways scrolling, and no button lower than 44 pixels |
 | Keyboard only, seven main screens | Every control was reached, and each one showed its focus |
 | Examination (CR-04), desktop Chrome | A disk image was added and examined, the filters worked, and a deleted file was recovered. At 375 pixels the page does not scroll sideways. |
+| Findings (CR-05), desktop Chrome against the Docker image | The invented laptop was examined. Hayabusa found the new administrator, the search found a word, the timeline was in order, and an address was linked to a second case. At 375 pixels neither page scrolls sideways. |
 | Edge, Firefox, Android (SC-02) | TO BE FILLED BY THE TEAM |
 
 ## 6. Speed (SC-01)
@@ -101,6 +102,7 @@ One full test run also failed once: `test_fifty_parallel_writers_make_one_chain`
 
 ## 8. Not tested
 
+- Large real Windows logs and real browser histories. Our log sample is small, and the history is invented.
 - Real Google login and real Cloudflare R2. Stand-ins were used.
 - Real email sending.
 - Uploading a real 500 MB file.

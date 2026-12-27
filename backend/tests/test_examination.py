@@ -196,13 +196,3 @@ def test_search_finds_words_in_a_deleted_file(team, stick):
 def test_search_needs_three_letters(team, stick):
     answer = Browser(team.ali).send("POST", f"files/{stick.pk}/search", {"words": "ab"})
     assert answer.status_code == 400
-
-
-@pytest.mark.django_db
-def test_search_finds_words_in_a_deleted_file(team, stick):
-    def find(words):
-        return Browser(team.hina).send("POST", f"files/{stick.pk}/search", {"words": words})
-
-    assert [one["path"] for one in find("old BRIDGE").json()] == ["/meeting plan.txt"]
-    assert find("no such words").json() == []
-    assert find("ab").status_code == 400
