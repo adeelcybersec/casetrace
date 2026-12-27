@@ -85,7 +85,7 @@ def hash_checks(request, file_id):
 
 @api_view(["GET"])
 def file_link(request, file_id):
-    file = get_object_or_404(DigitalFile, pk=file_id)
+    file = file_for(request.user, file_id, EVERYONE)
     if not file.storage_key:
         raise Conflict("This file is kept outside CaseTrace.")
     return Response({"link": storage.make_link(file.case_id, file.storage_key, file.name)})
