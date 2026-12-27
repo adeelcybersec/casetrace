@@ -15,6 +15,7 @@ from config.inputs import checked
 from . import services, storage
 from .examination import examine_file, recover_file
 from .models import DigitalFile, Examination, Exhibit
+from .timeline import case_timeline
 from .serializers import (
     ExhibitInput,
     FileInput,
@@ -102,6 +103,12 @@ def examination(request, file_id):
         raise Conflict("This file was not examined yet.")
     last.file = file  # it already knows the case and the role of this person
     return Response(examination_data(last))
+
+
+@api_view(["GET"])
+def timeline(request, case_id):
+    get_case_for(request.user, case_id, EVERYONE)
+    return Response(case_timeline(case_id))
 
 
 @api_view(["POST"])

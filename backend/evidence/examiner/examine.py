@@ -10,6 +10,7 @@ This program is given no password, no signing key and no other secret of the ser
 import hashlib
 import io
 import json
+import sqlite3
 import struct
 import sys
 from datetime import datetime, timezone
@@ -18,6 +19,12 @@ from pathlib import Path
 import pytsk3
 import yara
 from PIL import Image
+
+# The option -I hides the folder of this program, so that nothing strange is loaded from it.
+sys.path.append(str(Path(__file__).parent))
+import read_browser  # noqa: E402
+import read_email  # noqa: E402
+import read_events  # noqa: E402
 
 MAX_FILES = 2000
 MAX_CONTENT = 50 * 1024 * 1024
@@ -36,9 +43,11 @@ KINDS = [
     (b"Rar!\x1a\x07", "RAR archive", ("rar",)),
     (b"7z\xbc\xaf\x27\x1c", "7-Zip archive", ("7z",)),
     (b"\x1f\x8b", "GZIP archive", ()),
+    (b"ElfFile\x00", "Windows event log", ("evtx",)),
     (b"SQLite format 3\x00", "SQLite database", ()),
     (b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1", "Old Office document", ()),
 ]
+BROKEN = (ValueError, LookupError, TypeError, AttributeError, OSError, RuntimeError)
 PHOTOS = ("JPEG picture", "PNG picture")
 CAMERA_TAGS = {"camera": (271, 272), "taken": (36867,)}  # numbers from the EXIF standard
 EXIF_PART, GPS_PART = 0x8769, 0x8825
@@ -90,6 +99,34 @@ def rule_matches(content: bytes) -> list[dict]:
     ]
 
 
+def report_of(content: bytes, kind: str, name: str) -> dict | None:
+    """Explain a file that tells what a person or a computer did."""
+    try:
+        if kind == "Windows event log":
+            found = read_events.read(content)
+        elif kind == "SQLite database":
+            found = read_browser.read(content)
+        elif not kind and read_email.fits(content, name):
+            found = read_email.read(content)
+        else:
+            return None
+    except (*BROKEN, sqlite3.Error):
+        return {"title": "Damaged file", "facts": [], "events": [], "alerts": []}
+    return cleaned(found) if found else None
+
+
+def cleaned(found: dict) -> dict:
+    """Only short text may leave this program."""
+    return {
+        "title": found["title"],
+        "facts": [[clean(label), clean(value)] for label, value in found["facts"]],
+        "events": [{"time": one["time"], "text": clean(one["text"])} for one in found["events"]],
+        "alerts": [
+            {"meaning": clean(text), "technique": number} for text, number in found["alerts"]
+        ],
+    }
+
+
 def content_details(content: bytes, name: str) -> dict:
     kind, disguised = kind_of(content, name)
     return {
@@ -98,12 +135,14 @@ def content_details(content: bytes, name: str) -> dict:
         "disguised": disguised,
         "photo": photo_details(content) if kind in PHOTOS else {},
         "rules": rule_matches(content),
+        "report": report_of(content, kind, name),
         "note": "",
     }
 
 
 def unread(note: str) -> dict:
-    return {"sha256": "", "kind": "", "disguised": False, "photo": {}, "rules": [], "note": note}
+    empty = {"sha256": "", "kind": "", "disguised": False, "photo": {}, "rules": []}
+    return empty | {"report": None, "note": note}
 
 
 def time_text(seconds) -> str:

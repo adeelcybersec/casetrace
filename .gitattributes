@@ -2,3 +2,6 @@
 *.png binary
 *.jpg binary
 *.dd binary
+*.evtx binary
+*.eml -text
+backend/tests/samples/History binary

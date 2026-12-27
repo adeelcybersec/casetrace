@@ -71,7 +71,7 @@ def alerts_of(files: list[dict]) -> list[str]:
     for file in files:
         if file["disguised"]:
             alerts.append(f"{file['path']} is really a {file['kind']}")
-        for rule in file["rules"]:
+        for rule in file["rules"] + (file["report"] or {}).get("alerts", []):
             technique = f" (MITRE ATT&CK {rule['technique']})" if rule["technique"] else ""
             alerts.append(f"{file['path']}: {rule['meaning']}{technique}")
     return alerts

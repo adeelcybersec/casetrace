@@ -77,7 +77,7 @@ def summary_data(examination: Examination) -> dict:
 def examination_data(examination: Examination) -> dict:
     file, hidden = examination.file, ("start", "inode")
     files = [
-        {name: value for name, value in one.items() if name not in hidden}
+        {"report": None} | {name: value for name, value in one.items() if name not in hidden}
         for one in examination.result["files"]
     ]
     return {
