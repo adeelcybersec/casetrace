@@ -2,6 +2,11 @@
 
 These versions are on branches. Nothing is published or deployed yet. The team decides the date: TO BE FILLED BY THE TEAM.
 
+## 1.2
+
+- **New:** examine a file or a raw disk image, see deleted and disguised files, and recover a file as evidence (CR-04).
+- **For the administrator:** install the packages again and run `python manage.py migrate`. The Windows installer does both.
+
 ## 1.1
 
 - **New:** the receiver of an item gets one email if the handover has waited 24 hours, and the dashboard says so (CR-01).

@@ -23,7 +23,7 @@ See `diagrams/01_context.md`, `10_component.md` and `11_deployment.md`.
 |---|---|---|
 | `accounts` | User | `add_user`, `update_user` |
 | `cases` | Case, CaseMember, Note | `open_case`, `add_member`, `move_case`, `reopen_case`, `add_note` |
-| `evidence` | Exhibit, DigitalFile, HashCheck | `register_exhibit`, `add_file`, `add_outside_file`, `check_hash`, `set_holder`, `record_outcome` |
+| `evidence` | Exhibit, DigitalFile, HashCheck, Examination | `register_exhibit`, `add_file`, `add_outside_file`, `check_hash`, `examine_file`, `recover_file`, `set_holder`, `record_outcome` |
 | `custody` | CustodyEntry, Handover | `append_entry`, `verify_chain`, `send_handover`, `accept_handover`, `reject_handover`, `cancel_handover`, `send_reminders` |
 | `reports` | Report, Finding, Review | `start_version`, `save_draft`, `send_for_review`, `approve_report`, `return_report` |
 | `export` | Checkpoint | `make_checkpoint`, `check_checkpoints`, `check_record`, `closing_checks`, `close_case`, `build_export` |
@@ -101,6 +101,8 @@ Each entry stores the hash of the entry before it. The hash of an entry covers a
 | `EXHIBIT_REGISTERED` | An exhibit is registered | every field of the exhibit, first holder |
 | `FILE_ADDED` | A photo, file or outside file is added | exhibit, file ID, file number, name, size, SHA-256, who calculated it |
 | `HASH_CHECKED` | A file's hash is checked | file ID, SHA-256, whether it matches |
+| `FILE_EXAMINED` | A file or disk image is examined | file ID, number of files, deleted files and alerts, SHA-256 of the result |
+| `FILE_RECOVERED` | A file is taken out of a disk image | new file number, image, path, whether it was deleted |
 | `HANDOVER_ACCEPTED` | A receiver accepts | exhibit, from, to, purpose |
 | `OUTCOME_RECORDED` | An outcome is recorded | exhibit, outcome, note |
 | `REPORT_APPROVED` | A report is approved | version, SHA-256 of the PDF |
@@ -243,6 +245,9 @@ Login also needs three small pages that open from emailed links: `/verify-email/
 | `POST /exhibits/:id/outside-files` | Lead, Investigator | name, size, SHA-256, tool | the file | 400, 403, 409 |
 | `POST /files/:id/hash-checks` | Member for a stored file; Lead or Investigator for an outside file | outside file only: SHA-256, reason | matches or not | 400, 403, 409 |
 | `GET /files/:id/link` | Member | none | link that lasts 60 seconds | 409 outside file |
+| `GET /files/:id/examination` | Member | none | the last result | 409 not examined |
+| `POST /files/:id/examination` | Lead, Investigator | none | the result | 403, 409 |
+| `POST /files/:id/recoveries` | Lead, Investigator | place in the list | the new file | 400, 403, 409 |
 | `GET /local-files/:token` | Member | none | the file; used only when R2 is not set up | |
 | `POST /exhibits/:id/outcome` | Holder | outcome, note | the exhibit | 400, 403, 409 |
 
@@ -285,6 +290,7 @@ See `diagrams/13_database.md`. Every link between tables uses `PROTECT`, so noth
 | `evidence_exhibit` | id (UUID), case, number, registered_by, created_at, kind, make_model, serial_number, received_from, condition, seal_number, storage_place, holder, held_since, outcome, outcome_note, outcome_at | case and number unique |
 | `evidence_digitalfile` | id (UUID), case, number, registered_by, created_at, exhibit, kind, name, size, sha256, tool, storage_key | case and number unique |
 | `evidence_hashcheck` | file, sha256, matches, reason, checked_by, checked_at | |
+| `evidence_examination` | file, summary, result, examined_by, examined_at | |
 | `custody_custodyentry` | case, sequence, action, actor, occurred_at, details, prev_hash, entry_hash | case and sequence unique; no change or delete |
 | `custody_handover` | exhibit, sender, receiver, purpose, state, reason, sent_at, answered_at, reminded_at | one pending row for each exhibit |
 | `reports_report` | case, version, author, state, summary, method, limits, created_at, sent_at, pdf_key, pdf_sha256 | case and version unique |

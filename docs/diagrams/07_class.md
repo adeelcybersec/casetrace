@@ -71,4 +71,4 @@ classDiagram
 
 - **Generalization** (hollow triangle): an `Exhibit` *is a* kind of `EvidenceItem`, and so is a `DigitalFile`.
 - **Aggregation** (hollow diamond): a `Case` *has* evidence items.
-- `Note`, `HashCheck` and `Finding` are left out to keep the diagram small. They are in the database diagram.
+- `Note`, `HashCheck`, `Examination` and `Finding` are left out to keep the diagram small. They are in the database diagram.

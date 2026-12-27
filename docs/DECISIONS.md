@@ -97,3 +97,6 @@ These change or extend the specification. The team accepted them with `approved`
 | D-57 | The full check also compares the evidence tables with the entries. | A technician could change only a table, and the server would then sign wrong details in the PDF or export. |
 | D-58 | The addresses of allauth for a logged-in account are closed. | We do not use them, and one could set a password without an emailed link. |
 | D-59 | The Windows installer carries the Docker images and needs Docker Desktop. | It runs the same image that we tested, and adds no package. |
+| D-60 | Examination uses The Sleuth Kit and YARA, and does not read disks with our own code. | Laboratories know these tools, and reading a file system correctly is hard. |
+| D-61 | The examiner is a separate program without our settings. | It reads files of suspects, so a fault in it must not reach the server. |
+| D-62 | The custody entry holds a summary and the hash of the result, not the whole result. | A result can have thousands of lines, and the hash is enough to see a change. |

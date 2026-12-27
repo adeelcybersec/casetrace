@@ -145,6 +145,14 @@ A story is finished only when it meets section 13 of `BUILD_SPEC.md`.
 - The email holds no title, item or name.
 - The dashboard says that the handover is late.
 
+## Release 1.2
+
+**US-29 Examine a disk image** (Should, 8). As an investigator, I want to look inside a disk image, so that I find deleted and disguised files. Added by CR-04.
+- Deleted files are listed and marked.
+- A program with the name of a photo gives an alert.
+- A recovered file becomes new evidence with its own hash.
+- A changed result is noticed.
+
 Not planned in detail:
 
 - Plots of case activity

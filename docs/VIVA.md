@@ -75,3 +75,12 @@ Say the answers in your own words. An answer that you only remember will not sur
 48. **What can your system not detect?** A lie that was typed at the start. Also, a person who controls the server can use the signing key.
 49. **Why lock the case, and not only the handover?** Every entry belongs to the chain of the case. If two people added entry 5 at the same time, the chain would fork.
 50. **Will a court accept your file?** We do not know. A court decides that, not a program. We say tamper-evident, because a change can be seen.
+
+## The examination
+
+51. **How can a deleted file come back?** Deleting usually removes only the entry in the list of files. The content stays until the disk uses the space again. The Sleuth Kit reads the old entry and the content.
+52. **How do you find a program that is named `holiday.jpg`?** Each kind of file starts with known bytes. A Windows program starts with `MZ`, a JPEG picture with `FF D8 FF`. We compare the start with the ending of the name.
+53. **What is YARA?** A format for rules that describe text or bytes in suspicious files. Our three rules are in `rules.yar`. A match is only a hint.
+54. **Why is the examiner a separate program?** A suspect's file may attack the program that reads it. The examiner gets no password or key in its settings, and is stopped after 200 seconds. It is not a full sandbox.
+55. **How do you know that the examination did not change the evidence?** We copy the file, compare the hash of the copy with the first custody entry, and examine only the copy.
+56. **Did you write the disk reader yourselves?** No. The Sleuth Kit reads the disk. Our part is the safe start, the alerts, the custody entries and the check that a result was not changed.

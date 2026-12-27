@@ -94,3 +94,7 @@ Tick a box only when the work meets section 13 of `BUILD_SPEC.md`. After an inte
 - [x] `LEARNING_TASKS.md`
 - [x] `templates/` complete
 - [x] `REUSE_GUIDE.md`
+
+## Release 1.2
+
+- [x] CR-04 Examine disk images and recover deleted files
