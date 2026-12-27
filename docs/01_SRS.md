@@ -91,7 +91,7 @@ A **service requirement** says what the system provides. A **constraint requirem
 | SR-28 | provide a separate checker that works without CaseTrace or internet and checks the signature, every file, the whole custody chain, every checkpoint, and that the evidence list and report match the chain. | UR-12 |
 | SR-29 | make the checker answer in plain sentences, name the first wrong entry, warn when no key fingerprint was given, and say that an unchanged record is not proof of a true one. | UR-12 |
 | SR-30 | show each person the handovers they must answer, the reports they must review or correct, and their open cases. | UR-13 |
-| SR-31 | When a handover has waited 24 hours, the system shall email the receiver once, without private details, and the dashboard shall say that it is late. Added in release 1.1 by CR-01. | UR-07 |
+| SR-31 | email the receiver once, without private details, when a handover has waited 24 hours, and say on the dashboard that it is late. Added in release 1.1 by CR-01. | UR-07 |
 
 ### 2.2 Constraints
 

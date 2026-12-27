@@ -40,7 +40,7 @@ Say the answers in your own words. An answer that you only remember will not sur
 
 23. **What is the difference between validation and defect testing?** Validation shows that a requirement is met, such as the story test. Defect testing tries to break the system, such as the attack tests.
 24. **Can tests prove that there are no faults?** No. They can show faults, but not that none are left.
-25. **What are partitions and boundaries?** Groups of input that should behave alike, and the edges of these groups. For a file we test 0 bytes, 500 MB, and one byte more.
+25. **What are partitions and boundaries?** Groups of input that should behave alike, and the edges of these groups. For a file we test 0 bytes, the limit, and one byte more. The test sets a small limit, so that it stays fast.
 26. **How do you test two people at the same moment?** Two threads accept the same handover against a real PostgreSQL. Exactly one succeeds, and there is one new entry.
 27. **What does 99% coverage mean?** That tests ran 99% of the lines. It does not mean that every result was checked.
 28. **What is the access table test?** It calls every address with every role and compares the code. It also fails when a new address is missing from the table.
