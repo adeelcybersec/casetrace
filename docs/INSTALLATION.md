@@ -26,13 +26,14 @@ Emails are printed in the window of the server while `EMAIL_HOST` is empty. Copy
 
 ```bash
 docker build -t casetrace .
-docker run -d --name casetrace --env-file .env -e DJANGO_DEBUG= -e POSTGRES_HOST=host.docker.internal -v casetrace-data:/data -p 127.0.0.1:8001:8000 casetrace
+docker run -d --name casetrace --env-file .env -e DJANGO_DEBUG= -e FRONTEND_URL=http://localhost:8001 -e POSTGRES_HOST=host.docker.internal -v casetrace-data:/data -p 127.0.0.1:8001:8000 casetrace
 docker exec casetrace python manage.py migrate
 docker exec casetrace python manage.py createcachetable
 docker exec casetrace python manage.py make_signing_key
+docker exec -it casetrace python manage.py createsuperuser
 ```
 
-Open http://localhost:8001. The volume `casetrace-data` holds the files and the signing key.
+Open http://localhost:8001. While `EMAIL_HOST` is empty, `docker logs casetrace` shows the emails with their links. `seed_demo` does not work here, because it is only for development. The volume `casetrace-data` holds the files and the signing key.
 
 ## 3. Before other people use it
 

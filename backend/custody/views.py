@@ -36,7 +36,7 @@ def custody_record(request, case_id):
             "entries": [entry_data(entry) for entry in entries],
             "valid": result["valid"],
             "broken_at": result.get("broken_at"),
-            "changed_exhibit": result.get("exhibit"),
+            "changed_item": result.get("changed_item"),
         }
     )
 

@@ -67,8 +67,8 @@ export interface CustodyRecord {
   entries: CustodyEntry[];
   valid: boolean;
   broken_at: number | null;
-  /** An item whose details differ from the custody entries. */
-  changed_exhibit: string | null;
+  /** Something whose details differ from the custody entries. */
+  changed_item: string | null;
 }
 
 export interface HashCheck {

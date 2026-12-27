@@ -1,19 +1,17 @@
 # Package diagram
 
-Which service files call which. No path makes a circle.
+Which service files call which. No path makes a circle. The apps as a whole do depend on each other, for example `custody` and `evidence`.
 
 ```mermaid
 flowchart TD
-    es["export.services"] --> rs["reports.services"]
-    es --> cs["cases.services"]
+    es["export.services"] --> cs["cases.services"]
     es --> ck["export.checkpoints"]
+    es --> st["evidence.storage"]
     es --> cu["custody.services"]
-    rs --> cs
+    rs["reports.services"] --> cs
     rs --> ck
     rs --> cu
     rs --> ev["evidence.services"]
-    rs --> st["evidence.storage"]
-    es --> ev
     ck --> cu
     ck --> cp["export.comparison"]
     cp --> cu

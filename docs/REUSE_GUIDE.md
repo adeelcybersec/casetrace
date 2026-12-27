@@ -5,7 +5,7 @@
 | Part | Files | What to change |
 |---|---|---|
 | Project start | `docker-compose.yml`, `.env.example`, `.gitattributes`, `backend/pyproject.toml`, `backend/.flake8` | Names and passwords |
-| Accounts | `backend/accounts/`, the allauth part of `settings.py`, `docs/GOOGLE_SETUP.md` | Remove `can_create_cases` |
+| Accounts | `backend/accounts/`, `backend/config/inputs.py`, the allauth part of `settings.py`, `docs/GOOGLE_SETUP.md` | Remove `can_create_cases`. In `accounts/views.py`, remove `leads_a_case`, which comes from `cases`. |
 | Errors | `backend/config/errors.py`, `login.py`, `logs.py` | Nothing |
 | Permissions | The idea of `cases/permissions.py`: one function that answers 404 or 403 | Replace "case" with your own main thing, such as a project or a class |
 | Access test | `backend/tests/test_access.py` | The table of addresses. Keep the test that fails when an address is missing. |

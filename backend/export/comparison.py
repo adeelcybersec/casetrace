@@ -1,5 +1,6 @@
-"""Compare the evidence tables with the custody record. A technician could change only a table."""
+"""Compare the tables with the custody record. A technician could change only a table."""
 
+from cases.models import Case
 from custody.models import CustodyEntry
 from custody.services import person
 from evidence.models import Exhibit
@@ -39,7 +40,7 @@ def records_from_entries(case_id) -> dict[str, dict]:
         if "exhibit_id" not in details:
             continue
         empty = {"outcome": "", "outcome_note": "", "files": []}
-        record = records.setdefault(details["exhibit_id"], empty)
+        record = records.setdefault(str(details["exhibit_id"]), empty)
         if entry.action == "EXHIBIT_REGISTERED":
             record |= details
         elif entry.action == "FILE_ADDED":
@@ -53,11 +54,22 @@ def records_from_entries(case_id) -> dict[str, dict]:
 
 def without_name(record: dict) -> dict:
     """Only the holder's ID must fit, because a person may have changed their name since then."""
-    return record | {"holder": (record.get("holder") or {}).get("id")}
+    holder = record.get("holder")
+    return record | {"holder": holder.get("id") if isinstance(holder, dict) else None}
 
 
-def changed_exhibit(case_id) -> str | None:
-    """The number of the first item whose tables and entries differ, or None."""
+def case_changed(case_id) -> bool:
+    """True when the number, title or authority differs from the entry that opened the case."""
+    case = Case.objects.get(pk=case_id)
+    opened = CustodyEntry.objects.filter(case_id=case_id, action="CASE_OPENED").first()
+    fields = ("number", "title", "authority")
+    return not opened or any(getattr(case, one) != opened.details.get(one) for one in fields)
+
+
+def changed_item(case_id) -> str | None:
+    """Name the first thing whose tables and entries differ, or return None."""
+    if case_changed(case_id):
+        return "The number, title or authority of the case"
     expected = records_from_entries(case_id)
     for exhibit in Exhibit.objects.filter(case_id=case_id).order_by("created_at"):
         real = expected.pop(str(exhibit.pk), None)

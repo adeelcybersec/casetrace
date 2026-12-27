@@ -11,7 +11,7 @@ flowchart LR
         subgraph container["Docker container"]
             django["Django<br/>and built React files"]
         end
-        key["Signing key<br/>environment setting"]
+        key["Signing key<br/>file on the data volume"]
     end
     subgraph data["Database server"]
         pg[("PostgreSQL 16")]

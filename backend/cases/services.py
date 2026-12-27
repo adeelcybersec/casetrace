@@ -43,7 +43,7 @@ def open_case(lead: User, *, title, authority, investigators, reviewers) -> Case
     for user, role in team:
         CaseMember.objects.create(case=case, user=user, role=role, added_by=lead)
     people = [person(user) | {"role": role.value} for user, role in team]
-    details = {"title": title, "authority": authority, "people": people}
+    details = {"number": case.number, "title": title, "authority": authority, "people": people}
     append_entry(case_id=case.pk, action="CASE_OPENED", actor=lead, details=details)
     return case
 

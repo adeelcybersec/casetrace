@@ -36,12 +36,15 @@ See `diagrams/01_context.md`, `10_component.md` and `11_deployment.md`.
 3. Service files never import each other in a circle. This is why `custody` has two rule files. `custody/services.py` holds the chain and is used by everyone. `custody/handovers.py` holds the handover rules and uses `evidence`. For the same reason, `close_case` is in `export`, because closing must ask every other app first.
 
 ```text
-export.services  ->  reports.services  ->  export.checkpoints  ->  custody.services
+reports.services  ->  export.checkpoints  ->  export.comparison  ->  evidence.services
+export.services   ->  export.checkpoints  ->  custody.services
 custody.handovers  ->  evidence.services  ->  custody.services
 cases.services  ->  custody.services
 ```
 
 An arrow means "calls". These are the main paths. `diagrams/12_package.md` shows them all, including the helper files `export.signing` and `evidence.storage`. `custody.services` and the two helper files call no other app's service, so every path ends at one of them.
+
+This is true for service files, not for whole apps. For example, `custody/handovers.py` uses `evidence`, and `evidence/services.py` uses the chain in `custody`. The apps depend on each other, but no service file does so in a circle.
 
 ## 3. How a request is checked
 
@@ -81,7 +84,7 @@ What each case state allows:
 | Close | No | No | No | Yes | No |
 | Reopen | No | No | No | Yes | Yes |
 
-Approving a report and closing a case also need an unchanged custody record. If `verify_chain` or `check_checkpoints` finds a wrong entry, the answer is 409.
+Approving a report and closing a case also need an unchanged custody record. If `check_record` finds a problem, the answer is 409.
 
 After reopening, earlier outcomes stay. If an item physically comes back, it is registered as a new exhibit. The case needs a newly approved report version before it can close again.
 
@@ -93,7 +96,7 @@ Each entry stores the hash of the entry before it. The hash of an entry covers a
 
 | Action | When | Main details |
 |---|---|---|
-| `CASE_OPENED` | A case is created | title, authority, people and roles |
+| `CASE_OPENED` | A case is created | number, title, authority, people and roles |
 | `MEMBER_ADDED` | A person is added later | name, role |
 | `EXHIBIT_REGISTERED` | An exhibit is registered | every field of the exhibit, first holder |
 | `FILE_ADDED` | A photo, file or outside file is added | exhibit, file ID, file number, name, size, SHA-256, who calculated it |
@@ -107,7 +110,7 @@ Each entry stores the hash of the entry before it. The hash of an entry covers a
 - `details` holds people's **names as they were at that moment**, next to their IDs. A lawyer can read the record, and a later name change does not alter it.
 - Handovers that were sent, rejected or cancelled stay in the handover table. They are not custody entries, because the holder did not change.
 - **Four defences:** only `append_entry` writes entries (Semgrep checks this); a database trigger refuses changes; the hashes show an edit; a signed checkpoint shows that the chain was rebuilt after it, as long as the checkpoint itself is still there.
-- **Honest limit:** someone who can edit the database can also delete checkpoints, and then rebuild entries before the next checkpoint is signed. They can also remove the closing entry together with its checkpoint, and then the case simply looks not closed. Only a copy kept somewhere else, such as an earlier export, would show it. Someone who also has the signing key can rebuild everything.
+- **Honest limit:** a checkpoint protects only the entries before it. Someone who can write to the database can add a false entry with a correct hash after the last checkpoint, and the next one then signs it. Someone who can edit the database can also delete checkpoints, and then rebuild entries before the next checkpoint is signed. They can also remove the closing entry together with its checkpoint, and then the case simply looks not closed. Only a copy kept somewhere else, such as an earlier export, would show it. Someone who also has the signing key can rebuild everything.
 
 ## 6. Export file
 
@@ -134,9 +137,10 @@ The checker works in this order:
 5. Check that the last entry closes the case, and that only a reopening entry follows an earlier closing.
 6. Check each checkpoint. Every `REPORT_APPROVED` and `CASE_CLOSED` entry must have one.
 7. Compare `evidence.json` with the custody entries in both directions: every exhibit field, holder, outcome and file must match its entry, and nothing may be missing from either side.
-8. Compare the hash of `report.pdf` with the last `REPORT_APPROVED` entry.
+8. Compare the case number with the entry that opened the case.
+9. Compare the hash of `report.pdf` with the last `REPORT_APPROVED` entry.
 
-At the top it prints the case number and the export time, because a real export of another case would pass every check. The reader must compare them.
+If the signature is correct, it prints at the top the case number and the export time, because a real export of another case would pass every check. The reader must compare them.
 
 It continues after a failure, so that it can still name the first entry that does not fit. If someone edits entry 3 and also recalculates its hash, that is entry 4, because entry 4 still holds the old hash of entry 3.
 
@@ -162,7 +166,7 @@ The first twelve follow `reference/screens`. Sign-up has no approved screen, so 
 
 **Names.** Sign-up asks only for an email and password. A person without a name is asked for one after the first login. Until then they cannot open a case or be added to one, because custody entries keep names for ever.
 
-The custody check on the Case page calls `check_record` in `export/checkpoints.py`, which runs `verify_chain`, `check_checkpoints` and `check_closing`, and then compares the evidence tables with the entries (`export/comparison.py`). Approving, closing and exporting call the same function, so all four give the same answer.
+The custody check on the Case page calls `check_record` in `export/checkpoints.py`, which runs `verify_chain`, `check_checkpoints` and `check_closing`, and then compares the case and evidence tables with the entries (`export/comparison.py`). Approving, closing and exporting call the same function, so all four give the same answer.
 
 Login also needs three small pages that open from emailed links: `/verify-email/:key`, `/password/reset` and `/password/reset/:key`.
 
@@ -210,7 +214,7 @@ Login also needs three small pages that open from emailed links: `/verify-email/
 | `GET /me` | Logged in | none | id, name, email, is_administrator, can_create_cases | |
 | `PATCH /me` | Logged in, name still empty | name | my account | 400, 409 name already set |
 | `GET /dashboard` | Logged in | none | waiting tasks, open cases | |
-| `GET /people` | Can open cases, or leads a case | search | active people who have a name: id, name, email | 403 |
+| `GET /people` | Can open cases, or leads a case | search | active people who have a name: id, name, email | 400, 403 |
 | `GET /users` | Administrator | none | list of accounts | 403 |
 | `POST /users` | Administrator | name, email, can_create_cases | the account; a set-password link is emailed | 400, 403 |
 | `PATCH /users/:id` | Administrator | name, can_create_cases, is_active | the account | 400, 403, 409 own account |
@@ -219,7 +223,7 @@ Login also needs three small pages that open from emailed links: `/verify-email/
 
 | Address | Who | Input | Output | Errors |
 |---|---|---|---|---|
-| `GET /cases` | Logged in | search | my cases | |
+| `GET /cases` | Logged in | search | my cases | 400 |
 | `POST /cases` | Can open cases | title, authority, investigators, reviewers | the case | 400, 403, 409 no name yet |
 | `GET /cases/:id` | Member | none | case, people, my role | |
 | `POST /cases/:id/members` | Lead | user, role | the member | 400, 403, 409 |

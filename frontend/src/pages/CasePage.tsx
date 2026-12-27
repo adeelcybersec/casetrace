@@ -81,7 +81,7 @@ function NotesTable({ notes }: { notes: Note[] }) {
 
 function recordText(record: CustodyRecord): string {
   if (record.valid) return "Record is unchanged";
-  if (record.changed_exhibit) return `Record was changed. ${record.changed_exhibit} does not match its entries.`;
+  if (record.changed_item) return `Record was changed. ${record.changed_item} does not match its entries.`;
   return `Record was changed. Entry ${record.broken_at} is the first that does not fit.`;
 }
 

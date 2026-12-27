@@ -5,7 +5,7 @@ from django.utils import timezone
 from custody.models import CustodyEntry
 from custody.services import canonical, verify_chain
 
-from .comparison import changed_exhibit
+from .comparison import changed_item
 from .models import Checkpoint
 from .signing import is_signed, sign
 
@@ -69,12 +69,12 @@ def check_record(case_id) -> dict:
         result = check(case_id)
         if not result["valid"]:
             return result
-    exhibit = changed_exhibit(case_id)
-    return {"valid": False, "exhibit": exhibit} if exhibit else {"valid": True}
+    item = changed_item(case_id)
+    return {"valid": False, "changed_item": item} if item else {"valid": True}
 
 
 def what_changed(record: dict) -> str:
     """One sentence about a record that did not pass check_record."""
-    if "exhibit" in record:
-        return f"{record['exhibit']} does not match its custody entries."
+    if "changed_item" in record:
+        return f"{record['changed_item']} does not match its custody entries."
     return f"The custody record was changed at entry {record.get('broken_at')}."

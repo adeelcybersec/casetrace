@@ -13,13 +13,15 @@ sequenceDiagram
     participant F as verify.py
     Sana->>X: close the case
     X->>X: check report, handovers and outcomes
-    X->>C: verify_chain
-    X->>K: check_checkpoints
+    X->>K: check_record
+    K->>C: verify_chain
+    K->>K: compare checkpoints and tables
     X->>C: append_entry CASE_CLOSED
     X->>K: make_checkpoint
     K->>S: sign entry count and last hash
     X-->>Sana: case is Closed
     Sana->>X: download the export
+    X->>K: check_record
     X->>X: build the files and package.json
     X->>S: sign the bytes of package.json
     X-->>Sana: ZIP file

@@ -327,7 +327,7 @@ Every name below exists in the code. All test files are in `backend/tests/`, exc
 | UR-07 | SR-17 | US-16, US-17 | `custody/handovers.py` | `test_handover.py`: `test_only_receiver_can_answer`, `test_reject_needs_a_reason`, `test_only_sender_can_cancel` |
 | UR-07 | SR-18 | US-16 | `custody/handovers.py` `accept_handover` | `test_handover.py`: `test_holder_changes_only_after_accept`, `test_two_accepts_at_once_make_one_entry` |
 | UR-08 | SR-19 | US-09 | `custody/services.py` `append_entry` | `test_core.py`: `test_fifty_parallel_writers_make_one_chain` |
-| UR-08 | SR-20 | US-18 | `custody/services.py` `verify_chain`, `export/checkpoints.py` `check_checkpoints` | `test_custody.py`: `test_changed_entry_is_named`; `test_export.py`: `test_case_page_finds_removed_last_entry`, `test_case_with_changed_record_cannot_close` |
+| UR-08 | SR-20 | US-18 | `custody/services.py` `verify_chain`, `export/checkpoints.py` `check_record`, `export/comparison.py` | `test_custody.py`: `test_changed_entry_is_named`; `test_review_faults.py`: `test_3_changed_table_stops_approval`; `test_export.py`: `test_case_page_finds_removed_last_entry`, `test_case_with_changed_record_cannot_close` |
 | UR-09 | SR-21 | US-21 | `cases/services.py` `add_note` | `test_cases.py`: `test_reviewer_cannot_add_note` |
 | UR-10 | SR-22 | US-22 | `reports/services.py` `save_draft`, `send_for_review` | `test_reports.py`: `test_empty_report_cannot_be_sent` |
 | UR-10 | SR-23 | US-23 | `reports/services.py` `approve_report`, `return_report` | `test_reports.py`: `test_returned_report_reopens_the_case`, `test_return_needs_a_comment` |

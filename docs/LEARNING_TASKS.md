@@ -8,7 +8,7 @@ Work on a branch. For each task, write the failing test first. The hints say whe
 | 2 | Add "Tablet" to the kinds of item. | Search `RegisterPage.tsx`. Does the server need a change? |
 | 3 | Make the longest purpose of a handover shorter. | Look at `custody/serializers.py`. Test the limit and the limit plus one. |
 | 4 | Show the number of open cases on the dashboard. | The data is already in the answer of the server. |
-| 5 | Show on the case page how many entries the record has. | `verify_chain` already counts them. Follow the value to the screen. |
+| 5 | Show on the case page how many entries the record has. | `verify_chain` already counts them. `check_record` drops the number, so you must carry it from there to the view and the screen. |
 | 6 | Let the case search also find the seal number. | See how `test_search_finds_serial_number` works. |
 | 7 | Remind after 12 hours, and again after 48. | `reminded_at` is one field. What must you remember now? |
 | 8 | Add a page that lists all items a person holds. | You need an address, a view and a screen. The access test fails until you add the address to its table. |

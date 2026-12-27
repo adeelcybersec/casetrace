@@ -157,7 +157,7 @@ describe("report", () => {
 });
 
 describe("case", () => {
-  const custody = { entries: [], valid: true, broken_at: null, changed_exhibit: null };
+  const custody = { entries: [], valid: true, broken_at: null, changed_item: null };
   const answers = {
     "GET /api/me": me(ali),
     "GET /api/cases/1": phoneCase(),
@@ -191,7 +191,7 @@ describe("case", () => {
   });
 
   test("names an item that does not match its entries", async () => {
-    serve({ ...answers, "GET /api/cases/1/custody": { ...custody, valid: false, changed_exhibit: "E01" } });
+    serve({ ...answers, "GET /api/cases/1/custody": { ...custody, valid: false, changed_item: "E01" } });
     open("/cases/1");
     await screen.findByText(/E01 does not match its entries/);
   });

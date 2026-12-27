@@ -15,7 +15,7 @@ import sys
 import zipfile
 import zlib
 
-from cryptography.exceptions import InvalidSignature
+from cryptography.exceptions import InvalidSignature, UnsupportedAlgorithm
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
@@ -76,7 +76,7 @@ def read_zip(path: str) -> dict[str, bytes]:
 def load_key(files: dict) -> Ed25519PublicKey:
     try:
         key = serialization.load_pem_public_key(files["public_key.pem"])
-    except ValueError as error:
+    except (ValueError, UnsupportedAlgorithm) as error:
         raise Unreadable("public_key.pem was changed: it cannot be read any more.") from error
     if not isinstance(key, Ed25519PublicKey):
         raise Unreadable("public_key.pem is not an Ed25519 key.")
@@ -201,6 +201,12 @@ def check_evidence(entries: list[dict], evidence: list[dict]) -> list[str]:
     return problems
 
 
+def check_case(entries: list[dict], package: dict) -> list[str]:
+    if entries[0]["details"]["number"] == package["case_number"]:
+        return []
+    return ["The case number does not match the entry that opened the case."]
+
+
 def check_report(entries: list[dict], pdf: bytes) -> list[str]:
     approved = [one for one in entries if one["action"] == "REPORT_APPROVED"]
     if not approved:
@@ -216,7 +222,7 @@ def read_json(files: dict, name: str):
     except json.JSONDecodeError as error:
         place = f"{name} was changed: it cannot be read after line {error.lineno}."
         raise Unreadable(place) from error
-    except ValueError as error:
+    except (ValueError, RecursionError) as error:
         raise Unreadable(f"{name} was changed: it cannot be read any more.") from error
     if not isinstance(data, dict if name == "package.json" else list):
         raise Unreadable(f"{name} was changed: it has a wrong shape.")
@@ -227,7 +233,7 @@ def problems_of(check, *values) -> list[str]:
     """Run one check. A part with a wrong shape is a problem too, and must not stop the others."""
     try:
         return check(*values)
-    except (KeyError, TypeError, ValueError, AttributeError):
+    except (KeyError, IndexError, TypeError, ValueError, AttributeError):
         name = check.__name__.removeprefix("check_")
         return [f"The check of the {name} found a part that CaseTrace would never write."]
 
@@ -252,6 +258,7 @@ def check_export(files: dict, fingerprint: str | None) -> tuple[list[str], list[
         ("The record ends with the closing of the case.", check_ending, entries),
         ("Every signed checkpoint fits.", check_checkpoints, entries, checkpoints, key),
         ("The evidence list matches the custody record.", check_evidence, entries, evidence),
+        ("The case number matches the custody record.", check_case, entries, package),
         ("The report is the approved one.", check_report, entries, files["report.pdf"]),
     ]
     if fingerprint is not None:
@@ -265,20 +272,27 @@ def check_export(files: dict, fingerprint: str | None) -> tuple[list[str], list[
     return right, wrong
 
 
+def plain(text) -> str:
+    """Text from the file could hold new lines or terminal codes that imitate our own output."""
+    return ascii(str(text))[1:-1]
+
+
 def print_case(files: dict) -> None:
     """A real export of another case would pass every check, so the reader must compare these."""
+    if check_signature(load_key(files), files):
+        return  # nobody signed these words, so they mean nothing
     package = read_json(files, "package.json")
-    print("Case:       ", package.get("case_number"))
-    print("Exported at:", package.get("exported_at"))
+    print("Case:       ", plain(package.get("case_number")))
+    print("Exported at:", plain(package.get("exported_at")))
     print("Is this the case, and the export, that you were promised?")
     print()
 
 
 def print_result(right: list[str], wrong: list[str], fingerprint: str | None) -> None:
     for sentence in right:
-        print("OK     ", sentence)
+        print("OK     ", plain(sentence))
     for sentence in wrong:
-        print("WRONG  ", sentence)
+        print("WRONG  ", plain(sentence))
     if fingerprint is None:
         print("WARNING No fingerprint was given, so the key itself was not checked.")
         print("        Someone could have replaced both the record and the key.")
@@ -301,7 +315,7 @@ def main() -> int:
         right, wrong = check_export(files, options.fingerprint)
         print_case(files)
     except Unreadable as error:
-        print("STOPPED", error)
+        print("STOPPED", plain(error))
         return 2
     print_result(right, wrong, options.fingerprint)
     return 1 if wrong else 0

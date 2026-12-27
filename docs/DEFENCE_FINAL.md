@@ -24,7 +24,7 @@ Practise it twice with a clock. Who says which part: TO BE FILLED BY THE TEAM.
 | 5:45 | Bilal records the outcome. Sana closes the case and downloads the file. | "Closing is refused until every condition is met. Closing signs the record." |
 | 6:45 | Run the checker with the fingerprint | "This program does not use our server or database. An outsider can run it." |
 | 7:30 | **The professor changes one letter** (see below) | "Please change any letter you like." |
-| 8:45 | `docs/diagrams/12_package.md` and one test run | "Rules are in services, and no path makes a circle." |
+| 8:45 | `docs/diagrams/12_package.md` and one test run | "Rules are in services, and no service file needs another in a circle." |
 | 9:30 | Limits | "It shows whether the record changed. It cannot show that a person typed the truth." |
 
 ## The professor changes one letter

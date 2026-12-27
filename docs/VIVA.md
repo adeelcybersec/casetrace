@@ -34,7 +34,7 @@ Say the answers in your own words. An answer that you only remember will not sur
 19. **Generalization or aggregation?** Generalization is "is a": an exhibit is an evidence item. Aggregation is "has a": a case has evidence items.
 20. **What does the state diagram of a case tell a programmer?** Which moves are allowed. `require_state` refuses all others with 409.
 21. **When is a sequence diagram better than a class diagram?** When the order of messages matters, as in accepting a handover. A class diagram shows structure, not time.
-22. **Why are there no circles in the package diagram?** Two files that need each other cannot be understood, tested or loaded alone. So `custody` has two rule files.
+22. **Are there circles in your package diagram?** Not between service files, so each one can be understood and tested alone. The apps as a whole do depend on each other: `custody` and `evidence` use each other, and that is why `custody` has two rule files.
 
 ## Chapter 8: testing
 
@@ -67,10 +67,10 @@ Say the answers in your own words. An answer that you only remember will not sur
 
 ## The record
 
-43. **Why must each entry hold the hash before it?** Then a change in one entry breaks every later link. Without links, one entry could be changed alone.
+43. **Why must each entry hold the hash before it?** A changed entry no longer fits its own hash. If someone recalculates that hash, the next entry no longer fits, because it holds the old one. Without links, one entry could be changed alone.
 44. **Why turn the entry into bytes in one fixed way?** A hash needs the same bytes every time. `canonical` sorts the keys and removes spaces, and the checker does the same.
 45. **What does the database trigger do, and what does it not do?** It refuses to change or delete an entry. An owner of the database can remove it, so it is only the first defence.
-46. **What does a checkpoint add?** A signature over the length and last hash of the chain. Someone who rebuilds the chain cannot make a new signature without the key.
+46. **What does a checkpoint add, and what does it not protect?** A signature over the length and last hash of the chain, so an older part cannot be rebuilt without the key. Entries after the last checkpoint are not protected yet: a person who can write to the database could add a false one.
 47. **Why is the fingerprint sent separately?** Someone could replace the signature and the key in the file together. They cannot change the paper in the lawyer's hand.
 48. **What can your system not detect?** A lie that was typed at the start. Also, a person who controls the server can use the signing key.
 49. **Why lock the case, and not only the handover?** Every entry belongs to the chain of the case. If two people added entry 5 at the same time, the chain would fork.

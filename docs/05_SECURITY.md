@@ -1,6 +1,6 @@
 # CaseTrace: security
 
-The defences and tests here are **planned**. Each stage marks its own as done after the test passes.
+Every defence below is built, and every test named here exists and passes.
 
 ## 1. What we protect
 
@@ -38,6 +38,7 @@ S is spoofing, T is tampering, R is repudiation, I is information disclosure, D 
 **Risks we accept in version 1.0**
 
 - A stranger can lock another person's password login on purpose with three wrong tries. That person can still use Google or reset the password.
+- Someone who can write to the database can add a false entry with a correct hash after the last checkpoint. The next checkpoint then signs it. A checkpoint protects only the entries before it.
 - Someone who can edit the database can also delete checkpoints, and then rebuild entries before the next checkpoint is signed. Only a copy kept somewhere else, such as an earlier export, would show it.
 - Someone who controls the running server can use the signing key.
 - Pillow has one known weakness without a repaired version. It needs a part that we never use. `changes/CR-02.md` explains it. No real case data is allowed before the team has checked Google login, R2 and the server settings with real accounts.

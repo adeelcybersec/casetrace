@@ -24,7 +24,7 @@
 
 3. **Why link the entries together?** If entries were separate, someone could change one and recalculate only its hash. With links, every later entry would also have to change.
 
-4. **Can a database administrator rebuild the whole chain?** Yes, but it would not match the signed checkpoints, and the signing key is not in the database. They could also delete the checkpoints. Then only a copy kept elsewhere, such as an earlier export, would show the change.
+4. **Can a database administrator rebuild the whole chain?** Yes, but the part before a signed checkpoint would no longer match it, and the signing key is not in the database. They could also delete the checkpoints. Then only a copy kept elsewhere, such as an earlier export, would show the change.
 
 5. **Why do you sign as well as hash?** Anyone can calculate a hash. Only someone with the private key can make the signature.
 
