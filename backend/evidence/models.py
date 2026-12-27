@@ -71,3 +71,13 @@ class HashCheck(models.Model):
     reason = models.CharField(max_length=200, blank=True)
     checked_by = models.ForeignKey(settings.AUTH_USER_MODEL, models.PROTECT, related_name="+")
     checked_at = models.DateTimeField(auto_now_add=True)
+
+
+class Examination(models.Model):
+    """What the examiner found in a file. The custody record holds the hash of the result."""
+
+    file = models.ForeignKey(DigitalFile, models.PROTECT, related_name="examinations")
+    summary = models.JSONField()
+    result = models.JSONField()
+    examined_by = models.ForeignKey(settings.AUTH_USER_MODEL, models.PROTECT, related_name="+")
+    examined_at = models.DateTimeField(auto_now_add=True)

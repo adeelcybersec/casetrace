@@ -5,6 +5,7 @@ import { CasesPage } from "./pages/CasesPage";
 import { ClosePage } from "./pages/ClosePage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { EvidencePage } from "./pages/EvidencePage";
+import { ExaminationPage } from "./pages/ExaminationPage";
 import { HandoversPage } from "./pages/HandoversPage";
 import { LoginPage } from "./pages/LoginPage";
 import { NamePage, PasswordForgottenPage, PasswordResetPage, VerifyEmailPage } from "./pages/AccountPages";
@@ -34,6 +35,7 @@ export function App() {
         <Route path="/cases/:id/report" element={<WriteReportPage />} />
         <Route path="/cases/:id/close" element={<ClosePage />} />
         <Route path="/exhibits/:id" element={<EvidencePage />} />
+        <Route path="/files/:id/examination" element={<ExaminationPage />} />
         <Route path="/handovers" element={<HandoversPage />} />
         <Route path="/reports/:id/review" element={<ReviewReportPage />} />
         <Route path="/users" element={<UsersPage />} />

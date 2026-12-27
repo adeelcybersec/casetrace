@@ -217,6 +217,58 @@ describe("case", () => {
   });
 });
 
+describe("examination", () => {
+  const found = { size: 60, created: "", modified: "2026-11-28T22:47:10+00:00", sha256: "a".repeat(64), kind: "", disguised: false, photo: {}, rules: [], note: "" };
+  const result = {
+    file_number: "E01-F1",
+    file_name: "usb.dd",
+    file_sha256: "b".repeat(64),
+    exhibit_id: "e1",
+    exhibit_number: "E01",
+    case_id: 1,
+    examined_by: "Ali",
+    examined_at: "2026-12-01T10:00:00Z",
+    tools: "The Sleuth Kit",
+    disk_image: true,
+    complete: true,
+    alerts: ["/holiday.jpg is really a Windows program"],
+    alert_count: 1,
+    result_sha256: "c".repeat(64),
+    can_recover: true,
+    files: [
+      { ...found, path: "/holiday.jpg", deleted: false, kind: "Windows program", disguised: true },
+      { ...found, path: "/plan.txt", deleted: true },
+    ],
+  };
+
+  test("a deleted file is found with the filter and recovered by its own number", async () => {
+    let sent: object = {};
+    serve({
+      "GET /api/me": me(ali),
+      "GET /api/files/f1/examination": result,
+      "POST /api/files/f1/recoveries": (data) => {
+        sent = data;
+        return { name: "plan.txt", number: "E01-F2" };
+      },
+    });
+    open("/files/f1/examination");
+    await screen.findByText("/holiday.jpg is really a Windows program");
+    await click("Deleted (1)");
+    expect(screen.queryByRole("rowheader", { name: /holiday/ })).toBeNull();
+    expect(screen.getByText("28 Nov 2026, 22:47")).toBeTruthy();
+    await click(/Recover/);
+    await screen.findByText(/added as E01-F2/);
+    expect(sent).toEqual({ number: 1 });
+  });
+
+  test("a person who may only read cannot recover a file", async () => {
+    serve({ "GET /api/me": me(hina), "GET /api/files/f1/examination": { ...result, can_recover: false } });
+    open("/files/f1/examination");
+    await screen.findByText("/plan.txt");
+    expect(screen.queryByRole("button", { name: /Recover/ })).toBeNull();
+  });
+});
+
 describe("loading, empty and error views", () => {
   const screens: [string, string, object, RegExp][] = [
     ["/", "GET /api/dashboard", { tasks: [], open_cases: [] }, /You have no tasks now/],

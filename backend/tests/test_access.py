@@ -26,6 +26,9 @@ ADDRESSES = [
     ("POST", "exhibits/{exhibit}/outside-files", {L, I}),
     ("POST", "files/{file}/hash-checks", {L, I, R}),
     ("GET", "files/{file}/link", {L, I, R}),
+    ("GET", "files/{file}/examination", {L, I, R}),
+    ("POST", "files/{file}/examination", {L, I}),
+    ("POST", "files/{file}/recoveries", {L, I}),
     # Being the holder, sender or receiver is a rule about one item, not about a role.
     ("POST", "exhibits/{exhibit}/outcome", {L, I, R}),
     ("POST", "exhibits/{exhibit}/handovers", {L, I, R}),

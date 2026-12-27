@@ -90,6 +90,41 @@ export interface DigitalFile {
   tool: string;
   registered_by: string;
   hash_checks: HashCheck[];
+  examination: { files: number; deleted: number; alert_count: number; examined_at: string } | null;
+}
+
+/** One file that the examiner found, in a disk image or alone. */
+export interface FoundFile {
+  path: string;
+  size: number;
+  deleted: boolean;
+  created: string;
+  modified: string;
+  sha256: string;
+  kind: string;
+  disguised: boolean;
+  photo: { camera?: string; taken?: string; place?: string; damaged?: string };
+  rules: { rule: string; meaning: string; technique: string }[];
+  note: string;
+}
+
+export interface Examination {
+  file_number: string;
+  file_name: string;
+  file_sha256: string;
+  exhibit_id: string;
+  exhibit_number: string;
+  case_id: number;
+  examined_by: string;
+  examined_at: string;
+  tools: string;
+  disk_image: boolean;
+  complete: boolean;
+  alerts: string[];
+  alert_count: number;
+  result_sha256: string;
+  can_recover: boolean;
+  files: FoundFile[];
 }
 
 export interface Handover {

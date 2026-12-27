@@ -1,4 +1,4 @@
-import type { Exhibit, ExhibitFields, Outcome } from "../types";
+import type { DigitalFile, Examination, Exhibit, ExhibitFields, Outcome } from "../types";
 import { ApiError, formData, get, post } from "./http";
 
 const MAX_FILE = 500 * 1024 * 1024;
@@ -28,6 +28,12 @@ export const addOutsideFile = (exhibitId: string, name: string, sizeGb: string, 
 /** The server checks a stored file itself. For an outside file, a person types the new hash. */
 export const checkHash = (fileId: string, sha256 = "", reason = "") =>
   post(`files/${fileId}/hash-checks`, sha256 || reason ? { sha256: sha256.trim(), reason } : {}).then(done);
+
+export const getExamination = (fileId: string) => get<Examination>(`files/${fileId}/examination`);
+export const examineFile = (fileId: string) => post<Examination>(`files/${fileId}/examination`);
+
+/** Take one file out of the image. The server adds it to the evidence and gives it a number. */
+export const recoverFile = (fileId: string, number: number) => post<DigitalFile>(`files/${fileId}/recoveries`, { number });
 
 const OUTCOME_TEXT: Record<Outcome, string> = {
   RETURNED: "returned to",

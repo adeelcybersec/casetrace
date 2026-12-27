@@ -40,6 +40,12 @@ export function formatExactTime(iso: string): string {
   });
 }
 
+/** A time from a disk, exactly as the disk stores it. We do not know its time zone. */
+export function formatDiskTime(iso: string): string {
+  if (!iso) return "Not known";
+  return new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
+}
+
 export function formatSize(bytes: number): string {
   if (bytes >= 1e9) return `${Math.round(bytes / 1e9)} GB`;
   if (bytes >= 1e6) return `${Math.round(bytes / 1e6)} MB`;

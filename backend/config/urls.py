@@ -43,6 +43,8 @@ api = [
     path("cases/<int:case_id>/close", export.close),
     path("cases/<int:case_id>/export", export.export),
     path("files/<uuid:file_id>/hash-checks", evidence.hash_checks),
+    path("files/<uuid:file_id>/examination", evidence.examination),
+    path("files/<uuid:file_id>/recoveries", evidence.recoveries),
     path("files/<uuid:file_id>/link", evidence.file_link),
     path("local-files/<str:token>", evidence.local_file),
 ]

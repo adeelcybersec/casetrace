@@ -1,5 +1,6 @@
 """Addresses for exhibits and files. Each view checks access and input, then calls one service."""
 
+from django.db.models import Prefetch
 from django.http import FileResponse
 from django.shortcuts import get_object_or_404
 from rest_framework.decorators import api_view, parser_classes
@@ -12,14 +13,17 @@ from config.errors import Conflict
 from config.inputs import checked
 
 from . import services, storage
-from .models import DigitalFile, Exhibit
+from .examination import examine_file, recover_file
+from .models import DigitalFile, Examination, Exhibit
 from .serializers import (
     ExhibitInput,
     FileInput,
     OutcomeInput,
     OutsideFileInput,
+    RecoverInput,
     TypedHashInput,
     check_data,
+    examination_data,
     exhibit_data,
     file_data,
 )
@@ -27,7 +31,11 @@ from .serializers import (
 
 def all_exhibits():
     parts = ("files__registered_by", "files__hash_checks__checked_by")
-    return Exhibit.objects.select_related("holder").prefetch_related(*parts).order_by("created_at")
+    # A result can be large, and a list of items needs only its summary.
+    short = Examination.objects.defer("result").order_by("pk")
+    examinations = Prefetch("files__examinations", queryset=short)
+    found = Exhibit.objects.select_related("holder").prefetch_related(*parts, examinations)
+    return found.order_by("created_at")
 
 
 def exhibit_for(user, exhibit_id, roles) -> Exhibit:
@@ -38,7 +46,7 @@ def exhibit_for(user, exhibit_id, roles) -> Exhibit:
 
 def file_for(user, file_id, roles) -> DigitalFile:
     file = get_object_or_404(DigitalFile, pk=file_id)
-    get_case_for(user, file.case_id, roles)
+    file.case = get_case_for(user, file.case_id, roles)
     return file
 
 
@@ -81,6 +89,26 @@ def hash_checks(request, file_id):
         get_case_for(request.user, file.case_id, WORKERS)
         typed = checked(TypedHashInput, request)
     return Response(check_data(services.check_hash(file, request.user, **typed)), status=201)
+
+
+@api_view(["GET", "POST"])
+def examination(request, file_id):
+    if request.method == "POST":
+        file = file_for(request.user, file_id, WORKERS)
+        return Response(examination_data(examine_file(file, request.user)), status=201)
+    file = file_for(request.user, file_id, EVERYONE)
+    last = file.examinations.order_by("pk").last()
+    if last is None:
+        raise Conflict("This file was not examined yet.")
+    last.file = file  # it already knows the case and the role of this person
+    return Response(examination_data(last))
+
+
+@api_view(["POST"])
+def recoveries(request, file_id):
+    file = file_for(request.user, file_id, WORKERS)
+    recovered = recover_file(file, request.user, **checked(RecoverInput, request))
+    return Response(file_data(recovered), status=201)
 
 
 @api_view(["GET"])

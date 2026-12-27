@@ -10,3 +10,5 @@ reportlab>=4.4,<5
 pillow>=13,<14
 whitenoise>=6.9,<7
 gunicorn>=23
+pytsk3>=20250801
+yara-python>=4.5.4,<5

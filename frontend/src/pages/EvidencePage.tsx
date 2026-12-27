@@ -123,7 +123,7 @@ export function EvidencePage() {
               {form === "outside" && <OutsideFileForm exhibitId={id} close={close} />}
               {files.length ? (
                 files.map((file) => (
-                  <FileCard key={file.id} file={file} canCheck={!["DRAFT", "CLOSED"].includes(detail.state)} canType={detail.my_role !== "REVIEWER"} reload={state.reload} />
+                  <FileCard key={file.id} file={file} canCheck={!["DRAFT", "CLOSED"].includes(detail.state)} canType={detail.my_role !== "REVIEWER"} canExamine={detail.state === "OPEN" && detail.my_role !== "REVIEWER"} reload={state.reload} />
                 ))
               ) : (
                 <Panel>No files yet.</Panel>
