@@ -35,3 +35,13 @@ class CaseMember(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["case", "user"], name="one_role_per_person_per_case")
         ]
+
+
+class Note(models.Model):
+    """A note cannot be edited or deleted, so there is no address for that."""
+
+    case = models.ForeignKey(Case, models.PROTECT, related_name="notes")
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, models.PROTECT, related_name="+")
+    exhibit = models.ForeignKey("evidence.Exhibit", models.PROTECT, related_name="+", null=True)
+    text = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)

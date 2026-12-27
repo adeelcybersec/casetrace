@@ -4,7 +4,9 @@ from django.db.models import Q
 
 from custody.handovers import waiting_for
 
-from .models import Case
+from reports.models import Report
+
+from .models import Case, Role
 
 
 def cases_of(user):
@@ -39,5 +41,21 @@ def handover_tasks(user) -> list[dict]:
     ]
 
 
+def report_tasks(user) -> list[dict]:
+    """Reports this person must review, and their own reports that came back."""
+    tasks = []
+    for case in Case.objects.filter(members__user=user, reports__isnull=False).distinct():
+        last = case.reports.select_related("author").order_by("version").last()
+        is_reviewer = case.members.filter(user=user, role=Role.REVIEWER).exists()
+        if last.state == Report.State.IN_REVIEW and is_reviewer:
+            text = f"Review the report by {last.author.name}"
+            tasks.append(task("REVIEW", text, case, last.sent_at, report_id=last.pk))
+        if last.state == Report.State.RETURNED and last.author == user:
+            text = f"Correct the report returned by {last.review.reviewer.name}"
+            since = last.review.decided_at
+            tasks.append(task("RETURNED_REPORT", text, case, since, report_id=last.pk))
+    return tasks
+
+
 def tasks_of(user) -> list[dict]:
-    return handover_tasks(user)
+    return handover_tasks(user) + report_tasks(user)

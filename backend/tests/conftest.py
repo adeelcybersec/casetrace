@@ -10,6 +10,7 @@ from django.test import Client
 from accounts.models import User
 from cases.services import open_case
 from evidence.services import register_exhibit
+from export.signing import make_key_file
 
 PASSWORD = "a-long-test-passphrase-1"
 
@@ -40,7 +41,16 @@ class Browser(Client):
 @pytest.fixture(autouse=True)
 def own_folder(settings, tmp_path):
     """Every test keeps its files in its own temporary folder."""
-    settings.MEDIA_ROOT = tmp_path
+    settings.MEDIA_ROOT = tmp_path / "media"
+
+
+@pytest.fixture(autouse=True, scope="session")
+def signing_key(tmp_path_factory):
+    """One key for the whole test run. It is never a real key."""
+    from django.conf import settings
+
+    settings.SIGNING_KEY_FILE = tmp_path_factory.mktemp("key") / "signing_key.pem"
+    make_key_file(settings.SIGNING_KEY_FILE)
 
 
 @pytest.fixture

@@ -6,6 +6,8 @@ from accounts import views as accounts
 from cases import views as cases
 from custody import views as custody
 from evidence import views as evidence
+from export import views as export
+from reports import views as reports
 
 from . import errors, pages
 
@@ -30,6 +32,16 @@ api = [
     path("handovers/<int:handover_id>/accept", custody.accept),
     path("handovers/<int:handover_id>/reject", custody.reject),
     path("handovers/<int:handover_id>/cancel", custody.cancel),
+    path("cases/<int:case_id>/notes", cases.notes),
+    path("cases/<int:case_id>/reports", reports.reports),
+    path("reports/<int:report_id>", reports.report_detail),
+    path("reports/<int:report_id>/send", reports.send),
+    path("reports/<int:report_id>/approve", reports.approve),
+    path("reports/<int:report_id>/return", reports.return_to_author),
+    path("reports/<int:report_id>/pdf", reports.pdf),
+    path("cases/<int:case_id>/closing", export.closing),
+    path("cases/<int:case_id>/close", export.close),
+    path("cases/<int:case_id>/export", export.export),
     path("files/<uuid:file_id>/hash-checks", evidence.hash_checks),
     path("files/<uuid:file_id>/link", evidence.file_link),
     path("local-files/<str:token>", evidence.local_file),

@@ -8,14 +8,16 @@ from config.inputs import checked
 from . import services
 from .dashboard import cases_of, search_cases, tasks_of
 from .models import Case
-from .permissions import EVERYONE, LEAD_ONLY, get_case_for
+from .permissions import EVERYONE, LEAD_ONLY, WORKERS, get_case_for
 from .serializers import (
     MemberInput,
     NewCaseInput,
+    NoteInput,
     ReasonInput,
     case_data,
     case_summary,
     member_data,
+    note_data,
 )
 
 
@@ -53,3 +55,14 @@ def reopen(request, case_id):
     get_case_for(request.user, case_id, LEAD_ONLY)
     services.reopen_case(case_id, request.user, checked(ReasonInput, request)["reason"])
     return Response(case_data(get_case_for(request.user, case_id, EVERYONE)))
+
+
+@api_view(["GET", "POST"])
+def notes(request, case_id):
+    if request.method == "POST":
+        get_case_for(request.user, case_id, WORKERS)
+        note = services.add_note(case_id, request.user, **checked(NoteInput, request))
+        return Response(note_data(note), status=201)
+    case = get_case_for(request.user, case_id, EVERYONE)
+    found = case.notes.select_related("author", "exhibit").order_by("pk")
+    return Response([note_data(note) for note in found])

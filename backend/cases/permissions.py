@@ -9,6 +9,7 @@ from .models import Case, CaseMember, Role
 EVERYONE = (Role.LEAD, Role.INVESTIGATOR, Role.REVIEWER)
 WORKERS = (Role.LEAD, Role.INVESTIGATOR)
 LEAD_ONLY = (Role.LEAD,)
+REVIEWER_ONLY = (Role.REVIEWER,)
 
 # The case states in which evidence can still move, although new evidence may be refused.
 ACTIVE_STATES = (Case.State.OPEN, Case.State.IN_REVIEW, Case.State.APPROVED)

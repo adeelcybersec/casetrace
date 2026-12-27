@@ -196,3 +196,12 @@ def record_outcome(exhibit_id, user, *, outcome, note) -> Exhibit:
     details |= {"outcome": outcome, "note": note}
     append_entry(case_id=case_id, action="OUTCOME_RECORDED", actor=user, details=details)
     return exhibit
+
+
+def hashes_match(case_id) -> bool:
+    """True when every file still has its first hash and its last check agreed."""
+    for file in DigitalFile.objects.filter(case_id=case_id):
+        last = file.hash_checks.order_by("pk").last()
+        if file.sha256 != first_hash(file) or (last and not last.matches):
+            return False
+    return True

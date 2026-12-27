@@ -7,7 +7,7 @@ from accounts.models import User
 from config.errors import Conflict
 from custody.services import append_entry, person
 
-from .models import Case, CaseMember, Role
+from .models import Case, CaseMember, Note, Role
 from .permissions import ACTIVE_STATES, lock_case, require_state
 
 
@@ -76,3 +76,12 @@ def reopen_case(case_id, lead: User, reason: str) -> Case:
     move_case(case, Case.State.OPEN)
     append_entry(case_id=case.pk, action="CASE_REOPENED", actor=lead, details={"reason": reason})
     return case
+
+
+@transaction.atomic
+def add_note(case_id, author: User, *, text: str, exhibit) -> Note:
+    case = lock_case(case_id)
+    require_state(case, Case.State.OPEN)
+    if exhibit and not case.exhibits.filter(pk=exhibit).exists():
+        raise ValidationError({"exhibit": "Choose evidence of this case."})
+    return Note.objects.create(case=case, author=author, text=text, exhibit_id=exhibit)

@@ -8,6 +8,8 @@ SENTENCES = {
     "HASH_CHECKED": "{file} hash checked, {result}",
     "HANDOVER_ACCEPTED": "{exhibit} handed from {from[name]} to {to[name]}",
     "OUTCOME_RECORDED": "{exhibit} {outcome_text} {note}",
+    "REPORT_APPROVED": "Report version {version} approved",
+    "CASE_CLOSED": "Case closed",
     "CASE_REOPENED": "Case reopened: {reason}",
 }
 

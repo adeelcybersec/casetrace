@@ -6,6 +6,7 @@ import pytest
 
 from config import urls
 from custody.handovers import send_handover
+from reports.services import start_version
 
 from .conftest import Browser, make_user
 
@@ -31,6 +32,19 @@ ADDRESSES = [
     ("POST", "handovers/{handover}/reject", {L, I, R}),
     ("POST", "handovers/{handover}/accept", {R}),
     ("POST", "handovers/{handover}/cancel", {I}),
+    ("GET", "cases/{case}/notes", {L, I, R}),
+    ("POST", "cases/{case}/notes", {L, I}),
+    ("GET", "cases/{case}/reports", {L, I, R}),
+    ("POST", "cases/{case}/reports", {L, I}),
+    ("GET", "reports/{report}", {L, I, R}),
+    ("PUT", "reports/{report}", {L, I}),
+    ("POST", "reports/{report}/send", {I}),  # Ali wrote it, and only the author can send it
+    ("POST", "reports/{report}/approve", {R}),
+    ("POST", "reports/{report}/return", {R}),
+    ("GET", "reports/{report}/pdf", {L, I, R}),
+    ("GET", "cases/{case}/closing", {L}),
+    ("POST", "cases/{case}/close", {L}),
+    ("GET", "cases/{case}/export", {L}),
 ]
 NOT_ABOUT_ONE_CASE = {
     "me",
@@ -53,6 +67,7 @@ def ids(team, phone):
         "exhibit": phone.pk,
         "file": file.pk,
         "handover": handover.pk,
+        "report": start_version(team.case.pk, team.ali).pk,
     }
 
 
@@ -104,7 +119,7 @@ def test_error_shows_reference_not_trace(team, monkeypatch, caplog):
     def fail(*args):
         raise RuntimeError("private evidence text")
 
-    monkeypatch.setattr("custody.views.verify_chain", fail)
+    monkeypatch.setattr("custody.views.check_record", fail)
     answer = Browser(team.sana).get(f"/api/cases/{team.case.pk}/custody")
     assert answer.status_code == 500
     assert set(answer.json()) == {"message", "reference"}

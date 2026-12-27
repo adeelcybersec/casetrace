@@ -8,11 +8,11 @@ from cases.permissions import EVERYONE, get_case_for
 from config.inputs import checked
 from evidence.serializers import handover_data
 from evidence.views import exhibit_for
+from export.checkpoints import check_record
 
 from . import handovers
 from .models import Handover
 from .serializers import HandoverInput, RejectionInput
-from .services import verify_chain
 from .summaries import summary
 
 
@@ -29,7 +29,7 @@ def entry_data(entry) -> dict:
 @api_view(["GET"])
 def custody_record(request, case_id):
     case = get_case_for(request.user, case_id, EVERYONE)
-    result = verify_chain(case_id)
+    result = check_record(case_id)
     entries = case.entries.select_related("actor").order_by("sequence")
     return Response(
         {

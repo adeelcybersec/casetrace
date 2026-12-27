@@ -5,7 +5,7 @@ from rest_framework import serializers
 from accounts.serializers import person_data
 from config.inputs import required_text
 
-from .models import Case, CaseMember, Role
+from .models import Case, CaseMember, Note, Role
 
 ids = serializers.ListField
 
@@ -24,6 +24,21 @@ class MemberInput(serializers.Serializer):
 
 class ReasonInput(serializers.Serializer):
     reason = required_text("Give a reason for reopening the case.", max_length=500)
+
+
+class NoteInput(serializers.Serializer):
+    text = required_text("Write the note first.", max_length=5000)
+    exhibit = serializers.UUIDField(allow_null=True, default=None)
+
+
+def note_data(note: Note) -> dict:
+    return {
+        "id": note.pk,
+        "text": note.text,
+        "exhibit_number": note.exhibit.number if note.exhibit else None,
+        "author": note.author.name,
+        "created_at": note.created_at,
+    }
 
 
 def member_data(member: CaseMember) -> dict:

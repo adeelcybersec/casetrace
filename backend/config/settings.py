@@ -30,6 +30,8 @@ INSTALLED_APPS = [
     "cases",
     "custody",
     "evidence",
+    "reports",
+    "export",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.messages",
@@ -185,6 +187,10 @@ R2_SECRET_ACCESS_KEY = os.environ.get("R2_SECRET_ACCESS_KEY", "")
 MB = 1024 * 1024
 MAX_FILE_BYTES = 500 * MB
 MAX_PHOTO_BYTES = 15 * MB
+
+# The signing key is a file outside the database. Make it with: python manage.py make_signing_key
+
+SIGNING_KEY_FILE = os.environ.get("SIGNING_KEY_FILE", BASE_DIR / "signing_key.pem")
 
 # The built screens. In development Vite serves them instead.
 

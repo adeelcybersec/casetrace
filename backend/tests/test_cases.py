@@ -95,3 +95,18 @@ def test_closed_case_accepts_no_more_people(team):
     member = {"user": str(team.outsider.pk), "role": "REVIEWER"}
     answer = Browser(team.sana).send("POST", f"cases/{team.case.pk}/members", member)
     assert answer.status_code == 409
+
+
+def test_note_shows_writer_and_cannot_be_edited(team, phone):
+    address = f"cases/{team.case.pk}/notes"
+    data = {"text": "The SIM card is missing.", "exhibit": str(phone.pk)}
+    assert Browser(team.ali).send("POST", address, data).status_code == 201
+    [note] = Browser(team.hina).get(f"/api/{address}").json()
+    assert (note["author"], note["exhibit_number"]) == ("Ali", "E01")
+    for method in ("PUT", "PATCH", "DELETE"):
+        assert Browser(team.ali).send(method, address, data).status_code == 405
+
+
+def test_reviewer_cannot_add_note(team):
+    address = f"cases/{team.case.pk}/notes"
+    assert Browser(team.hina).send("POST", address, {"text": "Hello"}).status_code == 403
