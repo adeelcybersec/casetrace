@@ -80,3 +80,28 @@ def upload(content: bytes, name: str = "file.bin") -> SimpleUploadedFile:
 def phone(team):
     """Ali registers the stolen phone, so he is its first holder."""
     return register_exhibit(team.case.pk, team.ali, photo=upload(PNG, "phone.png"), **PHONE)
+
+
+TEXT = {
+    "summary": "The phone was received sealed and a copy was made.",
+    "method": "The copy was made with FTK Imager.",
+    "limits": "Deleted files were not examined.",
+    "findings": [{"text": "One photo was taken after the theft.", "exhibit_id": ""}],
+}
+
+
+@pytest.fixture
+def draft(team, phone):
+    """Bilal has started version 1."""
+    from reports.models import Report
+
+    Browser(team.bilal).send("POST", f"cases/{team.case.pk}/reports")
+    return Report.objects.get()
+
+
+@pytest.fixture
+def sent_report(team, draft):
+    """Bilal has sent version 1 to the reviewer."""
+    Browser(team.bilal).send("PUT", f"reports/{draft.pk}", TEXT)
+    Browser(team.bilal).send("POST", f"reports/{draft.pk}/send")
+    return draft
