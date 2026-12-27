@@ -18,7 +18,9 @@ ADDRESSES = ("me", "dashboard", "cases", "handovers", "cases/1", "cases/1/custod
 
 
 def log_in(base: str, name: str, password: str):
-    cookies = http.cookiejar.CookieJar()
+    # A browser sends safe cookies to localhost without HTTPS too, so this program does the same.
+    policy = http.cookiejar.DefaultCookiePolicy(secure_protocols=("http", "https"))
+    cookies = http.cookiejar.CookieJar(policy)
     opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cookies))
     opener.open(f"{base}/login").read()
     token = next(one.value for one in cookies if one.name == "csrftoken")
