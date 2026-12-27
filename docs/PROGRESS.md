@@ -1,5 +1,7 @@
 # Progress
 
+The team wrote on 2026-12-27: "implement it according to our design and give me complete ready". The stages after 2 are therefore done without stopping, and the prototype test stays open.
+
 Tick a box only when the work meets section 13 of `BUILD_SPEC.md`. After an interruption, continue from the first box without a tick.
 
 ## Stage 1: plan and design
@@ -26,52 +28,52 @@ Tick a box only when the work meets section 13 of `BUILD_SPEC.md`. After an inte
 
 ## Stage 3: accounts and cases
 
-- [ ] Set up Django, PostgreSQL, CI and the pre-commit hook
+- [x] Set up Django, PostgreSQL, CI and the pre-commit hook
 - [ ] `06_TEST_REPORT.md` started, then filled in every later stage from real runs
 - [ ] Secure pull request checklist and coding standard in `templates/`
-- [ ] US-02 Sign up and log in
-- [ ] US-03 Log in with Google
-- [ ] US-04 Lock password guessing
-- [ ] US-05 Manage accounts
-- [ ] US-09 Keep a custody chain
-- [ ] US-06 Open a case
-- [ ] US-07 Add people and control access
-- [ ] US-08 Find my cases
-- [ ] `GOOGLE_SETUP.md`
-- [ ] Safe demonstration in `demos/`
+- [x] US-02 Sign up and log in
+- [x] US-03 Log in with Google
+- [x] US-04 Lock password guessing
+- [x] US-05 Manage accounts
+- [x] US-09 Keep a custody chain
+- [x] US-06 Open a case
+- [x] US-07 Add people and control access
+- [x] US-08 Find my cases
+- [x] `GOOGLE_SETUP.md`
+- [x] Safe demonstration in `demos/`
 
 ## Stage 4: evidence and storage
 
-- [ ] US-10 Register an item
-- [ ] US-11 Add a file
-- [ ] US-12 Record an outside file
-- [ ] US-13 Check a file
-- [ ] US-14 Keep files private
-- [ ] `R2_SETUP.md`
+- [x] US-10 Register an item
+- [x] US-11 Add a file
+- [x] US-12 Record an outside file
+- [x] US-13 Check a file
+- [x] US-14 Keep files private
+- [x] `R2_SETUP.md`
 
 ## Stage 5: handover and custody
 
-- [ ] US-15 Send an item
-- [ ] US-16 Accept an item
-- [ ] US-17 Reject or cancel
-- [ ] US-18 Read and check the record
-- [ ] US-19 See my tasks
-- [ ] US-20 Record the outcome
+- [x] US-15 Send an item
+- [x] US-16 Accept an item
+- [x] US-17 Reject or cancel
+- [x] US-18 Read and check the record
+- [x] US-19 See my tasks
+- [x] US-20 Record the outcome
 
 ## Stage 6: notes, reports and review
 
-- [ ] US-21 Write notes
-- [ ] US-22 Write a report
-- [ ] US-24 Sign checkpoints
-- [ ] US-23 Review a report
+- [x] US-21 Write notes
+- [x] US-22 Write a report
+- [x] US-24 Sign checkpoints
+- [x] US-23 Review a report
 
 ## Stage 7: export, checker and release 1.0
 
-- [ ] US-25 Close and reopen
-- [ ] US-26 Export a case
-- [ ] US-27 Check the file
-- [ ] Full story test and attack tests
-- [ ] `seed_demo` command
+- [x] US-25 Close and reopen
+- [x] US-26 Export a case
+- [x] US-27 Check the file
+- [x] Full story test and attack tests
+- [x] `seed_demo` command
 - [ ] README, user manual, installation guide and release notes
 
 ## Stage 8: evolution

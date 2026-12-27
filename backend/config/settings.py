@@ -83,7 +83,9 @@ DATABASES = {
         "PASSWORD": os.environ.get("POSTGRES_PASSWORD", ""),
         "HOST": os.environ.get("POSTGRES_HOST", "127.0.0.1"),
         "PORT": os.environ.get("POSTGRES_PORT", "5432"),
-        "CONN_MAX_AGE": 60,  # keep a connection open for a minute, because opening one is slow
+        # Keep connections open, because opening one is slow. The development server makes a new
+        # thread for each visitor, so there it would soon use up every connection.
+        "CONN_MAX_AGE": 0 if DEBUG else 60,
     }
 }
 CACHES = {
