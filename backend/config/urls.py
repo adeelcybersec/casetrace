@@ -50,6 +50,8 @@ api = [
 urlpatterns = [
     path("api/", include(api)),
     path("accounts/", include("allauth.urls")),
+    # We do not use these. One of them sets a password without an emailed link.
+    re_path(r"^_allauth/browser/v1/account/", errors.page_not_found),
     path("_allauth/", include("allauth.headless.urls")),
     # A mistyped data address must not receive the React page.
     re_path(r"^(api|accounts|_allauth|assets)/", errors.page_not_found),

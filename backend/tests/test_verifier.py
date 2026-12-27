@@ -190,7 +190,7 @@ def test_any_changed_letter_names_the_entry(export):
         export.files["custody.json"] = (original[:at] + other + original[at + 1 :]).encode()
         code, text = export.check()
         assert code == 1, original[at - 20 : at + 20]
-        assert "Entry 4" in text or "Entry 5" in text or "chain found a part" in text
+        assert "Entry 4" in text or "Entry 5" in text
 
 
 def test_file_that_is_not_a_zip_gives_a_plain_answer(tmp_path):

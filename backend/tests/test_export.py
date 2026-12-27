@@ -1,6 +1,7 @@
 """Checkpoints, closing a case and the export file."""
 
 import pytest
+from django.db import connection
 
 from custody.handovers import send_handover
 from custody.models import CustodyEntry
@@ -77,11 +78,14 @@ def test_removed_checkpoint_is_found(team, approved):
     assert check_record(approved.pk) == {"valid": False, "broken_at": 4}
 
 
-def test_signing_key_is_not_in_database():
-    from django.apps import apps
-
-    fields = {field.name for model in apps.get_models() for field in model._meta.get_fields()}
-    assert not {name for name in fields if "private" in name or "signing" in name}
+def test_signing_key_is_not_in_database(approved, settings):
+    secret = settings.SIGNING_KEY_FILE.read_text().splitlines()[1]
+    with connection.cursor() as cursor:
+        for table in connection.introspection.table_names():
+            cursor.execute(
+                f'SELECT count(*) FROM "{table}" t WHERE t::text LIKE %s', [f"%{secret}%"]
+            )
+            assert cursor.fetchone()[0] == 0, table
 
 
 def test_signing_key_is_never_replaced(settings):

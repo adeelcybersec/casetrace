@@ -1,6 +1,6 @@
 import { useCallback, useState, type FormEvent } from "react";
 import { useNavigate, useParams } from "react-router";
-import { getCase, registerExhibit } from "../api";
+import { ApiError, getCase, registerExhibit } from "../api";
 import { Button, LinkButton } from "../components/Button";
 import { FileField, SelectField, TextField } from "../components/Fields";
 import { file, readForm, text } from "../components/formText";
@@ -27,6 +27,12 @@ function readFields(form: FormData): ExhibitFields {
   return Object.fromEntries(names.map((name) => [name, text(form, name).trim()])) as unknown as ExhibitFields;
 }
 
+/** The first step that holds a field the server refused. */
+function wrongStep(fields: Record<string, string>): number {
+  const step = STEP_FIELDS.findIndex((names) => Object.keys(names).some((name) => name in fields));
+  return step === -1 ? 2 : step;
+}
+
 function RegisterForm({ caseId }: { caseId: number }) {
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
@@ -40,7 +46,11 @@ function RegisterForm({ caseId }: { caseId: number }) {
     if (Object.keys(found).length) return;
     if (step < 2) return setStep(step + 1);
     void run(async () => {
-      navigate(`/exhibits/${await registerExhibit(caseId, readFields(form), file(form, "photo"))}`);
+      const id = await registerExhibit(caseId, readFields(form), file(form, "photo")).catch((reason) => {
+        if (reason instanceof ApiError) setStep(wrongStep(reason.fields));
+        throw reason;
+      });
+      navigate(`/exhibits/${id}`);
     });
   }
 
@@ -63,7 +73,7 @@ function RegisterForm({ caseId }: { caseId: number }) {
                   </SelectField>
                 )}
                 {Object.entries(names).map(([name, label]) => (
-                  <TextField key={name} name={name} label={label} error={missing[name]} />
+                  <TextField key={name} name={name} label={label} error={missing[name] ?? fields[name]} />
                 ))}
               </div>
             </div>

@@ -1,6 +1,7 @@
 """The Ed25519 key that signs checkpoints and exports. It is a file outside the database."""
 
 import hashlib
+import os
 from functools import cache
 from pathlib import Path
 
@@ -20,9 +21,9 @@ def make_key_file(path: Path) -> None:
     key = Ed25519PrivateKey.generate().private_bytes(
         PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()
     )
-    with path.open("xb") as file:
+    # From its first moment, only the owner may read the file. O_EXCL refuses an existing one.
+    with os.fdopen(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "wb") as file:
         file.write(key)
-    path.chmod(0o600)
 
 
 @cache

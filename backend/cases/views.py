@@ -3,7 +3,7 @@
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
-from config.inputs import checked
+from config.inputs import checked, search_text
 
 from . import services
 from .dashboard import cases_of, search_cases, tasks_of
@@ -34,7 +34,7 @@ def cases(request):
         services.require_can_open(request.user)
         case = services.open_case(request.user, **checked(NewCaseInput, request))
         return Response(case_data(get_case_for(request.user, case.pk, EVERYONE)), status=201)
-    found = search_cases(request.user, request.query_params.get("search", "").strip())
+    found = search_cases(request.user, search_text(request))
     return Response([case_summary(case, request.user) for case in found])
 
 

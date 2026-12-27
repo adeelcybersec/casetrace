@@ -3,6 +3,7 @@
 import logging
 import secrets
 
+from django.core.exceptions import RequestDataTooBig
 from django.http import Http404, JsonResponse
 from rest_framework.exceptions import APIException, ValidationError
 from rest_framework.views import set_rollback
@@ -63,6 +64,8 @@ def answer_error(error: Exception, context) -> JsonResponse:
         fields = first_messages(error.detail)
         message = "Please correct the marked fields." if fields else first_text(error.detail)
         return error_response(400, message, fields)
+    if isinstance(error, RequestDataTooBig):
+        return error_response(400, "The text is too long.")
     if isinstance(error, APIException):
         # A rule gives its own sentence. Otherwise the standard one for this code is used.
         own_text = error.detail != error.default_detail

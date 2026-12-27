@@ -13,13 +13,12 @@ from cases.permissions import lock_case, require_state
 from cases.services import move_case
 from config.errors import Conflict
 from custody.models import Handover
-from custody.services import append_entry, entry_payload, person
+from custody.services import append_entry, entry_payload
 from evidence import storage
-from evidence.models import Exhibit
-from evidence.services import EXHIBIT_FIELDS
 from reports.models import Report
 
-from .checkpoints import check_record, checkpoint_payload, make_checkpoint
+from .checkpoints import check_record, checkpoint_payload, make_checkpoint, what_changed
+from .comparison import exhibit_record
 from .signing import public_key_pem, sign
 
 FORMAT_VERSION = 1
@@ -38,7 +37,7 @@ def closing_checks(case: Case) -> list[dict]:
     record = check_record(case.pk)
     yes = f"Report version {last.version} is approved" if last else ""
     late = f"{waiting.exhibit.number} has a waiting handover" if waiting else ""
-    changed = f"The custody record was changed at entry {record.get('broken_at')}"
+    changed = "" if record["valid"] else what_changed(record).removesuffix(".")
     return [
         condition(approved, yes, "The report is not approved yet"),
         condition(not waiting, "No handover is waiting", late),
@@ -66,28 +65,6 @@ def close_case(case_id, lead) -> Case:
     entry = append_entry(case_id=case_id, action="CASE_CLOSED", actor=lead, details=details)
     make_checkpoint(entry)
     return case
-
-
-def exhibit_record(exhibit: Exhibit) -> dict:
-    files = [
-        {
-            "file_id": str(file.pk),
-            "file": file.number,
-            "kind": file.kind,
-            "name": file.name,
-            "size": file.size,
-            "sha256": file.sha256,
-        }
-        for file in exhibit.files.order_by("created_at")
-    ]
-    return {field: getattr(exhibit, field) for field in EXHIBIT_FIELDS} | {
-        "exhibit_id": str(exhibit.pk),
-        "exhibit": exhibit.number,
-        "holder": person(exhibit.holder),
-        "outcome": exhibit.outcome,
-        "outcome_note": exhibit.outcome_note,
-        "files": files,
-    }
 
 
 def as_json(data) -> bytes:
@@ -137,5 +114,7 @@ def build_export(case_id) -> bytes:
     require_state(case, Case.State.CLOSED)
     record = check_record(case_id)
     if not record["valid"]:
-        raise Conflict(f"The custody record was changed at entry {record['broken_at']}.")
+        raise Conflict(what_changed(record))
+    if case.entries.order_by("sequence").last().action != "CASE_CLOSED":
+        raise Conflict("The entry that closed this case is missing.")
     return make_package(case)

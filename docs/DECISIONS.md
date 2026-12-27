@@ -94,3 +94,5 @@ These change or extend the specification. The team accepted them with `approved`
 | D-54 | `seed_demo` works only when `DJANGO_DEBUG` is on, and it prints a new random password. | Nobody can add known accounts to a real server by mistake. |
 | D-55 | CI ignores one named Pillow weakness and blocks all others. | No repaired version exists, and we do not use the weak part. See `changes/CR-02.md`. |
 | D-56 | The reminder command is started from outside, for example by cron. | A job system would be another package to install and explain. |
+| D-57 | The full check also compares the evidence tables with the entries. | A technician could change only a table, and the server would then sign wrong details in the PDF or export. |
+| D-58 | The addresses of allauth for a logged-in account are closed. | We do not use them, and one could set a password without an emailed link. |

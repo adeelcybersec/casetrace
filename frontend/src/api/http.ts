@@ -26,7 +26,7 @@ const csrfToken = () => CSRF_COOKIE.exec(document.cookie)?.[1] ?? "";
 
 /** Send one request. The browser adds the login cookie, and we add the CSRF token. */
 export async function send(method: string, address: string, data?: object): Promise<Response> {
-  if (method !== "GET" && !csrfToken()) await fetch("/api/me"); // this answer sets the cookie
+  if (method !== "GET" && !csrfToken()) await send("GET", "/api/me"); // this answer sets the cookie
   const headers: Record<string, string> = method === "GET" ? {} : { "X-CSRFToken": csrfToken() };
   let body: BodyInit | undefined;
   if (data instanceof FormData) body = data;

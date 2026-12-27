@@ -7,6 +7,8 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
 
+from evidence.models import DigitalFile
+
 from .models import Report
 
 STYLES = getSampleStyleSheet()
@@ -24,7 +26,9 @@ def evidence_lines(report: Report) -> list[str]:
             f"{exhibit.number}: {exhibit.make_model}, serial number {exhibit.serial_number}"
         )
         for file in exhibit.files.order_by("created_at"):
-            lines.append(f"{file.number}: {file.name}, SHA-256 {file.sha256}")
+            typed = file.kind == DigitalFile.Kind.OUTSIDE
+            source = " (typed by a person, not calculated by CaseTrace)" if typed else ""
+            lines.append(f"{file.number}: {file.name}, SHA-256 {file.sha256}{source}")
     return lines
 
 

@@ -15,7 +15,11 @@ flowchart TD
     rs --> st["evidence.storage"]
     es --> ev
     ck --> cu
+    ck --> cp["export.comparison"]
+    cp --> cu
+    cp --> ev
     ck --> sg["export.signing"]
+    es --> cp
     es --> sg
     ch["custody.handovers"] --> ev
     ch --> cu

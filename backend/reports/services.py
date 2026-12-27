@@ -13,7 +13,7 @@ from config.errors import Conflict
 from custody.services import append_entry
 from evidence.models import Exhibit
 from evidence.services import stored_copy
-from export.checkpoints import check_record, make_checkpoint
+from export.checkpoints import check_record, make_checkpoint, what_changed
 
 from .models import Finding, Report, Review
 from .pdf import report_pdf
@@ -122,7 +122,7 @@ def approve_report(report_id, reviewer) -> None:
     report = lock_reviewable(report_id, reviewer)
     record = check_record(report.case_id)
     if not record["valid"]:
-        raise Conflict(f"The custody record was changed at entry {record['broken_at']}.")
+        raise Conflict(what_changed(record))
     pdf = io.BytesIO(report_pdf(report, reviewer, timezone.now()))
     with stored_copy(report.case_id, pdf) as copy:
         report.pdf_key, report.pdf_sha256 = copy.storage_key, copy.sha256

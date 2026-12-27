@@ -5,6 +5,7 @@ from django.utils import timezone
 from custody.models import CustodyEntry
 from custody.services import canonical, verify_chain
 
+from .comparison import changed_exhibit
 from .models import Checkpoint
 from .signing import is_signed, sign
 
@@ -52,7 +53,28 @@ def check_checkpoints(case_id) -> dict:
     return {"valid": True}
 
 
+def check_closing(case_id) -> dict:
+    """Nothing may follow the closing of a case except the entry that reopens it."""
+    before = None
+    for entry in CustodyEntry.objects.filter(case_id=case_id).order_by("sequence"):
+        if before == "CASE_CLOSED" and entry.action != "CASE_REOPENED":
+            return {"valid": False, "broken_at": entry.sequence}
+        before = entry.action
+    return {"valid": True}
+
+
 def check_record(case_id) -> dict:
-    """The full check that every screen and rule uses: first the chain, then the checkpoints."""
-    chain = verify_chain(case_id)
-    return check_checkpoints(case_id) if chain["valid"] else chain
+    """The full check that every screen and rule uses. It stops at the first problem."""
+    for check in (verify_chain, check_checkpoints, check_closing):
+        result = check(case_id)
+        if not result["valid"]:
+            return result
+    exhibit = changed_exhibit(case_id)
+    return {"valid": False, "exhibit": exhibit} if exhibit else {"valid": True}
+
+
+def what_changed(record: dict) -> str:
+    """One sentence about a record that did not pass check_record."""
+    if "exhibit" in record:
+        return f"{record['exhibit']} does not match its custody entries."
+    return f"The custody record was changed at entry {record.get('broken_at')}."

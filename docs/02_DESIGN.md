@@ -107,7 +107,7 @@ Each entry stores the hash of the entry before it. The hash of an entry covers a
 - `details` holds people's **names as they were at that moment**, next to their IDs. A lawyer can read the record, and a later name change does not alter it.
 - Handovers that were sent, rejected or cancelled stay in the handover table. They are not custody entries, because the holder did not change.
 - **Four defences:** only `append_entry` writes entries (Semgrep checks this); a database trigger refuses changes; the hashes show an edit; a signed checkpoint shows that the chain was rebuilt after it, as long as the checkpoint itself is still there.
-- **Honest limit:** someone who can edit the database can also delete checkpoints, and then rebuild entries before the next checkpoint is signed. Only a copy kept somewhere else, such as an earlier export, would show it. Someone who also has the signing key can rebuild everything.
+- **Honest limit:** someone who can edit the database can also delete checkpoints, and then rebuild entries before the next checkpoint is signed. They can also remove the closing entry together with its checkpoint, and then the case simply looks not closed. Only a copy kept somewhere else, such as an earlier export, would show it. Someone who also has the signing key can rebuild everything.
 
 ## 6. Export file
 
@@ -131,9 +131,12 @@ The checker works in this order:
 2. Check the signature of `package.json`.
 3. Check the hash of every file, and refuse missing or extra files.
 4. Check the custody chain from entry 1.
-5. Check each checkpoint. Every `REPORT_APPROVED` and `CASE_CLOSED` entry must have one.
-6. Compare `evidence.json` with the custody entries in both directions: every exhibit field, holder, outcome and file must match its entry, and nothing may be missing from either side.
-7. Compare the hash of `report.pdf` with the last `REPORT_APPROVED` entry.
+5. Check that the last entry closes the case, and that only a reopening entry follows an earlier closing.
+6. Check each checkpoint. Every `REPORT_APPROVED` and `CASE_CLOSED` entry must have one.
+7. Compare `evidence.json` with the custody entries in both directions: every exhibit field, holder, outcome and file must match its entry, and nothing may be missing from either side.
+8. Compare the hash of `report.pdf` with the last `REPORT_APPROVED` entry.
+
+At the top it prints the case number and the export time, because a real export of another case would pass every check. The reader must compare them.
 
 It continues after a failure, so that it can still name the first entry that does not fit. If someone edits entry 3 and also recalculates its hash, that is entry 4, because entry 4 still holds the old hash of entry 3.
 
@@ -159,7 +162,7 @@ The first twelve follow `reference/screens`. Sign-up has no approved screen, so 
 
 **Names.** Sign-up asks only for an email and password. A person without a name is asked for one after the first login. Until then they cannot open a case or be added to one, because custody entries keep names for ever.
 
-The custody check on the Case page calls `check_record` in `export/checkpoints.py`, which runs `verify_chain` and then `check_checkpoints`. Approving, closing and exporting call the same function, so all four give the same answer.
+The custody check on the Case page calls `check_record` in `export/checkpoints.py`, which runs `verify_chain`, `check_checkpoints` and `check_closing`, and then compares the evidence tables with the entries (`export/comparison.py`). Approving, closing and exporting call the same function, so all four give the same answer.
 
 Login also needs three small pages that open from emailed links: `/verify-email/:key`, `/password/reset` and `/password/reset/:key`.
 
@@ -223,7 +226,7 @@ Login also needs three small pages that open from emailed links: `/verify-email/
 | `POST /cases/:id/reopen` | Lead | reason | the case | 400, 403, 409 |
 | `GET /cases/:id/notes` | Member | none | notes | |
 | `POST /cases/:id/notes` | Lead, Investigator | text, exhibit (optional) | the note | 400, 403, 409 |
-| `GET /cases/:id/custody` | Member | none | entries, each with a one-line summary; unchanged, or the first wrong entry or checkpoint | |
+| `GET /cases/:id/custody` | Member | none | entries, each with a one-line summary; unchanged, or the first wrong entry, checkpoint or item | |
 
 ### Evidence
 

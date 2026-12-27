@@ -2,7 +2,7 @@ import { useCallback, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router";
 import { getCase, getCustody, getExhibits, getNotes } from "../api";
 import { Button, LinkButton } from "../components/Button";
-import { CASE_STATES, count, formatTime, ROLES } from "../components/format";
+import { CASE_STATES, count, formatExactTime, formatTime, ROLES } from "../components/format";
 import { Loaded } from "../components/Loaded";
 import { Check, EvidenceTag, Facts, PageHeader, Panel, Section, Steps } from "../components/Parts";
 import { Table } from "../components/Table";
@@ -79,14 +79,18 @@ function NotesTable({ notes }: { notes: Note[] }) {
   );
 }
 
+function recordText(record: CustodyRecord): string {
+  if (record.valid) return "Record is unchanged";
+  if (record.changed_exhibit) return `Record was changed. ${record.changed_exhibit} does not match its entries.`;
+  return `Record was changed. Entry ${record.broken_at} is the first that does not fit.`;
+}
+
 function CustodyTable({ record }: { record: CustodyRecord }) {
   return (
     <Section
       title="Custody record"
       action={
-        <Check ok={record.valid}>
-          {record.valid ? "Record is unchanged" : `Record was changed. Entry ${record.broken_at} is the first that does not fit.`}
-        </Check>
+        <Check ok={record.valid}>{recordText(record)}</Check>
       }
     >
       <Table
@@ -99,7 +103,7 @@ function CustodyTable({ record }: { record: CustodyRecord }) {
             entry.sequence,
             entry.summary,
             entry.actor,
-            formatTime(entry.occurred_at),
+            formatExactTime(entry.occurred_at),
             <span className="font-mono text-sm">{entry.entry_hash.slice(0, 12)}</span>,
           ],
         }))}

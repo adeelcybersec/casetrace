@@ -56,6 +56,7 @@ function Answer({ handover }: { handover: Handover }) {
     return (
       <form onSubmit={reject} className="flex flex-col gap-3" noValidate>
         <TextField name="reason" label="Why are you rejecting it?" placeholder="For example, the seal is broken" error={fields.reason} autoFocus />
+        {!fields.reason && <ErrorMessage error={error} />}
         <div className="flex flex-wrap gap-3">
           <Button type="submit" look="danger" disabled={busy}>
             Send rejection

@@ -127,13 +127,11 @@ def save_file(exhibit: Exhibit, user, *, kind, name, **values) -> DigitalFile:
     return file
 
 
-def first_hash(file: DigitalFile) -> str:
-    """The hash in the file's first custody entry, which nobody can change quietly."""
+def first_hash(file: DigitalFile) -> str | None:
+    """The hash in the file's first custody entry. It is None if the entry was changed."""
     entries = CustodyEntry.objects.filter(case_id=file.case_id, action="FILE_ADDED")
     entry = entries.filter(details__file_id=str(file.pk)).order_by("sequence").first()
-    if entry is None:
-        raise Conflict("The custody record has no entry for this file.")
-    return entry.details["sha256"]
+    return entry.details.get("sha256") if entry else None
 
 
 def check_hash(file: DigitalFile, user, *, sha256="", reason="") -> HashCheck:
@@ -145,7 +143,10 @@ def check_hash(file: DigitalFile, user, *, sha256="", reason="") -> HashCheck:
             raise Conflict("The stored file is missing. Tell the case lead.") from error
     with transaction.atomic():
         require_state(lock_case(file.case_id), *ACTIVE_STATES)
-        matches = sha256 == first_hash(file)
+        first = first_hash(file)
+        if first is None:
+            raise Conflict("The custody record has no hash for this file.")
+        matches = sha256 == first
         check = HashCheck.objects.create(
             file=file, sha256=sha256, matches=matches, reason=reason, checked_by=user
         )

@@ -13,6 +13,7 @@ import hashlib
 import json
 import sys
 import zipfile
+import zlib
 
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import serialization
@@ -23,6 +24,17 @@ FINGERPRINT_LENGTH = 32
 MAX_FILE_BYTES = 200 * 1024 * 1024
 SIGNED_FILES = {"custody.json", "evidence.json", "checkpoints.json", "report.pdf", "public_key.pem"}
 ALL_FILES = SIGNED_FILES | {"package.json", "package.sig"}
+ENTRY_PARTS = {
+    "v",
+    "case",
+    "sequence",
+    "action",
+    "actor",
+    "occurred_at",
+    "details",
+    "prev_hash",
+    "entry_hash",
+}
 SIGNED_ACTIONS = ("REPORT_APPROVED", "CASE_CLOSED")
 
 
@@ -57,8 +69,8 @@ def read_zip(path: str) -> dict[str, bytes]:
             if sum(one.file_size for one in archive.infolist()) > MAX_FILE_BYTES:
                 raise Unreadable("The ZIP is too large to be a CaseTrace export.")
             return {name: archive.read(name) for name in names}
-    except (OSError, zipfile.BadZipFile) as error:
-        raise Unreadable("This file cannot be opened as a ZIP.") from error
+    except (OSError, zipfile.BadZipFile, zlib.error, EOFError, RuntimeError, ValueError) as error:
+        raise Unreadable("This file is damaged, or it cannot be opened as a ZIP.") from error
 
 
 def load_key(files: dict) -> Ed25519PublicKey:
@@ -100,6 +112,8 @@ def check_chain(entries: list[dict]) -> list[str]:
     """Return a sentence about the first entry that does not fit, or nothing."""
     before = GENESIS
     for expected, entry in enumerate(entries, start=1):
+        if not isinstance(entry, dict) or entry.keys() != ENTRY_PARTS:
+            return [f"Entry {expected} is wrong: the name of one of its parts was changed."]
         number = entry["sequence"]
         payload = {name: value for name, value in entry.items() if name != "entry_hash"}
         if number != expected:
@@ -109,6 +123,16 @@ def check_chain(entries: list[dict]) -> list[str]:
         if entry["entry_hash"] != sha256(canonical(payload)):
             return [f"Entry {number} is wrong: it was changed after it was written."]
         before = entry["entry_hash"]
+    return []
+
+
+def check_ending(entries: list[dict]) -> list[str]:
+    """Only the entry that reopens a case may follow its closing, and an export ends closed."""
+    for before, entry in zip(entries, entries[1:]):
+        if before["action"] == "CASE_CLOSED" and entry["action"] != "CASE_REOPENED":
+            return [f"Entry {entry['sequence']} was added after the case was closed."]
+    if not entries or entries[-1]["action"] != "CASE_CLOSED":
+        return ["The last entry does not close the case. Entries may be missing."]
     return []
 
 
@@ -189,6 +213,9 @@ def check_report(entries: list[dict], pdf: bytes) -> list[str]:
 def read_json(files: dict, name: str):
     try:
         data = json.loads(files[name])
+    except json.JSONDecodeError as error:
+        place = f"{name} was changed: it cannot be read after line {error.lineno}."
+        raise Unreadable(place) from error
     except ValueError as error:
         raise Unreadable(f"{name} was changed: it cannot be read any more.") from error
     if not isinstance(data, dict if name == "package.json" else list):
@@ -222,6 +249,7 @@ def check_export(files: dict, fingerprint: str | None) -> tuple[list[str], list[
         ("The signature is correct.", check_signature, key, files),
         ("Every file is the one that was signed.", check_files, files, package),
         (f"All {len(entries)} custody entries fit together.", check_chain, entries),
+        ("The record ends with the closing of the case.", check_ending, entries),
         ("Every signed checkpoint fits.", check_checkpoints, entries, checkpoints, key),
         ("The evidence list matches the custody record.", check_evidence, entries, evidence),
         ("The report is the approved one.", check_report, entries, files["report.pdf"]),
@@ -235,6 +263,15 @@ def check_export(files: dict, fingerprint: str | None) -> tuple[list[str], list[
         if not problems:
             right.append(sentence)
     return right, wrong
+
+
+def print_case(files: dict) -> None:
+    """A real export of another case would pass every check, so the reader must compare these."""
+    package = read_json(files, "package.json")
+    print("Case:       ", package.get("case_number"))
+    print("Exported at:", package.get("exported_at"))
+    print("Is this the case, and the export, that you were promised?")
+    print()
 
 
 def print_result(right: list[str], wrong: list[str], fingerprint: str | None) -> None:
@@ -260,7 +297,9 @@ def main() -> int:
     parser.add_argument("--fingerprint", help="the key fingerprint that the case lead gave you")
     options = parser.parse_args()
     try:
-        right, wrong = check_export(read_zip(options.file), options.fingerprint)
+        files = read_zip(options.file)
+        right, wrong = check_export(files, options.fingerprint)
+        print_case(files)
     except Unreadable as error:
         print("STOPPED", error)
         return 2

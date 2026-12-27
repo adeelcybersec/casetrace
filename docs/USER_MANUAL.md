@@ -39,7 +39,8 @@ The case page shows each entry and says "Record is unchanged" or names the first
 1. Ask the case team for the **fingerprint** by phone or on paper. Do not take it from the file.
 2. Install Python 3.12. In the folder `verifier`, run `pip install -r requirements.txt`.
 3. Run `python verify.py case.zip --fingerprint "<fingerprint>"`.
-4. Read the last lines. "The record is unchanged" means that nothing changed after CaseTrace signed it. It does not prove that the record is true.
+4. Read the first lines. Check that the case number and the export time are the ones the team told you.
+5. Read the last lines. "The record is unchanged" means that nothing changed after CaseTrace signed it. It does not prove that the record is true.
 
 ## Words you may see
 

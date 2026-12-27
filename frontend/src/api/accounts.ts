@@ -38,7 +38,7 @@ export async function login(email: string, password: string): Promise<void> {
 
 /** Google needs a real form, because the browser must leave this page. */
 export async function loginWithGoogle(): Promise<void> {
-  await fetch("/api/me"); // sets the CSRF cookie
+  await send("GET", "/api/me"); // sets the CSRF cookie
   const form = document.createElement("form");
   form.method = "post";
   form.action = `${AUTH}/provider/redirect`;

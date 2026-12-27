@@ -16,3 +16,13 @@ def checked(serializer_class, request) -> dict:
     serializer = serializer_class(data=request.data)
     serializer.is_valid(raise_exception=True)
     return serializer.validated_data
+
+
+class SearchInput(serializers.Serializer):
+    search = serializers.CharField(max_length=200, allow_blank=True, default="")
+
+
+def search_text(request) -> str:
+    serializer = SearchInput(data=request.query_params)
+    serializer.is_valid(raise_exception=True)
+    return serializer.validated_data["search"]

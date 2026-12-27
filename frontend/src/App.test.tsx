@@ -43,6 +43,16 @@ describe("login", () => {
     await screen.findByText(/Too many failed login attempts/);
   });
 
+  test("a lost connection is explained", async () => {
+    serve({ "GET /api/me": NOT_LOGGED_IN });
+    open("/login");
+    await user.type(await screen.findByLabelText("Email"), "ali@example.com");
+    await user.type(screen.getByLabelText("Password"), "some-password");
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("no network")));
+    await click("Log in");
+    await screen.findByText(/server cannot be reached/);
+  });
+
   test("an unconfirmed email is explained", async () => {
     await logInWith({ status: 401, body: {} });
     await screen.findByText(/Confirm your email first/);
@@ -95,6 +105,19 @@ describe("handover", () => {
     await screen.findByText(/Ali still holds it/);
   });
 
+  test("a rejection that comes too late is explained", async () => {
+    serve({
+      "GET /api/me": me(bilal),
+      "GET /api/handovers": [handover],
+      "POST /api/handovers/7/reject": refuse(409, "This handover was already answered."),
+    });
+    open("/handovers");
+    await click("No, reject");
+    await user.type(screen.getByLabelText("Why are you rejecting it?"), "The seal is broken");
+    await click("Send rejection");
+    await screen.findByText("This handover was already answered.");
+  });
+
   test("only the holder sees the hand over button", async () => {
     const answers = { "GET /api/exhibits/e1": phone(), "GET /api/cases/1": phoneCase() };
     serve({ "GET /api/me": me(ali), ...answers });
@@ -134,7 +157,7 @@ describe("report", () => {
 });
 
 describe("case", () => {
-  const custody = { entries: [], valid: true, broken_at: null };
+  const custody = { entries: [], valid: true, broken_at: null, changed_exhibit: null };
   const answers = {
     "GET /api/me": me(ali),
     "GET /api/cases/1": phoneCase(),
@@ -157,6 +180,34 @@ describe("case", () => {
     const notes = await screen.findByRole("region", { name: "Notes and findings" });
     expect(within(notes).getByText(text)).toBeTruthy();
     expect(notes.querySelector("img")).toBeNull();
+  });
+
+  test("shows the full date and time zone of a custody entry", async () => {
+    const entry = { sequence: 1, action: "CASE_OPENED", summary: "Case opened", actor: "Sana", entry_hash: "ab" };
+    const entries = [{ ...entry, occurred_at: new Date().toISOString() }];
+    serve({ ...answers, "GET /api/cases/1/custody": { ...custody, entries } });
+    open("/cases/1");
+    await screen.findByText(new RegExp(`${new Date().getFullYear()}, \\d\\d:\\d\\d (UTC|GMT)`));
+  });
+
+  test("names an item that does not match its entries", async () => {
+    serve({ ...answers, "GET /api/cases/1/custody": { ...custody, valid: false, changed_exhibit: "E01" } });
+    open("/cases/1");
+    await screen.findByText(/E01 does not match its entries/);
+  });
+
+  test("an error in the first step of a new item is shown there", async () => {
+    const serial_number = "Use at most 200 characters.";
+    serve({ ...answers, "POST /api/cases/1/exhibits": refuse(400, "Please correct.", { serial_number }) });
+    open("/cases/1/register");
+    for (const label of ["Make and model", "Serial number", "Received from"])
+      await user.type(await screen.findByLabelText(label), "x");
+    await click("Next");
+    for (const label of ["Condition", "Seal number", "Storage place"]) await user.type(screen.getByLabelText(label), "x");
+    await click("Next");
+    await click("Save evidence");
+    const message = await screen.findByText(serial_number);
+    expect(message.closest("[hidden]")).toBeNull();
   });
 
   test("names the first wrong custody entry", async () => {

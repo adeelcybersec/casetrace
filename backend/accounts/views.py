@@ -8,7 +8,7 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 
 from cases.permissions import leads_a_case
-from config.inputs import checked
+from config.inputs import checked, search_text
 
 from . import services
 from .models import User
@@ -41,7 +41,7 @@ def people(request):
     """People who can be added to a case."""
     if not (request.user.can_create_cases or leads_a_case(request.user)):
         raise PermissionDenied("Only a person who can open or lead a case can see this list.")
-    search = request.query_params.get("search", "").strip()
+    search = search_text(request)
     found = User.objects.filter(is_active=True).exclude(first_name="", last_name="")
     matches = Q(first_name__icontains=search) | Q(last_name__icontains=search)
     found = found.filter(matches | Q(email__icontains=search))
