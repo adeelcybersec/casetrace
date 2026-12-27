@@ -93,7 +93,7 @@ def waits_too_long(handover: Handover) -> bool:
 
 
 def send_reminders() -> int:
-    """Email each receiver once. The email holds no title, item or name, because email is not private."""
+    """Email each receiver once. The email holds no private details."""
     late = timezone.now() - REMIND_AFTER
     waiting = Handover.objects.filter(
         state=Handover.State.PENDING,
