@@ -1,0 +1,12 @@
+# What the running application needs.
+Django>=5.2.17,<5.3
+djangorestframework>=3.18.2,<3.19
+django-allauth[headless,socialaccount]==65.23.4
+argon2-cffi>=25,<26
+psycopg[binary]>=3.2,<4
+boto3>=1.40,<2
+cryptography>=46
+reportlab>=4.4,<5
+pillow>=13,<14
+whitenoise>=6.9,<7
+gunicorn>=23

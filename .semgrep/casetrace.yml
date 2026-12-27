@@ -1,0 +1,13 @@
+rules:
+  - id: custody-write-outside-service
+    languages: [python]
+    severity: ERROR
+    message: Custody entries may only be written by custody/services.py append_entry().
+    paths:
+      exclude: ["**/custody/services.py", "**/migrations/**"]
+    pattern-either:
+      - pattern: CustodyEntry(...)
+      - pattern: CustodyEntry.objects.create(...)
+      - pattern: CustodyEntry.objects.bulk_create(...)
+      - pattern: CustodyEntry.objects.filter(...).update(...)
+      - pattern: CustodyEntry.objects.filter(...).delete(...)

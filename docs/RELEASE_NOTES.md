@@ -1,0 +1,26 @@
+# Release notes
+
+These versions are on branches. Nothing is published or deployed yet. The team decides the date: TO BE FILLED BY THE TEAM.
+
+## 1.1
+
+- **New:** the receiver of an item gets one email if the handover has waited 24 hours, and the dashboard says so (CR-01).
+- **Changed:** Django 5.2 and REST Framework 3.18 (CR-02).
+- **For the administrator:** install the packages again, run `python manage.py migrate`, and run `python manage.py send_reminders` every hour.
+
+## 1.0
+
+- Accounts with email or Google, and a lock after three wrong passwords
+- Cases with people and roles
+- Evidence with photos, files and hashes
+- Handovers that need the receiver's answer
+- A custody record chained by hashes and signed at approval and closing
+- Reports in versions, with review by another person and a PDF
+- A signed export and a separate checker
+
+**Known limits**
+
+- The PDF shows Latin letters only.
+- An item stays with its holder even if the holder's account is disabled. Moving it is planned for a later release.
+- Google login and Cloudflare R2 were tested only with stand-ins, not with real accounts.
+- Edge, Firefox and Android were not tried yet.

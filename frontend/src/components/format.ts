@@ -1,0 +1,51 @@
+import type { CaseState, ReportState, Role } from "../types";
+
+export const CASE_STATES: Record<CaseState, string> = {
+  DRAFT: "Draft",
+  OPEN: "Open",
+  IN_REVIEW: "In review",
+  APPROVED: "Approved",
+  CLOSED: "Closed",
+};
+
+export const REPORT_STATES: Record<ReportState, string> = {
+  DRAFT: "Draft",
+  IN_REVIEW: "In review",
+  APPROVED: "Approved",
+  RETURNED: "Returned",
+};
+
+export const ROLES: Record<Role, string> = {
+  LEAD: "Case lead",
+  INVESTIGATOR: "Investigator",
+  REVIEWER: "Reviewer",
+};
+
+export function formatTime(iso: string): string {
+  const date = new Date(iso);
+  const time = date.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  if (date.toDateString() === new Date().toDateString()) return `Today, ${time}`;
+  return `${date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}, ${time}`;
+}
+
+/** A custody time must be clear years later and in another country. */
+export function formatExactTime(iso: string): string {
+  return new Date(iso).toLocaleString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZoneName: "short",
+  });
+}
+
+export function formatSize(bytes: number): string {
+  if (bytes >= 1e9) return `${Math.round(bytes / 1e9)} GB`;
+  if (bytes >= 1e6) return `${Math.round(bytes / 1e6)} MB`;
+  return bytes >= 1e3 ? `${Math.round(bytes / 1e3)} KB` : `${bytes} bytes`;
+}
+
+export function count(number: number, word: string): string {
+  return `${number} ${word}${number === 1 ? "" : "s"}`;
+}
