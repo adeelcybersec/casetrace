@@ -9,13 +9,13 @@ Every result here comes from a real run on one Windows 11 computer, on 2026-12-2
 | Check | Command | Result |
 |---|---|---|
 | Server tests | `pytest --cov` in `backend` | @@TESTS@@ |
-| Screen tests | `npm test -- --run` in `frontend` | 17 passed |
+| Screen tests | `npm test -- --run` in `frontend` | 22 passed |
 | Types and lint | `npm run typecheck`, `npm run lint` | No problem |
 | Style | `black --check`, `flake8` | No problem |
 | Bandit | `bandit -ll` | No finding |
 | Semgrep | The command in `ci.yml`, in Docker | 0 findings in 187 files |
 | Packages | `pip-audit` | No known weakness, one named exception (`changes/CR-02.md`) |
-| Docker image | `docker build`, then the whole story in Chrome against it | Built (434 MB), and the story passed. This was before the upgrade to Django 5.2. |
+| Docker image | `docker build`, then the whole story in Chrome against it | Built (435 MB) with Django 5.2.20, and the story passed |
 | CI on GitHub | `ci.yml` | **Not run yet.** It starts with the first pull request or a push to `main`. |
 
 ## 2. Test-first, with proof
@@ -27,7 +27,7 @@ Two stages were built with the failing tests committed first. Look at the order 
 | 5 Handover | `US-15 to US-17: Add failing tests for handovers` | `ImportError: cannot import name 'Handover'` | The next commit makes them pass |
 | 6 Reports | `US-22 and US-23: Add failing tests for reports and approval` | `ModuleNotFoundError: No module named 'export.models'` | The next commit makes them pass |
 
-CR-01 was also tested first: all six new tests failed before the code existed. In the other stages the tests were written together with the code.
+CR-01 was also tested first: all six new tests failed before the code existed. The same is true for the repairs after the first review: 23 of 27 new server tests failed first. The other four already passed, and they protect what worked. In the other stages the tests were written together with the code.
 
 ## 3. How the test cases were chosen
 
@@ -78,10 +78,10 @@ One script in headless Chrome used the real server, with four people logged in a
 
 | | Required | Measured |
 |---|---|---|
-| 95% of requests | within 3 s | within 0.47 s |
-| Middle value | | 0.14 s |
+| 95% of requests | within 3 s | within 0.67 s |
+| Middle value | | 0.22 s |
 
-The database held only a few cases, and there was no network between the browser and the server. A real server will give other numbers.
+An earlier run, before the evidence tables were compared with the entries, gave 0.47 s and 0.14 s. The database held only a few cases, and there was no network between the browser and the server. A real server will give other numbers.
 
 ## 7. Faults found and repaired
 
@@ -91,7 +91,8 @@ The database held only a few cases, and there was no network between the browser
 | Every request took two seconds | The browser script | On Windows, `localhost` tried IPv6 first | The setting is `127.0.0.1` |
 | Some requests answered 500 with 20 people at once | The speed test | Open connections were kept by each thread of the development server | Connections are kept only in production |
 | A wrong checkpoint signature could stop the check | Reading the code | The text was not a valid number | It now counts as a wrong signature |
-@@REVIEW@@
+
+The two reviews found more faults. They are in `REVIEW.md`.
 
 One full test run also failed once: `test_fifty_parallel_writers_make_one_chain`. The development server of our speed test still held 96 database connections, so the 50 writers of the test could not all connect. After we stopped that server, the test passed three times in a row. So stop the development server before you run all tests, if many people have used it.
 
