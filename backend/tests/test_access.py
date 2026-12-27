@@ -1,0 +1,103 @@
+"""Every address of a case, for every role and for an outsider."""
+
+import re
+
+import pytest
+
+from config import urls
+
+from .conftest import Browser, make_user
+
+L, I, R = "sana", "ali", "hina"  # lead, investigator and reviewer
+
+# Method, address, and who gets past the role check. The input is empty on purpose, so an allowed
+# person gets 200, 400 or 409, and nobody changes anything.
+ADDRESSES = [
+    ("GET", "cases/{case}", {L, I, R}),
+    ("POST", "cases/{case}/members", {L}),
+    ("POST", "cases/{case}/reopen", {L}),
+    ("GET", "cases/{case}/custody", {L, I, R}),
+]
+NOT_ABOUT_ONE_CASE = {"me", "people", "users", "users/{user}", "dashboard", "cases"}
+
+
+@pytest.fixture
+def ids(team):
+    return {"case": team.case.pk}
+
+
+@pytest.mark.parametrize(("method", "address", "allowed"), ADDRESSES)
+def test_every_address_for_every_role(team, ids, method, address, allowed):
+    for name in (L, I, R):
+        status = Browser(getattr(team, name)).send(method, address.format(**ids)).status_code
+        assert (status != 403) == (name in allowed), f"{name} got {status}"
+        assert status in {200, 400, 403, 409}, f"{name} got {status}"
+
+
+@pytest.mark.parametrize(("method", "address", "allowed"), ADDRESSES)
+def test_outsider_gets_404(team, ids, method, address, allowed):
+    admin = make_user("Omar", is_staff=True)
+    for person in (team.outsider, admin):
+        assert Browser(person).send(method, address.format(**ids)).status_code == 404
+    assert Browser().send(method, address.format(**ids)).status_code == 401
+
+
+def test_this_file_knows_every_address():
+    """A new address without a row above makes this test fail."""
+    routes = {re.sub(r"<\w+:(\w+)_id>", r"{\1}", str(one.pattern)) for one in urls.api}
+    assert routes == {address for _, address, _ in ADDRESSES} | NOT_ABOUT_ONE_CASE
+
+
+@pytest.mark.django_db
+def test_answer_for_a_case_that_does_not_exist_is_the_same(team):
+    hidden = Browser(team.outsider).get(f"/api/cases/{team.case.pk}")
+    missing = Browser(team.outsider).get("/api/cases/999999")
+    assert hidden.status_code == missing.status_code == 404
+    assert hidden.json()["message"] == missing.json()["message"]
+
+
+@pytest.mark.django_db
+def test_change_without_csrf_token_is_refused(team):
+    browser = Browser(team.sana)
+    browser.handler.enforce_csrf_checks = True
+    assert browser.send("POST", f"cases/{team.case.pk}/reopen").status_code == 403
+
+
+@pytest.mark.django_db
+def test_error_shows_reference_not_trace(team, monkeypatch, caplog):
+    def fail(*args):
+        raise RuntimeError("private evidence text")
+
+    monkeypatch.setattr("custody.views.verify_chain", fail)
+    answer = Browser(team.sana).get(f"/api/cases/{team.case.pk}/custody")
+    assert answer.status_code == 500
+    assert set(answer.json()) == {"message", "reference"}
+    assert answer.json()["reference"] in caplog.text
+    assert "private" not in answer.content.decode()
+
+
+def test_private_text_of_an_error_is_not_logged():
+    import logging
+    import sys
+
+    from config.logs import SafeFormatter
+
+    try:
+        raise RuntimeError("private evidence text")
+    except RuntimeError:
+        record = logging.LogRecord("x", logging.ERROR, "", 1, "failed", None, sys.exc_info())
+    line = SafeFormatter("%(message)s").format(record)
+    assert "RuntimeError at" in line
+    assert "private" not in line
+
+
+def test_very_large_request_is_refused(client):
+    answer = client.generic("POST", "/_allauth/browser/v1/auth/login", CONTENT_LENGTH=2 * 1024**2)
+    assert answer.status_code == 400
+
+
+@pytest.mark.django_db
+def test_unknown_data_address_gets_a_plain_404(client):
+    answer = client.get("/api/nothing-here")
+    assert answer.status_code == 404
+    assert "message" in answer.json()

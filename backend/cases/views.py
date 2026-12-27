@@ -1,0 +1,56 @@
+"""Addresses for cases. Each view checks access and input, then calls one service."""
+
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+
+from config.inputs import checked
+
+from . import services
+from .dashboard import cases_of, search_cases
+from .models import Case
+from .permissions import EVERYONE, LEAD_ONLY, get_case_for
+from .serializers import (
+    MemberInput,
+    NewCaseInput,
+    ReasonInput,
+    case_data,
+    case_summary,
+    member_data,
+)
+
+
+@api_view(["GET"])
+def dashboard(request):
+    cases = cases_of(request.user).exclude(state=Case.State.CLOSED)
+    return Response(
+        {"tasks": [], "open_cases": [case_summary(case, request.user) for case in cases]}
+    )
+
+
+@api_view(["GET", "POST"])
+def cases(request):
+    if request.method == "POST":
+        services.require_can_open(request.user)
+        case = services.open_case(request.user, **checked(NewCaseInput, request))
+        return Response(case_data(get_case_for(request.user, case.pk, EVERYONE)), status=201)
+    found = search_cases(request.user, request.query_params.get("search", "").strip())
+    return Response([case_summary(case, request.user) for case in found])
+
+
+@api_view(["GET"])
+def case_detail(request, case_id):
+    return Response(case_data(get_case_for(request.user, case_id, EVERYONE)))
+
+
+@api_view(["POST"])
+def members(request, case_id):
+    get_case_for(request.user, case_id, LEAD_ONLY)
+    member = services.add_member(case_id, request.user, **checked(MemberInput, request))
+    return Response(member_data(member), status=201)
+
+
+@api_view(["POST"])
+def reopen(request, case_id):
+    get_case_for(request.user, case_id, LEAD_ONLY)
+    services.reopen_case(case_id, request.user, checked(ReasonInput, request)["reason"])
+    return Response(case_data(get_case_for(request.user, case_id, EVERYONE)))

@@ -1,0 +1,56 @@
+"""The input that the case addresses accept, and the data they return."""
+
+from rest_framework import serializers
+
+from accounts.serializers import person_data
+from config.inputs import required_text
+
+from .models import Case, CaseMember, Role
+
+ids = serializers.ListField
+
+
+class NewCaseInput(serializers.Serializer):
+    title = required_text("Enter a title.")
+    authority = required_text("Enter the letter or order that allows this case.")
+    investigators = ids(child=serializers.UUIDField(), max_length=50, default=list)
+    reviewers = ids(child=serializers.UUIDField(), max_length=50, default=list)
+
+
+class MemberInput(serializers.Serializer):
+    user = serializers.UUIDField(error_messages={"invalid": "Choose a person."})
+    role = serializers.ChoiceField(choices=Role.choices)
+
+
+class ReasonInput(serializers.Serializer):
+    reason = required_text("Give a reason for reopening the case.", max_length=500)
+
+
+def member_data(member: CaseMember) -> dict:
+    return person_data(member.user) | {"role": member.role}
+
+
+def case_data(case: Case) -> dict:
+    people = case.members.select_related("user").order_by("pk")
+    return {
+        "id": case.pk,
+        "number": case.number,
+        "title": case.title,
+        "authority": case.authority,
+        "state": case.state,
+        "people": [member_data(member) for member in people],
+        "my_role": case.my_role,
+    }
+
+
+def case_summary(case: Case, user) -> dict:
+    lead = next(member for member in case.members.all() if member.role == Role.LEAD)
+    return {
+        "id": case.pk,
+        "number": case.number,
+        "title": case.title,
+        "state": case.state,
+        "lead": lead.user.name,
+        "exhibit_count": 0,
+        "held_by_me": 0,
+    }
