@@ -8,15 +8,15 @@ Every result here comes from a real run on one Windows 11 computer, on 2026-12-2
 
 | Check | Command | Result |
 |---|---|---|
-| Server tests | `pytest --cov` in `backend` | 293 passed, 99% of lines covered |
-| Screen tests | `npm test -- --run` in `frontend` | 22 passed |
+| Server tests | `pytest --cov` in `backend` | 324 passed, 99% of lines covered |
+| Screen tests | `npm test -- --run` in `frontend` | 24 passed |
 | Types and lint | `npm run typecheck`, `npm run lint` | No problem |
 | Style | `black --check`, `flake8` | No problem |
 | Bandit | `bandit -ll` | No finding |
-| Semgrep | The command in `ci.yml`, in Docker | 0 findings in 212 files |
+| Semgrep | The command in `ci.yml`, in Docker | 0 findings in 223 files |
 | Packages | `pip-audit` | No known weakness, one named exception (`changes/CR-02.md`) |
 | Docker image | `docker build`, then the whole story in Chrome against it | Built (435 MB) with Django 5.2.20, and the story passed. This was before the repairs of the second review. After them, the story passed again with the development server. |
-| Windows installer | Installed, removed and installed again on one Windows 11 computer (2026-12-27) | The page opens, login works, and the account and the signing key were still there after the second installation. The clickable setup pages and a computer without Docker Desktop were not tried. |
+| Windows installer | Installed, removed and installed again on one Windows 11 computer (2026-12-27) | The page opens, login works, and the account and the signing key were still there after the second installation. Version 1.2.0 was then installed over 1.1.0, and the accounts and the case were still there. The clickable setup pages and a computer without Docker Desktop were not tried. |
 | CI on GitHub | `ci.yml` | **Never run.** GitHub did not start the jobs on 2026-12-27 because of an account billing problem. |
 | The CI steps on our own computer | the commands of `ci.yml`, in Linux containers, on a fresh copy of `main` (`3534d0e`) | **All 15 pass** (2026-12-27): 293 server tests with 98.68% coverage, 22 screen tests, no Semgrep findings, and no known vulnerable package except the one ignored Pillow entry. This does not test the GitHub workflow file itself. |
 
@@ -72,6 +72,7 @@ One script in headless Chrome used the real server, with four people logged in a
 |---|---|
 | Twelve addresses at 375 and 1280 pixels wide | No sideways scrolling, and no button lower than 44 pixels |
 | Keyboard only, seven main screens | Every control was reached, and each one showed its focus |
+| Examination (CR-04), desktop Chrome | A disk image was added and examined, the filters worked, and a deleted file was recovered. At 375 pixels the page does not scroll sideways. |
 | Edge, Firefox, Android (SC-02) | TO BE FILLED BY THE TEAM |
 
 ## 6. Speed (SC-01)
