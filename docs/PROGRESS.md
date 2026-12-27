@@ -18,9 +18,9 @@ Tick a box only when the work meets section 13 of `BUILD_SPEC.md`. After an inte
 
 ## Stage 2: front-end prototype
 
-- [ ] US-01 Try the screens
-- [ ] Prototyping plan and empty evaluation form
-- [ ] Blank sprint review and retrospective forms in `templates/`
+- [x] US-01 Try the screens
+- [x] Prototyping plan (`PROTOTYPE_TEST.md`) and empty evaluation form
+- [x] Blank sprint review and retrospective forms in `templates/`
 - [ ] Prototype test with five people: `TO BE FILLED BY THE TEAM`
 - [ ] Screens and design documents changed to match the results
 

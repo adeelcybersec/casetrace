@@ -15,8 +15,9 @@ export function Table({ label, columns, rows, empty }: TableProps) {
     return <p className="rounded-[10px] border border-line bg-white p-6 text-soft">{empty}</p>;
   }
   return (
-    // A table wider than a phone scrolls inside this box. tabIndex lets the keyboard scroll it.
-    <div className="overflow-x-auto rounded-[10px] border border-line bg-white" role="region" aria-label={label} tabIndex={0}>
+    // A table wider than a phone scrolls inside this box. tabIndex lets the keyboard scroll it,
+    // and "relative" keeps the hidden heading for screen readers inside it.
+    <div className="relative overflow-x-auto rounded-[10px] border border-line bg-white" role="region" aria-label={label} tabIndex={0}>
       <table className="w-full min-w-[620px] border-collapse">
         <thead>
           <tr className="border-b border-line bg-head text-sm text-soft">

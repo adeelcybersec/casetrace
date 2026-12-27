@@ -220,7 +220,7 @@ Login also needs three small pages that open from emailed links: `/verify-email/
 | `POST /cases/:id/reopen` | Lead | reason | the case | 400, 403, 409 |
 | `GET /cases/:id/notes` | Member | none | notes | |
 | `POST /cases/:id/notes` | Lead, Investigator | text, exhibit (optional) | the note | 400, 403, 409 |
-| `GET /cases/:id/custody` | Member | none | entries; unchanged, or the first wrong entry or checkpoint | |
+| `GET /cases/:id/custody` | Member | none | entries, each with a one-line summary; unchanged, or the first wrong entry or checkpoint | |
 
 ### Evidence
 

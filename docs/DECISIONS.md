@@ -63,3 +63,14 @@ These change or extend the specification. The team accepted them with `approved`
 | D-31 | The safe demonstration of vulnerable code is made in stage 3. | It is code, and stage 1 allows none. |
 | D-32 | Signing and checkpoints (US-24) are built in stage 6, before report review. | Approving a report already signs a checkpoint. |
 | D-33 | Stage 8 files are `LEGACY_SYSTEM.md` and `changes/CR-01.md` to `CR-03.md`. | The specification asks for them but gives no names. |
+
+## Prototype
+
+| No. | Decision | Reason |
+|---|---|---|
+| D-36 | The menu shows a person's name but not a case role. The case screen shows "Your role". | A role belongs to one case, so one role in the menu, as on the approved screens, could be wrong. |
+| D-37 | Sample data is kept in the browser tab, behind functions in `frontend/src/api`. | Later stages replace the inside of these functions, and the screens stay the same. |
+| D-38 | `?view=loading`, `?view=empty` and `?view=error` show the special views of a screen. | We can then show and test them at any time. They go away with the sample data. |
+| D-39 | The fonts are installed as packages, not loaded from Google. | The screens then work offline, and no other company learns who opens them. |
+| D-40 | TypeScript 6 is used, not 7. | The lint tool does not support version 7 yet. |
+| D-41 | A new report version begins with a button that says so. | Opening a page should never create a version by accident. |

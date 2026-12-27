@@ -74,7 +74,7 @@ export function UsersPage() {
                 one.email,
                 one.login,
                 <StatusTag>{one.is_active ? "Active" : "Disabled"}</StatusTag>,
-                <button type="button" className="cursor-pointer text-teal underline" onClick={() => setEditing(one)}>
+                <button type="button" className="-my-2.5 min-h-11 min-w-11 cursor-pointer text-left text-teal underline" onClick={() => setEditing(one)}>
                   Edit<span className="sr-only"> {one.name || one.email}</span>
                 </button>,
               ],

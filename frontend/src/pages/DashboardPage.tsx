@@ -18,9 +18,10 @@ function taskRow(task: Task) {
   return {
     key: `${task.kind}-${task.case_id}-${task.exhibit_number}`,
     cells: [
-      <>
+      // On a phone the last column is off the screen, so the task itself is a link too.
+      <Link to={to}>
         {task.text} {task.exhibit_number && <EvidenceTag number={task.exhibit_number} />}
-      </>,
+      </Link>,
       <Link to={`/cases/${task.case_id}`} className="font-semibold">
         {task.case_number}
       </Link>,
@@ -32,9 +33,10 @@ function taskRow(task: Task) {
   };
 }
 
+const NUMBERS = ["Nothing", "One thing", "Two things", "Three things", "Four things", "Five things"];
+
 function intro(tasks: number): string {
-  if (tasks === 0) return "Nothing is waiting for you.";
-  return tasks === 1 ? "One thing is waiting for you." : `${tasks} things are waiting for you.`;
+  return `${NUMBERS[tasks] ?? `${tasks} things`} ${tasks > 1 ? "are" : "is"} waiting for you.`;
 }
 
 export function DashboardPage() {

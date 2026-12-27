@@ -12,7 +12,7 @@ function PrototypeHelp() {
     <div className="rounded-lg bg-head p-4 text-sm leading-normal text-soft">
       <strong>Prototype with invented data.</strong> Log in as sana, ali, bilal, hina or omar, followed by
       @example.com. The password is sample-password.
-      <button type="button" className="mt-2 block cursor-pointer underline" onClick={resetStore}>
+      <button type="button" className="block min-h-11 cursor-pointer underline" onClick={resetStore}>
         Put the sample data back
       </button>
     </div>

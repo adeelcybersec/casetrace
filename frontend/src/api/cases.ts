@@ -121,7 +121,8 @@ export const reopenCase = (caseId: number, reason: string) =>
 function reportTasks(store: Store, one: StoredCase): Task[] {
   const mine = me(store);
   const last = store.reports.filter((report) => report.case_id === one.id).at(-1);
-  const base = { exhibit_number: null, case_id: one.id, case_number: one.number, since: new Date().toISOString() };
+  const since = store.entries.filter((item) => item.case_id === one.id).at(-1)!.occurred_at;
+  const base = { exhibit_number: null, case_id: one.id, case_number: one.number, since };
   const isReviewer = one.people.some((person) => person.id === mine.id && person.role === "REVIEWER");
   if (last?.state === "RETURNED" && last.author.id === mine.id) {
     const text = `Correct the report returned by ${last.review?.reviewer}`;

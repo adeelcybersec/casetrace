@@ -58,13 +58,16 @@ export const saveDraft = (reportId: number, text: ReportText) =>
 export const sendForReview = (reportId: number) =>
   request((store) => {
     const report = myDraft(store, reportId);
+    const finding = report.findings.every((one) => one.text.trim()) ? "written" : "";
     requireText(
-      { summary: report.summary, method: report.method, limits: report.limits },
-      { summary: "Write a summary.", method: "Write the method.", limits: "Write what was not examined." },
+      { summary: report.summary, method: report.method, limits: report.limits, finding },
+      {
+        summary: "Write a summary.",
+        method: "Write the method.",
+        limits: "Write what was not examined.",
+        finding: "Write the finding, or remove it.",
+      },
     );
-    if (!report.findings.length || report.findings.some((finding) => !finding.text.trim())) {
-      throw new ApiError(400, "Please correct the marked fields.", { finding: "Write the finding, or remove it." });
-    }
     report.state = "IN_REVIEW";
     findCase(store, report.case_id).state = "IN_REVIEW";
   });
