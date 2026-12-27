@@ -1,7 +1,9 @@
 ; Makes the Windows installer. Run build.ps1, which prepares images.tar first.
 #define Version "1.1.0"
 #define Shell "{sys}\WindowsPowerShell\v1.0\powershell.exe"
-#define Script "-NoProfile -ExecutionPolicy Bypass -File ""{app}\casetrace.ps1"""
+; Quotes are written twice inside the entries below, but only once in [Code].
+#define Script "-NoProfile -ExecutionPolicy Bypass -File """"{app}\casetrace.ps1"""""
+#define ScriptInCode StringChange(Script, """""", """")
 
 [Setup]
 AppId={{7C0B1E5E-5D0B-4C0E-9B5B-CA5E7ACE0001}
@@ -58,7 +60,7 @@ begin
   if CurStep <> ssPostInstall then
     exit;
   WizardForm.StatusLabel.Caption := 'Preparing the database. This can take some minutes.';
-  Failed := not Exec(ExpandConstant('{#Shell}'), ExpandConstant('{#Script} install'), '', SW_SHOW, ewWaitUntilTerminated, Code) or (Code <> 0);
+  Failed := not Exec(ExpandConstant('{#Shell}'), ExpandConstant('{#ScriptInCode} install'), '', SW_SHOW, ewWaitUntilTerminated, Code) or (Code <> 0);
   if Failed then
     SuppressibleMsgBox(ExpandConstant('CaseTrace could not be prepared. See {app}\install.log.'), mbError, MB_OK, IDOK);
 end;
