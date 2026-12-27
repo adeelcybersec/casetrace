@@ -24,9 +24,9 @@ See `diagrams/01_context.md`, `10_component.md` and `11_deployment.md`.
 | `accounts` | User | `add_user`, `update_user` |
 | `cases` | Case, CaseMember, Note | `open_case`, `add_member`, `move_case`, `reopen_case`, `add_note` |
 | `evidence` | Exhibit, DigitalFile, HashCheck | `register_exhibit`, `add_file`, `add_outside_file`, `check_hash`, `set_holder`, `record_outcome` |
-| `custody` | CustodyEntry, Handover | `append_entry`, `verify_chain`, `send_handover`, `accept_handover`, `reject_handover`, `cancel_handover` |
+| `custody` | CustodyEntry, Handover | `append_entry`, `verify_chain`, `send_handover`, `accept_handover`, `reject_handover`, `cancel_handover`, `send_reminders` |
 | `reports` | Report, Finding, Review | `start_version`, `save_draft`, `send_for_review`, `approve_report`, `return_report` |
-| `export` | Checkpoint | `make_checkpoint`, `check_checkpoints`, `closing_checks`, `close_case`, `build_export` |
+| `export` | Checkpoint | `make_checkpoint`, `check_checkpoints`, `check_record`, `closing_checks`, `close_case`, `build_export` |
 | `verifier` | none | `verify.py`, a separate program that does not import Django |
 
 **Three rules between apps**
@@ -54,6 +54,8 @@ Every request passes these checks in this order. The first one that fails stops 
 | 3 | Does the person's role allow this action? | 403 |
 | 4 | Is the input correct? | 400 |
 | 5 | Does the state allow it now? | 409 |
+
+One kind of role is checked later: being the holder, sender, receiver or author. It can change from one moment to the next, so the service checks it after it has locked the case. A wrong person then gets 403, but only after the input was found correct.
 
 Steps 2 and 3 use one function, `get_case_for(user, case_id, roles)`, in `cases/permissions.py`. For an exhibit, file, handover or report, the view first finds its case and then calls the same function.
 
@@ -157,7 +159,7 @@ The first twelve follow `reference/screens`. Sign-up has no approved screen, so 
 
 **Names.** Sign-up asks only for an email and password. A person without a name is asked for one after the first login. Until then they cannot open a case or be added to one, because custody entries keep names for ever.
 
-The custody check on the Case page runs both `verify_chain` and `check_checkpoints`. The view calls both, so the services still make no circle. This is the one view that calls two services, and it only reads.
+The custody check on the Case page calls `check_record` in `export/checkpoints.py`, which runs `verify_chain` and then `check_checkpoints`. Approving, closing and exporting call the same function, so all four give the same answer.
 
 Login also needs three small pages that open from emailed links: `/verify-email/:key`, `/password/reset` and `/password/reset/:key`.
 
@@ -194,6 +196,7 @@ Login also needs three small pages that open from emailed links: `/verify-email/
 | 403 | Your role does not allow this |
 | 404 | It does not exist, or you do not belong to its case |
 | 409 | Not possible in the present state, for example already answered |
+| 500 | Something failed on our side. The person sees only a reference number |
 
 401 is possible on every address, and 404 on every address with an ID, so the tables do not repeat them. "Member" means any role in the case.
 
@@ -231,7 +234,7 @@ Login also needs three small pages that open from emailed links: `/verify-email/
 | `GET /exhibits/:id` | Member | none | exhibit, files, hash checks, pending handover | |
 | `POST /exhibits/:id/files` | Lead, Investigator | file | the file with its SHA-256 | 400, 403, 409 |
 | `POST /exhibits/:id/outside-files` | Lead, Investigator | name, size, SHA-256, tool | the file | 400, 403, 409 |
-| `POST /files/:id/hash-checks` | Member for a stored file; Lead or Investigator for an outside file | outside file only: SHA-256, reason, tool | matches or not | 400, 403, 409 |
+| `POST /files/:id/hash-checks` | Member for a stored file; Lead or Investigator for an outside file | outside file only: SHA-256, reason | matches or not | 400, 403, 409 |
 | `GET /files/:id/link` | Member | none | link that lasts 60 seconds | 409 outside file |
 | `GET /local-files/:token` | Member | none | the file; used only when R2 is not set up | |
 | `POST /exhibits/:id/outcome` | Holder | outcome, note | the exhibit | 400, 403, 409 |
@@ -274,11 +277,11 @@ See `diagrams/13_database.md`. Every link between tables uses `PROTECT`, so noth
 | `cases_note` | case, author, exhibit (optional), text, created_at | |
 | `evidence_exhibit` | id (UUID), case, number, registered_by, created_at, kind, make_model, serial_number, received_from, condition, seal_number, storage_place, holder, held_since, outcome, outcome_note, outcome_at | case and number unique |
 | `evidence_digitalfile` | id (UUID), case, number, registered_by, created_at, exhibit, kind, name, size, sha256, tool, storage_key | case and number unique |
-| `evidence_hashcheck` | file, sha256, matches, reason, tool, checked_by, checked_at | |
+| `evidence_hashcheck` | file, sha256, matches, reason, checked_by, checked_at | |
 | `custody_custodyentry` | case, sequence, action, actor, occurred_at, details, prev_hash, entry_hash | case and sequence unique; no change or delete |
-| `custody_handover` | exhibit, sender, receiver, purpose, state, reason, sent_at, answered_at | one pending row for each exhibit |
+| `custody_handover` | exhibit, sender, receiver, purpose, state, reason, sent_at, answered_at, reminded_at | one pending row for each exhibit |
 | `reports_report` | case, version, author, state, summary, method, limits, created_at, sent_at, pdf_key, pdf_sha256 | case and version unique |
-| `reports_finding` | report, position, text, exhibits | report and position unique |
+| `reports_finding` | report, position, text, exhibit (optional) | report and position unique |
 | `reports_review` | report, reviewer, decision, comment, decided_at | one review for each version |
 | `export_checkpoint` | case, reason, entry_count, last_hash, made_at, signature | case and entry_count unique |
 

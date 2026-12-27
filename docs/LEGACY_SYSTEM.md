@@ -22,6 +22,23 @@ Everyone knows it, it costs nothing, and paper works without electricity. A sign
 | The form and the Excel file say different things | There is one record |
 | Nobody knows which report version was approved | An approved version is locked |
 
+## The six parts of the old system
+
+| Part | Here |
+|---|---|
+| Hardware | An office computer, a printer, a paper register, lockers |
+| Support software | Windows |
+| Application software | Excel, Word, email |
+| Data | The register, custody forms, Excel files, reports |
+| Business processes | Receive, seal, hand over, examine, review, return |
+| Policies and rules | Who may hold an item, and how long papers are kept |
+
+## Its value and its quality
+
+We think its business value is **high**, because every case depends on it, and its quality is **low**, because changes cannot be seen. Such a system should be replaced or reengineered.
+
+Reengineering means rebuilding the old system without new features. Its cost depends on the quality of the old system, the tools, the amount of data to convert, and skilled people. An Excel file has no program to rebuild, so replacing it is simpler.
+
 ## Choices for an old system
 
 | Choice | Here |

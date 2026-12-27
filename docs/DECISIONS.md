@@ -74,3 +74,23 @@ These change or extend the specification. The team accepted them with `approved`
 | D-39 | The fonts are installed as packages, not loaded from Google. | The screens then work offline, and no other company learns who opens them. |
 | D-40 | TypeScript 6 is used, not 7. | The lint tool does not support version 7 yet. |
 | D-41 | A new report version begins with a button that says so. | Opening a page should never create a version by accident. |
+
+## Building stages 3 to 8
+
+| No. | Decision | Reason |
+|---|---|---|
+| D-42 | An account made by an administrator starts with a verified email. | The person sets the password through a link sent to that email, which proves the same thing. |
+| D-43 | All screens were connected to the server in one step, after the back end was ready. | The screens already used one set of functions in `src/api`, so only the inside of those functions changed. |
+| D-44 | A finding links to one exhibit or none, not to several. | The form has one list, and one foreign key is simpler than an extra table. |
+| D-45 | A repeated hash check does not store a tool. | For a stored file the tool is always CaseTrace. For an outside file, the first record already names it. |
+| D-46 | `check_record` checks the chain and the checkpoints together. | The case page, approval, closing and export then cannot give different answers. |
+| D-47 | There is one `.env` file and one list of addresses, `config/urls.py`. | A reader finds each thing in one place. |
+| D-48 | The PDF shows Latin letters only. | Urdu needs another font and right-to-left layout. This is a known limit. |
+| D-49 | Download links without R2 also need login. | A forwarded link then opens nothing for a stranger. |
+| D-50 | A case with a changed record cannot be closed. | Closing signs the record, and we must not sign a wrong one. |
+| D-51 | If a stored file does not match its hash, the server answers 500 and saves nothing. | The person did nothing wrong, and a retry may work. |
+| D-52 | Settings use `127.0.0.1` for the database, not `localhost`. | On Windows, `localhost` tried IPv6 first and each connection took two seconds longer. |
+| D-53 | Database connections stay open for a minute in production, but not in development. | Opening one is slow. The development server makes a new thread for each visitor, and in our speed test it used up every connection. |
+| D-54 | `seed_demo` works only when `DJANGO_DEBUG` is on, and it prints a new random password. | Nobody can add known accounts to a real server by mistake. |
+| D-55 | CI ignores one named Pillow weakness and blocks all others. | No repaired version exists, and we do not use the weak part. See `changes/CR-02.md`. |
+| D-56 | The reminder command is started from outside, for example by cron. | A job system would be another package to install and explain. |

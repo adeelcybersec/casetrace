@@ -303,7 +303,7 @@ The stories, with priority, estimate and acceptance conditions, are in `BACKLOG.
 
 ## 8. Traceability
 
-The code and tests are **planned names**. They do not exist yet. Each stage updates its rows. All test files are in `backend/tests/`, except those marked *front end* or *manual*.
+Every name below exists in the code. All test files are in `backend/tests/`, except those marked *front end* or *manual*.
 
 | User req. | System req. | Story | Code | Test |
 |---|---|---|---|---|

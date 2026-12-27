@@ -11,11 +11,13 @@ flowchart TD
     rs --> cs
     rs --> ck
     rs --> cu
+    rs --> ev["evidence.services"]
     rs --> st["evidence.storage"]
+    es --> ev
     ck --> cu
     ck --> sg["export.signing"]
     es --> sg
-    ch["custody.handovers"] --> ev["evidence.services"]
+    ch["custody.handovers"] --> ev
     ch --> cu
     ev --> cu
     ev --> st

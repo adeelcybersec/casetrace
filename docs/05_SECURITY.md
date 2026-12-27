@@ -40,7 +40,7 @@ S is spoofing, T is tampering, R is repudiation, I is information disclosure, D 
 - A stranger can lock another person's password login on purpose with three wrong tries. That person can still use Google or reset the password.
 - Someone who can edit the database can also delete checkpoints, and then rebuild entries before the next checkpoint is signed. Only a copy kept somewhere else, such as an earlier export, would show it.
 - Someone who controls the running server can use the signing key.
-- Django 5.1 no longer gets security fixes. No real case data is allowed before the upgrade in CR-02.
+- Pillow has one known weakness without a repaired version. It needs a part that we never use. `changes/CR-02.md` explains it. No real case data is allowed before the team has checked Google login, R2 and the server settings with real accounts.
 
 ## 4. Misuse cases
 
@@ -78,4 +78,4 @@ SEC-01 to SEC-10 are listed in `01_SRS.md` section 2.3 and traced to stories, co
 | CWE-532 | Private data in logs | We log IDs and reference numbers only | `test_password_is_not_logged` |
 | CWE-798 | Secrets in code | Secrets come from environment settings; Semgrep checks the code | Semgrep `p/secrets` in CI |
 
-The safe demonstration in `docs/demos/` is made in stage 3, because it contains code.
+The safe demonstration in `docs/demos/` shows SQL injection in a small program that is not part of CaseTrace.

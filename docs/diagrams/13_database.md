@@ -19,7 +19,7 @@ erDiagram
     USER ||--o{ CUSTODYENTRY : "writes"
     CASE ||--o{ REPORT : "has"
     REPORT ||--o{ FINDING : "has"
-    FINDING }o--o{ EXHIBIT : "uses"
+    EXHIBIT |o--o{ FINDING : "used by"
     REPORT ||--o| REVIEW : "decided by"
     CASE ||--o{ CHECKPOINT : "signed at"
 ```
