@@ -2,7 +2,7 @@
 
 **Marks:** *Used* means it is part of the project's work. *Compared* means we explain it but did not choose it. *Team* means the team must do it themselves.
 
-**Stage** is when it happens. Only stage 1 has been worked on so far. Every row with a later stage is a plan, even where the explanation uses the present tense, and its file may not exist yet. File names without a folder are in `docs/`.
+**Stage** is when it happens. Stage 1 is done. Stage 2 is built but still needs its test with people. Every row with a later stage is a plan, even where the explanation uses the present tense, and its file may not exist yet. File names without a folder are in `docs/`.
 
 ## Chapter 2: software processes
 
