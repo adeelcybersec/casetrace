@@ -92,6 +92,12 @@ A **service requirement** says what the system provides. A **constraint requirem
 | SR-29 | make the checker answer in plain sentences, name the first wrong entry, warn when no key fingerprint was given, and say that an unchanged record is not proof of a true one. | UR-12 |
 | SR-30 | show each person the handovers they must answer, the reports they must review or correct, and their open cases. | UR-13 |
 | SR-31 | email the receiver once, without private details, when a handover has waited 24 hours, and say on the dashboard that it is late. Added in release 1.1 by CR-01. | UR-07 |
+| SR-32 | examine a stored file or disk image on a copy with the recorded hash, show its present and deleted files with their hash, kind, times and alerts, and record the hash of the result. Added in release 1.2 by CR-04. | UR-06 |
+| SR-33 | recover a file from an examined disk image as new evidence, and record where it came from. Added in release 1.2 by CR-04. | UR-06 |
+| SR-34 | explain emails, browser histories, Windows event logs and Office macros that are inside examined evidence, with alerts and MITRE ATT&CK numbers. Added in release 1.3 by CR-05. | UR-06 |
+| SR-35 | search for words inside a stored file or disk image, also in deleted files. Added in release 1.3 by CR-05. | UR-06 |
+| SR-36 | show everything that the examined files of a case tell in one timeline. Added in release 1.3 by CR-05. | UR-06 |
+| SR-37 | list the addresses, sites and suspicious hashes of a case, and show which also appear in other cases of the same person. Added in release 1.3 by CR-05. | UR-06 |
 
 ### 2.2 Constraints
 
@@ -339,6 +345,12 @@ Every name below exists in the code. All test files are in `backend/tests/`, exc
 | UR-12 | SR-29 | US-27 | `verifier/verify.py` | `test_verifier.py`: `test_missing_fingerprint_gives_warning` |
 | UR-13 | SR-30 | US-19 | `cases/dashboard.py` | `test_cases.py`: `test_dashboard_shows_only_my_tasks` |
 | UR-07 | SR-31 | US-28 | `custody/handovers.py` `send_reminders`, `cases/dashboard.py` | `test_reminders.py`: `test_reminder_is_sent_after_24_hours`, `test_reminder_is_sent_once_and_only_to_the_receiver`, `test_reminder_names_no_private_details` |
+| UR-06 | SR-32 | US-29 | `evidence/examination.py` `examine_file` | `test_examination.py`: `test_image_lists_present_and_deleted_files`, `test_disguised_program_and_rule_give_alerts`, `test_result_is_in_the_custody_record`, `test_changed_result_is_noticed` |
+| UR-06 | SR-33 | US-29 | `evidence/examination.py` `recover_file` | `test_examination.py`: `test_deleted_file_is_recovered_as_evidence` |
+| UR-06 | SR-34 | US-30 | `evidence/examiner/examine.py` `report_of` | `test_findings.py`: `test_phishing_signs_are_named`, `test_browser_history_is_read`, `test_real_windows_log_is_read`, `test_real_hayabusa_finds_the_new_administrator`, `test_macro_that_starts_by_itself_is_the_stronger_alert` |
+| UR-06 | SR-35 | US-30 | `evidence/examination.py` `search_file` | `test_examination.py`: `test_search_finds_words_in_a_deleted_file` |
+| UR-06 | SR-36 | US-31 | `evidence/timeline.py` `case_timeline` | `test_findings.py`: `test_timeline_joins_all_files_in_order` |
+| UR-06 | SR-37 | US-31 | `evidence/indicators.py` `linked_indicators` | `test_findings.py`: `test_indicator_links_only_cases_of_this_person` |
 | URC-2 | SC-01 | US-26 | whole system | *manual*: timed run with 20 users, before release 1.0 |
 | URC-3 | SC-02 | US-01 | `frontend/src/` | *manual*: browser checklist |
 | URC-4 | SC-03 | US-01 | `frontend/src/` | *manual*: keyboard checklist |

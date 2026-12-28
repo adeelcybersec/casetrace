@@ -97,3 +97,12 @@ These change or extend the specification. The team accepted them with `approved`
 | D-57 | The full check also compares the evidence tables with the entries. | A technician could change only a table, and the server would then sign wrong details in the PDF or export. |
 | D-58 | The addresses of allauth for a logged-in account are closed. | We do not use them, and one could set a password without an emailed link. |
 | D-59 | The Windows installer carries the Docker images and needs Docker Desktop. | It runs the same image that we tested, and adds no package. |
+| D-60 | Examination uses The Sleuth Kit and YARA, and does not read disks with our own code. | Laboratories know these tools, and reading a file system correctly is hard. |
+| D-61 | The examiner is a separate program without our settings. | It reads files of suspects, so a fault in it must not reach the server. |
+| D-62 | The custody entry holds a summary and the hash of the result, not the whole result. | A result can have thousands of lines, and the hash is enough to see a change. |
+| D-63 | Hayabusa runs as an unchanged, separate program, and only in the Docker image. | It is a Linux program with its own licence. A fixed SHA-256 makes sure that we always get the same file. |
+| D-64 | A Hayabusa alert replaces our alert only when both have the same technique number. | The shared rules are better known than our own, but nothing may disappear without a replacement. |
+| D-65 | The timeline and the indicators are calculated when the page opens, and are not saved. | They always fit the newest results, and no new table is needed. |
+| D-66 | A search adds no custody entry. | It changes nothing, and it does not save a result. |
+| D-67 | An error in one file inside an image is caught with `except Exception`. | A made-up file can cause any error in the libraries, and it must not stop the examination of the others. This is not a bare `except`, and the page shows the file as unreadable. |
+| D-68 | At most two examinations or searches run at the same time. PostgreSQL holds the two places. | The server has two processes, so a counter in memory would not be shared. If a process stops, PostgreSQL gives the place back. |

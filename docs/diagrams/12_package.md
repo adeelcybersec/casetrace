@@ -16,6 +16,11 @@ flowchart TD
     ck --> cp["export.comparison"]
     cp --> cu
     cp --> ev
+    cp --> ex["evidence.examination"]
+    in["evidence.indicators"] --> ti["evidence.timeline"]
+    ex --> ev
+    ex --> cu
+    ex --> st
     ck --> sg["export.signing"]
     es --> cp
     es --> sg

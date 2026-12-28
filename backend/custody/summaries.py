@@ -6,6 +6,8 @@ SENTENCES = {
     "EXHIBIT_REGISTERED": "{exhibit} registered, seal {seal_number}",
     "FILE_ADDED": "{file} added: {name}",
     "HASH_CHECKED": "{file} hash checked, {result}",
+    "FILE_EXAMINED": "{file} examined: {files} files, {deleted} deleted, {alert_count} alerts",
+    "FILE_RECOVERED": "{file} recovered from {from_file}: {path}",
     "HANDOVER_ACCEPTED": "{exhibit} handed from {from[name]} to {to[name]}",
     "OUTCOME_RECORDED": "{exhibit} {outcome_text} {note}",
     "REPORT_APPROVED": "Report version {version} approved",

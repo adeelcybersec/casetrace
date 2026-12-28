@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { checkHash, getFileLink } from "../api";
-import { Button } from "../components/Button";
+import { useNavigate } from "react-router";
+import { checkHash, examineFile, getFileLink } from "../api";
+import { Button, LinkButton } from "../components/Button";
 import { TextField } from "../components/Fields";
-import { formatSize } from "../components/format";
+import { count, formatSize } from "../components/format";
 import { text } from "../components/formText";
 import { InlineForm } from "../components/InlineForm";
 import { Check, ErrorMessage, Panel, StatusTag } from "../components/Parts";
@@ -23,14 +24,17 @@ interface FileCardProps {
   canCheck: boolean;
   /** A reviewer may check a stored file, but may not type a hash. */
   canType: boolean;
+  canExamine: boolean;
   reload: () => void;
 }
 
-export function FileCard({ file, canCheck, canType, reload }: FileCardProps) {
+export function FileCard({ file, canCheck, canType, canExamine, reload }: FileCardProps) {
   const [typing, setTyping] = useState(false);
   const { run, busy, error } = useAction();
   const outside = file.kind === "OUTSIDE";
   const last = file.hash_checks.at(-1);
+  const navigate = useNavigate();
+  const examined = file.examination;
 
   function close(saved: boolean) {
     setTyping(false);
@@ -55,6 +59,11 @@ export function FileCard({ file, canCheck, canType, reload }: FileCardProps) {
           A person typed these values from {file.tool}. CaseTrace did not calculate them.
         </p>
       )}
+      {examined && (
+        <Check ok={!examined.alert_count}>
+          Examined: {count(examined.files, "file")}, {examined.deleted} deleted, {count(examined.alert_count, "alert")}
+        </Check>
+      )}
       <ErrorMessage error={error} />
       {typing && (
         <InlineForm
@@ -72,6 +81,12 @@ export function FileCard({ file, canCheck, canType, reload }: FileCardProps) {
         </InlineForm>
       )}
       <div className="flex flex-wrap gap-3">
+        {examined && <LinkButton to={`/files/${file.id}/examination`}>Open the examination</LinkButton>}
+        {canExamine && !outside && (
+          <Button look={examined ? "plain" : "main"} disabled={busy} onClick={() => run(() => examineFile(file.id).then(() => navigate(`/files/${file.id}/examination`)))}>
+            {busy ? "Working…" : examined ? "Examine again" : "Examine"}
+          </Button>
+        )}
         {!outside && (
           <Button look="plain" disabled={busy} onClick={() => run(() => getFileLink(file.id).then((link) => window.location.assign(link)))}>
             Download

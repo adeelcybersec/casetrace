@@ -90,6 +90,68 @@ export interface DigitalFile {
   tool: string;
   registered_by: string;
   hash_checks: HashCheck[];
+  examination: { files: number; deleted: number; alert_count: number; examined_at: string } | null;
+}
+
+/** One file that the examiner found, in a disk image or alone. */
+export interface FoundFile {
+  path: string;
+  size: number;
+  deleted: boolean;
+  created: string;
+  modified: string;
+  sha256: string;
+  kind: string;
+  disguised: boolean;
+  photo: { camera?: string; taken?: string; place?: string; damaged?: string };
+  rules: { rule: string; meaning: string; technique: string }[];
+  report: FileReport | null;
+  note: string;
+}
+
+/** What an email, a browser history, a Windows log or an Office document tells. */
+export interface FileReport {
+  title: string;
+  facts: [string, string][];
+  events: { time: string; text: string }[];
+  alerts: { meaning: string; technique: string }[];
+}
+
+export interface FoundWords {
+  path: string;
+  text: string;
+}
+
+export interface Timeline {
+  complete: boolean;
+  lines: { time: string; clock: string; text: string; file_id: string; file: string; path: string }[];
+}
+
+export interface Indicator {
+  kind: string;
+  value: string;
+  files: string[];
+  cases: { id: number; number: string }[];
+}
+
+export interface Examination {
+  file_number: string;
+  file_name: string;
+  file_sha256: string;
+  exhibit_id: string;
+  exhibit_number: string;
+  case_id: number;
+  examined_by: string;
+  examined_at: string;
+  tools: string;
+  disk_image: boolean;
+  complete: boolean;
+  lost_folders?: number;
+  alerts: string[];
+  alert_count: number;
+  result_sha256: string;
+  can_recover: boolean;
+  files: FoundFile[];
 }
 
 export interface Handover {

@@ -3,6 +3,7 @@
 from cases.models import Case
 from custody.models import CustodyEntry
 from custody.services import person
+from evidence.examination import changed_examination
 from evidence.models import Exhibit
 from evidence.services import EXHIBIT_FIELDS
 
@@ -77,4 +78,4 @@ def changed_item(case_id) -> str | None:
             return exhibit.number
     for missing in expected.values():
         return missing.get("exhibit") or "An item"
-    return None
+    return changed_examination(case_id, CustodyEntry.objects.filter(case_id=case_id))

@@ -34,6 +34,9 @@ S is spoofing, T is tampering, R is repudiation, I is information disclosure, D 
 | T-08 | I | A download link is forwarded | The link lasts 60 seconds | `test_link_expires_after_60_seconds` | SEC-07 |
 | T-09 | D | Someone uploads very large files | Size limits, reading in pieces, members only | `test_file_size_limits` | SR-13 |
 | T-10 | E | An investigator approves their own report | The service checks every version's author | `test_author_cannot_approve_own_report` | SEC-04 |
+| T-11 | E | A suspect builds a disk image that attacks the program that reads it | The examiner runs as a separate program without our secrets, on a copy, with a time limit | `test_examiner_gets_no_secret`, `test_slow_examination_is_stopped`, `test_damaged_image_does_not_break_the_server` | SR-32 |
+| T-12 | I | A person learns from the linked indicators that a case of others has the same address | Only cases of which the person is a member are compared | `test_indicator_links_only_cases_of_this_person` | SR-37, SEC-02 |
+| T-13 | D | A suspect's file uses all time or memory, or hides other files from the examination | Limits for time, memory, events and parallel examinations; an error stays with its own file | `test_endless_query_is_stopped`, `test_only_two_examinations_run_at_the_same_time`, `test_any_error_in_one_file_does_not_stop_the_others` | SR-32 |
 
 **Risks we accept in version 1.0**
 
@@ -41,6 +44,7 @@ S is spoofing, T is tampering, R is repudiation, I is information disclosure, D 
 - Someone who can write to the database can add a false entry with a correct hash after the last checkpoint. The next checkpoint then signs it. A checkpoint protects only the entries before it.
 - Someone who can edit the database can also delete checkpoints, and then rebuild entries before the next checkpoint is signed. Only a copy kept somewhere else, such as an earlier export, would show it.
 - Someone who controls the running server can use the signing key.
+- The separate examiner is not a full sandbox. It runs as the same system user as the server, so a successful attack on it could still read files of that user, also the signing key.
 - Pillow has one known weakness without a repaired version. It needs a part that we never use. `changes/CR-02.md` explains it. No real case data is allowed before the team has checked Google login, R2 and the server settings with real accounts.
 
 ## 4. Misuse cases

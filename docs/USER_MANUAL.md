@@ -23,12 +23,19 @@ You see only cases that you belong to.
 1. **Open a case.** Choose **New case**. Give a title, the letter or order that allows the work, and the people. The case number is made for you.
 2. **Register evidence.** Choose **Register evidence**. There are three steps: the item, its condition and seal, and a photo. You are now its first holder.
 3. **Add files.** Open the item and choose **Add file**, up to 500 MB. CaseTrace calculates the hash. For a larger file, choose the outside file form and type the hash from your tool.
-4. **Hand it over.** Choose **Hand over**, a person and a purpose. You still hold the item until that person accepts.
-5. **Answer a handover.** Open **Handovers**. Accept only when the item is in your hands and the seal is right. If not, reject it and say why.
-6. **Write the report.** Fill in summary, method, limits and at least one finding, then send it for review.
-7. **Review it.** A reviewer who wrote no version of the report approves it, or returns it with a comment. A returned report needs a new version.
-8. **Record the outcome.** The holder of each item says whether it was returned, kept or disposed of.
-9. **Close and export.** The lead opens **Close and export**. The page says what is still missing. After closing, download the signed file.
+4. **Examine a file.** Choose **Examine** next to a file or a raw disk image (`.dd`, `.raw`, `.img`). The page shows deleted files, files with a false name, photo details and matches with known patterns. Choose **Recover** to add a deleted file to the evidence. An alert is a hint, not a proof. **What the files tell** explains emails, browser histories, Windows logs and Office macros. **Search inside** finds words, also in deleted files.
+5. **Hand it over.** Choose **Hand over**, a person and a purpose. You still hold the item until that person accepts.
+6. **Answer a handover.** Open **Handovers**. Accept only when the item is in your hands and the seal is right. If not, reject it and say why.
+7. **Write the report.** Fill in summary, method, limits and at least one finding, then send it for review.
+8. **Review it.** A reviewer who wrote no version of the report approves it, or returns it with a comment. A returned report needs a new version.
+9. **Record the outcome.** The holder of each item says whether it was returned, kept or disposed of.
+10. **Close and export.** The lead opens **Close and export**. The page says what is still missing. After closing, download the signed file.
+
+## Try the examination
+
+`backend/tests/samples/usb-stick.dd` is a small invented USB stick. Add it to an item and choose **Examine**. It has two deleted files, one program with the name `holiday.jpg`, and one photo that shows where it was taken.
+
+`backend/tests/samples/laptop.dd` is an invented laptop. It holds a phishing email and a browser history. It also holds a real public test log of Windows. Examine it, then open **Findings** on the case page. There you see one timeline of all files, and the addresses that also appear in another case of yours.
 
 ## Custody record
 

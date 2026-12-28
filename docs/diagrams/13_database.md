@@ -13,6 +13,7 @@ erDiagram
     EXHIBIT ||--|{ DIGITALFILE : "has"
     USER ||--o{ EXHIBIT : "holds"
     DIGITALFILE ||--o{ HASHCHECK : "checked by"
+    DIGITALFILE ||--o{ EXAMINATION : "examined by"
     EXHIBIT ||--o{ HANDOVER : "moved by"
     USER ||--o{ HANDOVER : "sends or receives"
     CASE ||--|{ CUSTODYENTRY : "recorded in"

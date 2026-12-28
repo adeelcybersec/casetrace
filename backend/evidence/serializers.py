@@ -6,7 +6,7 @@ from accounts.serializers import person_data
 from config.inputs import required_text
 from custody.models import Handover
 
-from .models import DigitalFile, Exhibit, HashCheck
+from .models import DigitalFile, Examination, Exhibit, HashCheck
 
 MAX_SIZE = 10**16  # far above any real disk, and still safe for the database
 
@@ -65,6 +65,51 @@ class OutcomeInput(serializers.Serializer):
     note = required_text("Say where the item went, or how it was disposed of.")
 
 
+class WordsInput(serializers.Serializer):
+    words = required_text("Enter at least three letters.", max_length=100)
+
+    def validate_words(self, value: str) -> str:
+        if len(value) < 3:
+            raise serializers.ValidationError("Enter at least three letters.")
+        return value
+
+
+class RecoverInput(serializers.Serializer):
+    number = serializers.IntegerField(min_value=0, max_value=MAX_SIZE)
+
+
+def summary_data(examination: Examination) -> dict:
+    summary = {name: examination.summary[name] for name in ("files", "deleted", "alert_count")}
+    return summary | {"examined_at": examination.examined_at}
+
+
+def examination_data(examination: Examination) -> dict:
+    file, hidden = examination.file, ("start", "inode")
+    files = [
+        {"report": None} | {name: value for name, value in one.items() if name not in hidden}
+        for one in examination.result["files"]
+    ]
+    return {
+        "file_number": file.number,
+        "file_name": file.name,
+        "file_sha256": file.sha256,
+        "exhibit_id": str(file.exhibit_id),
+        "exhibit_number": file.exhibit.number,
+        "case_id": file.case_id,
+        "examined_by": examination.examined_by.name,
+        "examined_at": examination.examined_at,
+        "tools": examination.result["tools"],
+        "disk_image": examination.result["disk_image"],
+        "complete": examination.result["complete"],
+        "lost_folders": examination.result.get("lost_folders", 0),
+        "alerts": examination.summary["alerts"],
+        "alert_count": examination.summary["alert_count"],
+        "result_sha256": examination.summary["result_sha256"],
+        "can_recover": file.case.state == "OPEN" and file.case.my_role != "REVIEWER",
+        "files": files,
+    }
+
+
 def check_data(check: HashCheck) -> dict:
     return {
         "id": check.pk,
@@ -77,7 +122,9 @@ def check_data(check: HashCheck) -> dict:
 
 
 def file_data(file: DigitalFile) -> dict:
+    examined = list(file.examinations.all())
     return {
+        "examination": summary_data(examined[-1]) if examined else None,
         "id": str(file.pk),
         "number": file.number,
         "kind": file.kind,

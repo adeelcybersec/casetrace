@@ -1,6 +1,6 @@
 # Review of the finished project
 
-Two AI reviewers, which had not written the code, looked at the project as strict examiners. A person has not reviewed it yet: TO BE FILLED BY THE TEAM.
+Three AI reviews by reviewers that had not written the code looked at the project as strict examiners. A person has not reviewed it yet: TO BE FILLED BY THE TEAM.
 
 "Ran" means that the reviewer made the fault happen. "Read" means that it was found by reading only.
 
@@ -49,3 +49,23 @@ It found no false alarm: a renamed holder, rejected and cancelled handovers, an 
 It also found 13 mistakes in the documents, such as three wrong arrows in the package diagram and a missing setting in the installation guide. All were corrected.
 
 **Not reviewed by anyone yet:** the repairs of this second review. They have tests, but no third reviewer has read them. Real Google login, R2 and email were also not tried.
+
+## Third review: CR-04 and CR-05
+
+A separate AI reviewer read the examination code before the merge and asked for changes. It found four high, five medium and two low problems. The tests are in `backend/tests/test_hostile_files.py`. Nearly all of them failed on the old code, some only because they use new function names.
+
+| No. | Severity | File | Problem | Repair | Found |
+|---|---|---|---|---|---|
+| 27 | High | `examiner/examine.py` | One damaged ZIP or one very large photo stopped the examination of the whole disk | An error in one file gives a note for that file only | Ran |
+| 28 | High | `examiner/examine.py` | Folders such as `$RECYCLE.BIN`, or with the name `..` and a space, were left out without a word | Only the files of NTFS itself are hidden. Folders that cannot be read are counted on the page | Ran |
+| 29 | High | `examiner/read_events.py`, `timeline.py` | A false time in a log broke the Findings page of the case for ever | A false time becomes empty, and the timeline skips old false times | Ran |
+| 30 | High | `examiner/examine.py` | The search missed words in Arabic, Urdu, Cyrillic and with letters such as Ü | Each letter is searched in both forms and both encodings | Ran |
+| 31 | Medium | `examiner/read_events.py`, `read_browser.py` | One damaged event or address hid a whole log or history | The others are shown, and damaged events are counted | Ran |
+| 32 | Medium | `examination.py` | After the time limit, Hayabusa went on, and a copy of a log stayed on the server | All programs are stopped together, and their files lie beside the copy, which is removed | Ran in part |
+| 33 | Medium | `read_browser.py`, `examination.py` | A small file could use much time and memory, and many examinations could stop the site | A limit for time, memory and events, and two examinations at a time | Ran in part |
+| 34 | Medium | `examiner/read_email.py` | Coded headers hid signs of phishing | They are decoded first | Ran |
+| 35 | Medium | `examiner/examine.py` | A deleted name could show the content of another file | It says that the place now belongs to a file in use, which may be the same file with a new name | Read |
+| 36 | Low | `FileCard.tsx` | An old examination could not be made again | The button "Examine again" | Read |
+| 37 | Low | `examiner/run_tools.py` | Our alerts disappeared also when no shared rule replaced them | Only an alert with the same technique is replaced | Ran |
+
+The same reviewer then checked the repairs and asked for three small changes: one time limit for all files of an image together, a more careful sentence in number 35, and the recovery of a file whose name has only dots and spaces. They are done and tested, but nobody has read these last changes again.

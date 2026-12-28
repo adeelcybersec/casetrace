@@ -37,7 +37,7 @@ Open http://localhost:8001. While `EMAIL_HOST` is empty, `docker logs casetrace`
 
 ### With the Windows installer
 
-`CaseTrace-Setup-1.1.0.exe` does the steps above for you. It needs Docker Desktop, and it is for one computer only.
+`CaseTrace-Setup-1.3.1.exe` does the steps above for you. It needs Docker Desktop, and it is for one computer only.
 
 1. Run the setup file. It is not signed, so Windows may warn you about an unknown publisher.
 2. At the end, choose "Create an administrator" and type an email and a password.

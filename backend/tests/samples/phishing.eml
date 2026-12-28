@@ -1,0 +1,42 @@
+Received: from mx.example.com by inbox.example.com with ESMTPS; Sat, 28 Nov
+ 2026 08:58:12 +0000
+Received: from sender.example.net ([203.0.113.77]) by mx.example.com with
+ ESMTP; Sat, 28 Nov 2026 08:58:09 +0000
+Authentication-Results: inbox.example.com; spf=fail; dkim=none; dmarc=fail
+From: "Example Bank support@bank.example.org" <alerts@mailer.example.net>
+Reply-To: help@collect.example.info
+To: ali@example.com
+Subject: Your account will be closed today
+Date: Sat, 28 Nov 2026 08:58:00 +0000
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===============8232098536781680078=="
+
+--===============8232098536781680078==
+Content-Type: multipart/alternative;
+ boundary="===============3262358097393280049=="
+
+--===============3262358097393280049==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Please read the HTML version.
+
+--===============3262358097393280049==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<p>Confirm your account: <a href=3D"http://bank-secure.example.net/login">htt=
+ps://www.bank.example.org</a></p>
+
+--===============3262358097393280049==--
+
+--===============8232098536781680078==
+Content-Type: application/octet-stream
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="statement.pdf.js"
+MIME-Version: 1.0
+
+SW52ZW50ZWQgYXR0YWNobWVudC4gSXQgZG9lcyBub3RoaW5nLg==
+
+--===============8232098536781680078==--
