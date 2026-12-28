@@ -98,6 +98,8 @@ A **service requirement** says what the system provides. A **constraint requirem
 | SR-35 | search for words inside a stored file or disk image, also in deleted files. Added in release 1.3 by CR-05. | UR-06 |
 | SR-36 | show everything that the examined files of a case tell in one timeline. Added in release 1.3 by CR-05. | UR-06 |
 | SR-37 | list the addresses, sites and suspicious hashes of a case, and show which also appear in other cases of the same person. Added in release 1.3 by CR-05. | UR-06 |
+| SR-38 | list the stored files of a person's cases with the state of their examination, and examine a new file in one step. Added in release 1.4 by CR-06. | UR-06 |
+| SR-39 | let a person who may open cases make invented demo cases. Added in release 1.4 by CR-06. | UR-06 |
 
 ### 2.2 Constraints
 
@@ -351,6 +353,8 @@ Every name below exists in the code. All test files are in `backend/tests/`, exc
 | UR-06 | SR-35 | US-30 | `evidence/examination.py` `search_file` | `test_examination.py`: `test_search_finds_words_in_a_deleted_file` |
 | UR-06 | SR-36 | US-31 | `evidence/timeline.py` `case_timeline` | `test_findings.py`: `test_timeline_joins_all_files_in_order` |
 | UR-06 | SR-37 | US-31 | `evidence/indicators.py` `linked_indicators` | `test_findings.py`: `test_indicator_links_only_cases_of_this_person` |
+| UR-06 | SR-38 | US-32 | `evidence/overview.py` `files_to_examine` | `test_overview.py`: `test_new_file_is_listed_without_a_result`, `test_only_own_cases_and_only_items_where_work_is_allowed` |
+| UR-06 | SR-39 | US-32 | `evidence/demo.py` `make_demo` | `test_overview.py`: `test_demo_shows_findings_and_a_link_between_two_cases` |
 | URC-2 | SC-01 | US-26 | whole system | *manual*: timed run with 20 users, before release 1.0 |
 | URC-3 | SC-02 | US-01 | `frontend/src/` | *manual*: browser checklist |
 | URC-4 | SC-03 | US-01 | `frontend/src/` | *manual*: keyboard checklist |

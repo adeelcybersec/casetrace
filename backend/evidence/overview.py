@@ -1,0 +1,43 @@
+"""One page for all examinations: where a person can add a file, and what was found so far."""
+
+from django.db.models import Prefetch
+
+from cases.models import Case, CaseMember
+from cases.permissions import WORKERS
+
+from .models import DigitalFile, Examination, Exhibit
+
+
+def open_items(user) -> list[dict]:
+    """Items to which this person can add a file."""
+    mine = CaseMember.objects.filter(user=user, role__in=WORKERS, case__state=Case.State.OPEN)
+    items = Exhibit.objects.filter(case__in=mine.values("case"), outcome="").select_related("case")
+    return [
+        {"id": str(one.pk), "name": f"{one.case.number} / {one.number} {one.make_model}"}
+        for one in items.order_by("-created_at")
+    ]
+
+
+def file_line(file: DigitalFile) -> dict:
+    last = next(iter(file.examinations.all()), None)
+    summary = last.summary if last else {}
+    return {
+        "id": str(file.pk),
+        "name": file.name,
+        "number": file.number,
+        "exhibit_id": str(file.exhibit_id),
+        "case_id": file.case_id,
+        "case_number": file.case.number,
+        "examined": last is not None,
+        "alert_count": summary.get("alert_count", 0),
+        "deleted": summary.get("deleted", 0),
+    }
+
+
+def files_to_examine(user) -> list[dict]:
+    """Every stored file of this person's cases, the newest first. Photos of items are left out."""
+    mine = CaseMember.objects.filter(user=user).values("case")
+    files = DigitalFile.objects.filter(case__in=mine, kind=DigitalFile.Kind.UPLOADED)
+    newest = Examination.objects.defer("result").order_by("-pk")
+    found = files.select_related("case").prefetch_related(Prefetch("examinations", newest))
+    return [file_line(one) for one in found.order_by("-created_at")]

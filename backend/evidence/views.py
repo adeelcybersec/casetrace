@@ -13,11 +13,13 @@ from config.errors import Conflict
 from config.inputs import checked
 
 from . import services, storage
+from .demo import make_demo
 from .examination import examine_file, recover_file, search_file
 from .indicators import linked_indicators
 from .models import DigitalFile, Examination, Exhibit
-from .timeline import case_timeline
+from .overview import files_to_examine, open_items
 from .serializers import (
+    DemoInput,
     ExhibitInput,
     FileInput,
     OutcomeInput,
@@ -30,6 +32,7 @@ from .serializers import (
     exhibit_data,
     file_data,
 )
+from .timeline import case_timeline
 
 
 def all_exhibits():
@@ -111,6 +114,18 @@ def examination(request, file_id):
 def search(request, file_id):
     file = file_for(request.user, file_id, EVERYONE)
     return Response(search_file(file, checked(WordsInput, request)["words"]))
+
+
+@api_view(["GET"])
+def examinations(request):
+    user = request.user
+    return Response({"items": open_items(user), "files": files_to_examine(user)})
+
+
+@api_view(["POST"])
+def demo(request):
+    case = make_demo(request.user, **checked(DemoInput, request))
+    return Response({"case_id": case.pk}, status=201)
 
 
 @api_view(["GET"])

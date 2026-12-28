@@ -65,6 +65,12 @@ class OutcomeInput(serializers.Serializer):
     note = required_text("Say where the item went, or how it was disposed of.")
 
 
+class DemoInput(serializers.Serializer):
+    investigator = serializers.UUIDField(
+        error_messages={"invalid": "Choose a person.", "required": "Choose a person."}
+    )
+
+
 class WordsInput(serializers.Serializer):
     words = required_text("Enter at least three letters.", max_length=100)
 

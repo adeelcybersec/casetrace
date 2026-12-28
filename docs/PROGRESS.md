@@ -102,3 +102,7 @@ Tick a box only when the work meets section 13 of `BUILD_SPEC.md`. After an inte
 ## Release 1.3
 
 - [x] CR-05 Run known forensic tools and join their findings
+
+## Release 1.4
+
+- [x] CR-06 Make the examination easy to find

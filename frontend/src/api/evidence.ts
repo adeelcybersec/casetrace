@@ -1,4 +1,4 @@
-import type { DigitalFile, Examination, Exhibit, ExhibitFields, FoundWords, Indicator, Outcome, Timeline } from "../types";
+import type { DigitalFile, Examination, Examinations, Exhibit, ExhibitFields, FoundWords, Indicator, Outcome, Timeline } from "../types";
 import { ApiError, formData, get, post } from "./http";
 
 const MAX_FILE = 500 * 1024 * 1024;
@@ -11,14 +11,26 @@ export const getFileLink = (fileId: string) => get<{ link: string }>(`files/${fi
 export const registerExhibit = (caseId: number, fields: ExhibitFields, photo: File | null) =>
   post<Exhibit>(`cases/${caseId}/exhibits`, formData({ ...fields, photo })).then((exhibit) => exhibit.id);
 
-export async function addFile(exhibitId: string, file: File | null): Promise<void> {
+async function storeFile(exhibitId: string, file: File | null): Promise<DigitalFile> {
   // The server checks this too. Checking here first saves a long upload.
   if (file && file.size > MAX_FILE) {
     const text = "The file is larger than 500 MB. Record it as an outside file.";
     throw new ApiError(400, { message: "Please correct the marked fields.", fields: { file: text } });
   }
-  await post(`exhibits/${exhibitId}/files`, formData({ file }));
+  return post<DigitalFile>(`exhibits/${exhibitId}/files`, formData({ file }));
 }
+
+export const addFile = (exhibitId: string, file: File | null) => storeFile(exhibitId, file).then(done);
+
+/** Add a file to an item and examine it at once. Gives the number that its page needs. */
+export async function addAndExamine(exhibitId: string, file: File | null): Promise<string> {
+  const stored = await storeFile(exhibitId, file);
+  await examineFile(stored.id);
+  return stored.id;
+}
+
+export const getExaminations = () => get<Examinations>("examinations");
+export const makeDemo = (investigator: string) => post<{ case_id: number }>("demo", { investigator }).then((one) => one.case_id);
 
 export const addOutsideFile = (exhibitId: string, name: string, sizeGb: string, sha256: string, tool: string) => {
   const size = Math.round(Number(sizeGb) * BYTES_IN_GB) || null;

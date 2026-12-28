@@ -60,6 +60,8 @@ NOT_ABOUT_ONE_CASE = {
     "dashboard",
     "cases",
     "handovers",
+    "examinations",
+    "demo",
     "local-files/<str:token>",
 }
 

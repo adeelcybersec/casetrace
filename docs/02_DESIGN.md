@@ -23,7 +23,7 @@ See `diagrams/01_context.md`, `10_component.md` and `11_deployment.md`.
 |---|---|---|
 | `accounts` | User | `add_user`, `update_user` |
 | `cases` | Case, CaseMember, Note | `open_case`, `add_member`, `move_case`, `reopen_case`, `add_note` |
-| `evidence` | Exhibit, DigitalFile, HashCheck, Examination | `register_exhibit`, `add_file`, `add_outside_file`, `check_hash`, `examine_file`, `search_file`, `recover_file`, `case_timeline`, `linked_indicators`, `set_holder`, `record_outcome` |
+| `evidence` | Exhibit, DigitalFile, HashCheck, Examination | `register_exhibit`, `add_file`, `add_outside_file`, `check_hash`, `examine_file`, `search_file`, `recover_file`, `case_timeline`, `linked_indicators`, `files_to_examine`, `open_items`, `make_demo`, `set_holder`, `record_outcome` |
 | `custody` | CustodyEntry, Handover | `append_entry`, `verify_chain`, `send_handover`, `accept_handover`, `reject_handover`, `cancel_handover`, `send_reminders` |
 | `reports` | Report, Finding, Review | `start_version`, `save_draft`, `send_for_review`, `approve_report`, `return_report` |
 | `export` | Checkpoint | `make_checkpoint`, `check_checkpoints`, `check_record`, `closing_checks`, `close_case`, `build_export` |
@@ -251,6 +251,8 @@ Login also needs three small pages that open from emailed links: `/verify-email/
 | `POST /files/:id/search` | Member | words | the files that hold them | 400, 409 |
 | `GET /cases/:id/timeline` | Member | none | lines in the order of time | |
 | `GET /cases/:id/indicators` | Member | none | addresses, sites and hashes, with other cases of this person | |
+| `GET /examinations` | Anyone logged in | none | items and files of this person's cases | |
+| `POST /demo` | A person who may open cases | investigator | the first demo case | 400, 403 |
 | `GET /local-files/:token` | Member | none | the file; used only when R2 is not set up | |
 | `POST /exhibits/:id/outcome` | Holder | outcome, note | the exhibit | 400, 403, 409 |
 

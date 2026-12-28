@@ -106,3 +106,4 @@ These change or extend the specification. The team accepted them with `approved`
 | D-66 | A search adds no custody entry. | It changes nothing, and it does not save a result. |
 | D-67 | An error in one file inside an image is caught with `except Exception`. | A made-up file can cause any error in the libraries, and it must not stop the examination of the others. This is not a bare `except`, and the page shows the file as unreadable. |
 | D-68 | At most two examinations or searches run at the same time. PostgreSQL holds the two places. | The server has two processes, so a counter in memory would not be shared. If a process stops, PostgreSQL gives the place back. |
+| D-69 | The demo cases use the sample files of the tests. | One copy is enough, and the tests prove that these files give findings. |

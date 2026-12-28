@@ -117,6 +117,21 @@ export interface FileReport {
   alerts: { meaning: string; technique: string }[];
 }
 
+export interface Examinations {
+  items: { id: string; name: string }[];
+  files: {
+    id: string;
+    name: string;
+    number: string;
+    exhibit_id: string;
+    case_id: number;
+    case_number: string;
+    examined: boolean;
+    alert_count: number;
+    deleted: number;
+  }[];
+}
+
 export interface FoundWords {
   path: string;
   text: string;

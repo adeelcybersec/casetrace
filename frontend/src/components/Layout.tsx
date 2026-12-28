@@ -9,6 +9,7 @@ function Menu({ me }: { me: Me }) {
   const links = [
     ["/", "Dashboard"],
     ["/cases", "Cases"],
+    ["/examine", "Examine"],
     ["/handovers", "Handovers"],
     ...(me.is_administrator ? [["/users", "Users"]] : []),
   ];

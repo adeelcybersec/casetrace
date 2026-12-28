@@ -32,6 +32,8 @@ api = [
     path("handovers/<int:handover_id>/accept", custody.accept),
     path("handovers/<int:handover_id>/reject", custody.reject),
     path("handovers/<int:handover_id>/cancel", custody.cancel),
+    path("examinations", evidence.examinations),
+    path("demo", evidence.demo),
     path("cases/<int:case_id>/indicators", evidence.indicators),
     path("cases/<int:case_id>/timeline", evidence.timeline),
     path("cases/<int:case_id>/notes", cases.notes),

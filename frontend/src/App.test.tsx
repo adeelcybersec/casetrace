@@ -217,6 +217,26 @@ describe("case", () => {
   });
 });
 
+describe("examine page", () => {
+  const item = { id: "e1", name: "CT-2026-0001 / E01 Laptop" };
+  const line = { id: "f1", name: "laptop.dd", number: "E01-F1", exhibit_id: "e1", case_id: 1, case_number: "CT-2026-0001", examined: true, alert_count: 7, deleted: 1 };
+
+  test("the menu leads to all files and their alerts", async () => {
+    serve({ "GET /api/me": me(ali), "GET /api/examinations": { items: [item], files: [line, { ...line, id: "f2", name: "new.dd", examined: false }] } });
+    open("/examine");
+    await screen.findByText("7 alerts, 1 deleted");
+    expect(screen.getByRole("link", { name: "Examine" })).toBeTruthy();
+    expect(screen.getByText("Not examined yet")).toBeTruthy();
+  });
+
+  test("without an item, the page says what to do first", async () => {
+    serve({ "GET /api/me": me(ali), "GET /api/examinations": { items: [], files: [] } });
+    open("/examine");
+    await screen.findByText(/Register an item of evidence first/);
+    expect(screen.queryByRole("button", { name: "Make the demo cases" })).toBeNull();
+  });
+});
+
 describe("examination", () => {
   const found = { size: 60, created: "", modified: "2026-11-28T22:47:10+00:00", sha256: "a".repeat(64), kind: "", disguised: false, photo: {}, rules: [], report: null, note: "" };
   const result = {

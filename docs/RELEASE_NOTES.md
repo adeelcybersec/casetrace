@@ -2,6 +2,11 @@
 
 These versions are on branches. Nothing is published or deployed yet. The team decides the date: TO BE FILLED BY THE TEAM.
 
+## 1.4
+
+- **New:** "Examine" in the menu: add and examine a file in one step, and see all files with their alerts (CR-06).
+- **New:** demo cases with invented evidence, made with one click.
+
 ## 1.3.1
 
 - **Repaired:** the 11 problems of the third review, such as damaged files that stopped an examination, folders that were left out, and words that the search missed (`REVIEW.md`).

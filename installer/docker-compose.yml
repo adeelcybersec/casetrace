@@ -2,7 +2,7 @@
 name: casetrace-app
 services:
   postgres:
-    image: casetrace-postgres:1.3
+    image: casetrace-postgres:1.4
     restart: unless-stopped
     environment:
       POSTGRES_DB: casetrace
@@ -14,7 +14,7 @@ services:
       interval: 3s
       retries: 40
   web:
-    image: casetrace:1.3
+    image: casetrace:1.4
     restart: unless-stopped
     env_file: .env
     environment:
