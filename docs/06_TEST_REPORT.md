@@ -8,15 +8,15 @@ Every result here comes from a real run on one Windows 11 computer, on 2026-12-2
 
 | Check | Command | Result |
 |---|---|---|
-| Server tests | `pytest --cov` in `backend` | 353 passed, 98% of lines covered. This run was inside the Docker image, so the test with the real Hayabusa ran too. On Windows it is skipped. |
+| Server tests | `pytest --cov` in `backend` | 405 passed, 96% of lines covered. This run was inside the Docker image, so the test with the real Hayabusa ran too. On Windows it is skipped. |
 | Screen tests | `npm test -- --run` in `frontend` | 25 passed |
 | Types and lint | `npm run typecheck`, `npm run lint` | No problem |
 | Style | `black --check`, `flake8` | No problem |
 | Bandit | `bandit -ll` | No finding |
-| Semgrep | The command in `ci.yml`, in Docker | 0 findings in 233 files |
+| Semgrep | The command in `ci.yml`, in Docker | 0 findings in 234 files |
 | Packages | `pip-audit` | No known weakness, one named exception (`changes/CR-02.md`) |
 | Docker image | `docker build`, then the whole story in Chrome against it | Built (435 MB) with Django 5.2.20, and the story passed. This was before the repairs of the second review. After them, the story passed again with the development server. |
-| Windows installer | Installed, removed and installed again on one Windows 11 computer (2026-12-27) | The page opens, login works, and the account and the signing key were still there after the second installation. Version 1.2.0 was then installed over 1.1.0, and the accounts and the case were still there. The clickable setup pages and a computer without Docker Desktop were not tried. |
+| Windows installer | Installed, removed and installed again on one Windows 11 computer (2026-12-27) | The page opens, login works, and the account and the signing key were still there after the second installation. Versions 1.2.0 and 1.3.0 were then installed over the earlier ones, and the accounts and the case were still there. The clickable setup pages and a computer without Docker Desktop were not tried. |
 | CI on GitHub | `ci.yml` | **Never run.** GitHub did not start the jobs on 2026-12-27 because of an account billing problem. |
 | The CI steps on our own computer | the commands of `ci.yml`, in Linux containers, on a fresh copy of `main` (`3534d0e`) | **All 15 pass** (2026-12-27): 293 server tests with 98.68% coverage, 22 screen tests, no Semgrep findings, and no known vulnerable package except the one ignored Pillow entry. This does not test the GitHub workflow file itself. |
 
@@ -96,7 +96,7 @@ An earlier run, before the evidence tables were compared with the entries, gave 
 | Some requests answered 500 with 20 people at once | The speed test | Open connections were kept by each thread of the development server | Connections are kept only in production |
 | A wrong checkpoint signature could stop the check | Reading the code | The text was not a valid number | It now counts as a wrong signature |
 
-The two reviews found more faults. They are in `REVIEW.md`.
+The three reviews found more faults. They are in `REVIEW.md`.
 
 One full test run also failed once: `test_fifty_parallel_writers_make_one_chain`. The development server of our speed test still held 96 database connections, so the 50 writers of the test could not all connect. After we stopped that server, the test passed three times in a row. So stop the development server before you run all tests, if many people have used it.
 
