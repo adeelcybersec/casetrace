@@ -326,7 +326,7 @@ describe("start page", () => {
     open("/");
     await choose();
     await click("Save as evidence");
-    await screen.findByText(/The file is saved, but it is not examined yet: Other examinations are running/);
+    await screen.findByText(/The file was saved, but not examined at that time: Other examinations are running/);
     expect(screen.queryByText(/not saved yet/)).toBeNull();
     await user.click(screen.getByRole("link", { name: "Check a file" }));
     await screen.findByRole("heading", { name: "What do you want to check?" });

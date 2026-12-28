@@ -136,7 +136,7 @@ function Demo() {
     const investigator = text(readForm(event), "investigator");
     void run(async () => {
       const { case_id, complete } = await makeDemo(investigator);
-      const notice = "Not every demo file was examined, because the examiner was busy. Open Check a file and choose Examine beside it.";
+      const notice = "Not every demo file was examined when the cases were made. Open Check a file and choose Examine beside it.";
       navigate(`/cases/${case_id}/findings`, { state: complete ? null : { notice } });
     });
   }

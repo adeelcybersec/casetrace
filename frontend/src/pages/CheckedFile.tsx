@@ -25,7 +25,7 @@ function SaveToItem({ checked, items }: { checked: Checked; items: Examinations[
       try {
         const { id, problem } = await saveAndExamine(item, checked.file);
         setChecked(null);
-        const notice = `The file is saved, but it is not examined yet: ${problem} Choose Examine beside the file.`;
+        const notice = `The file was saved, but not examined at that time: ${problem} Choose Examine beside the file.`;
         if (problem) navigate(`/exhibits/${item}`, { state: { notice } });
         else navigate(`/files/${id}/examination`);
       } catch (reason) {

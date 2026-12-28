@@ -80,8 +80,10 @@ A separate AI agent read the changes of releases 1.4 and 1.5 on 2026-12-28, befo
 | 39 | Medium | `overview.py` | "Examine" was shown to reviewers and in closed cases, where it is refused | The server says where a person may examine | Ran |
 | 40 | Medium | `ResultView.tsx` | A file that could not be read got a green tick | The tick is shown only when everything was read | Ran |
 | 41 | Medium | `demo.py` | A busy examiner left half of a demo, which nobody can delete | The demo is always whole, and the page names files that are not examined | Ran |
-| 42 | Medium | `views.py` | One person could keep the examiner busy | At most 10 checks in a minute for each person. The disk use is named in `changes/CR-07.md` | Ran |
+| 42 | Medium | `views.py` | One person could keep the examiner busy | Repaired in part: at most 10 checks in a minute for each person. Slow files can still fill both places. This and the disk use are named in `changes/CR-07.md` | Ran |
 | 43 | Medium | `CasePage.tsx` | "Next step" could lead to an item without a file, or stay the same for ever with outside files | It leads to the item that has the file, or to the report | Ran |
 | 44 | Low | `CasePage.tsx`, `CheckedFile.tsx` | Two sentences told people to do what they cannot do | New sentences | Read |
 | 45 | Low | `CheckedFile.tsx` | Screen readers were not told that the result is ready | The heading of the result gets the focus | Read |
 | 46 | Low | `CR-06.md`, `BACKLOG.md` | "Every kind of finding" was false, because the demo has no Office file | "Many kinds" | Read |
+
+The same reviewer then read the repairs and approved them. It asked for more careful sentences about number 42 and two messages, and they are changed.

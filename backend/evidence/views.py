@@ -127,7 +127,7 @@ def examinations(request):
 
 
 class QuickCheckLimit(UserRateThrottle):
-    """Everyone with an account may check files, so one person must not keep the examiner busy."""
+    """Everyone with an account may check files, so we limit how many checks one person starts."""
 
     scope = "quick-check"
     rate = "10/min"

@@ -71,7 +71,7 @@ def test_open_cases_are_offered_only_to_people_who_work_in_them(team):
     assert cases(team.hina) == cases(team.outsider) == []
 
 
-def test_one_person_cannot_keep_the_examiner_busy(monkeypatch):
+def test_one_person_can_start_only_a_few_checks_in_a_minute(monkeypatch):
     monkeypatch.setattr("evidence.views.QuickCheckLimit.rate", "2/min")
     user = make_user("Zara")
     assert [check(user, b"hello", "note.txt").status_code for _ in range(3)] == [200, 200, 429]
