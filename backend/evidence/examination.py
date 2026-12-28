@@ -161,6 +161,7 @@ def recover_file(file: DigitalFile, user, *, number: int) -> DigitalFile:
     if not content or hashlib.sha256(content).hexdigest() != found["sha256"]:
         raise Conflict("The content of this file cannot be recovered.")
     name = found["path"].rpartition("/")[2]
+    name = name if name.strip(". ") else "recovered-file"  # Django refuses a name of dots
     with transaction.atomic():
         recovered = add_file(file.exhibit, user, SimpleUploadedFile(name, content))
         details = {"exhibit_id": str(file.exhibit_id), "file": recovered.number}

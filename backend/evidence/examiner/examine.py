@@ -35,7 +35,12 @@ MAX_ALERTS = 100  # of one file
 MAX_DEPTH = 100
 MAX_MEMORY = 4 * 1024**3
 UNREADABLE = "The content cannot be read."
-USED_AGAIN = "The disk has used the place of this deleted file again, so its content is gone."
+USED_AGAIN = (
+    "This name was deleted. Its place now belongs to a file in use: "
+    "the same file with a new name, or another file."
+)
+NO_TIME = "There was no time left to examine this file."
+SECONDS = 150  # then the last file still ends before the server stops this program
 TOO_LARGE = "Larger than 50 MB, so its content was not examined."
 RULES = yara.compile(str(Path(__file__).with_name("rules.yar")))
 
@@ -61,10 +66,14 @@ CAMERA_TAGS = {"camera": (271, 272), "taken": (36867,)}  # numbers from the EXIF
 EXIF_PART, GPS_PART = 0x8769, 0x8825
 
 
-def clean(value) -> str:
+def short(value) -> str:
     """Text for the database, which cannot store a zero character."""
     text = value.decode("utf-8", "replace") if isinstance(value, bytes) else str(value)
-    return text.replace("\x00", "").encode("utf-8", "replace").decode("utf-8").strip()[:300]
+    return text.replace("\x00", "").encode("utf-8", "replace").decode("utf-8")[:300]
+
+
+def clean(value) -> str:
+    return short(value).strip()
 
 
 def kind_of(content: bytes, name: str) -> tuple[str, bool]:
@@ -241,7 +250,7 @@ def walk(entries: list, path: str, seen: set, lost: list):
         raw, meta = entry.info.name.name, entry.info.meta
         if raw in (b".", b"..") or meta is None or is_system_file(entry):
             continue
-        name = clean(raw)
+        name = short(raw)  # with its spaces, because ".. " is not ".."
         if path == "/" and name.endswith("(Volume Label Entry)") and not meta.size:
             continue  # the name of the disk, not a file
         if meta.type in (pytsk3.TSK_FS_META_TYPE_DIR, pytsk3.TSK_FS_META_TYPE_VIRT_DIR):
@@ -268,6 +277,8 @@ def details_of(entry, name: str) -> dict:
         return unread(USED_AGAIN)
     if size > MAX_CONTENT:
         return unread(TOO_LARGE)
+    if run_tools.seconds_left(SECONDS) < 0:
+        return unread(NO_TIME)
     try:
         return content_details(entry.read_random(0, size) if size else b"", name)
     except Exception:  # one strange file must not stop the examination of the others

@@ -24,8 +24,9 @@ def has_hayabusa() -> bool:
     return (HAYABUSA / "hayabusa").exists()
 
 
-def seconds_left() -> float:
-    return max(0.1, STARTED + LOG_SECONDS - time.monotonic())
+def seconds_left(limit: int) -> float:
+    """How much of a limit is left. All files of one image share it."""
+    return STARTED + limit - time.monotonic()
 
 
 def run_hayabusa(content: bytes) -> list[dict]:
@@ -36,8 +37,9 @@ def run_hayabusa(content: bytes) -> list[dict]:
         words = "dfir-timeline -w -q -Q -N -K -O -b -t jsonl -p verbose -m low".split()
         rules = ["-r", str(HAYABUSA / "rules"), "-c", str(HAYABUSA / "rules" / "config")]
         command = [str(HAYABUSA / "hayabusa"), *words, *rules, "-f", str(log), "-o", str(output)]
+        wait = max(0.1, seconds_left(LOG_SECONDS))
         subprocess.run(  # nosec B603
-            command, cwd=folder, capture_output=True, timeout=seconds_left(), check=True
+            command, cwd=folder, capture_output=True, timeout=wait, check=True
         )
         if not output.exists():
             return []

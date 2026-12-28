@@ -64,6 +64,8 @@ A separate AI reviewer read the examination code before the merge and asked for 
 | 32 | Medium | `examination.py` | After the time limit, Hayabusa went on, and a copy of a log stayed on the server | All programs are stopped together, and their files lie beside the copy, which is removed | Ran in part |
 | 33 | Medium | `read_browser.py`, `examination.py` | A small file could use much time and memory, and many examinations could stop the site | A limit for time, memory and events, and two examinations at a time | Ran in part |
 | 34 | Medium | `examiner/read_email.py` | Coded headers hid signs of phishing | They are decoded first | Ran |
-| 35 | Medium | `examiner/examine.py` | A deleted name could show the content of another file | It says that the disk has used the place again | Read |
+| 35 | Medium | `examiner/examine.py` | A deleted name could show the content of another file | It says that the place now belongs to a file in use, which may be the same file with a new name | Read |
 | 36 | Low | `FileCard.tsx` | An old examination could not be made again | The button "Examine again" | Read |
 | 37 | Low | `examiner/run_tools.py` | Our alerts disappeared also when no shared rule replaced them | Only an alert with the same technique is replaced | Ran |
+
+The same reviewer then checked the repairs and asked for three small changes: one time limit for all files of an image together, a more careful sentence in number 35, and the recovery of a file whose name has only dots and spaces. They are done and tested, but nobody has read these last changes again.

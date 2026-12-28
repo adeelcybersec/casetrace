@@ -26,9 +26,16 @@ import examine  # noqa: E402
 import read_browser  # noqa: E402
 import read_email  # noqa: E402
 import read_events  # noqa: E402
+import run_tools  # noqa: E402
 
 SAMPLES = Path(__file__).parent / "samples"
 USB = (SAMPLES / "usb-stick.dd").read_bytes()
+
+
+@pytest.fixture(autouse=True)
+def new_start(monkeypatch):
+    """The examiner is a new program each time, but here it stays loaded for all tests."""
+    monkeypatch.setattr(run_tools, "STARTED", time.monotonic())
 
 
 def files_of(tmp_path, content: bytes) -> dict:
@@ -82,6 +89,23 @@ def test_any_error_in_one_file_does_not_stop_the_others(tmp_path, monkeypatch):
     assert sorted(notes) == ["", "", "", "", examine.UNREADABLE]
 
 
+def test_files_without_time_left_are_still_listed(tmp_path, monkeypatch):
+    monkeypatch.setattr(run_tools, "STARTED", time.monotonic() - 1000)
+    assert {one["note"] for one in files_of(tmp_path, USB)["files"]} == {examine.NO_TIME}
+
+
+@pytest.mark.django_db
+def test_file_with_a_name_of_dots_is_recovered(team, phone):
+    file = add_file(phone, team.ali, upload(USB, "usb-stick.dd"))
+    browser = Browser(team.ali)
+    browser.send("POST", f"files/{file.pk}/examination")
+    saved = Examination.objects.get()
+    saved.result["files"][0]["path"] = "/.. "
+    saved.save()
+    answer = browser.send("POST", f"files/{file.pk}/recoveries", {"number": 0})
+    assert (answer.status_code, answer.json()["name"]) == (201, "recovered-file")
+
+
 def test_impossible_disk_time_is_empty():
     assert examine.time_text(2**60) == ""
 
@@ -109,7 +133,7 @@ def test_folder_named_dots_and_a_space_is_not_left_out():
     class Entry:
         info = Info
 
-    assert len(list(examine.walk([Entry], "/", set(), []))) == 1
+    assert [path for path, *_ in examine.walk([Entry], "/", set(), [])] == ["/.. "]
 
 
 def test_files_of_ntfs_itself_are_hidden_but_not_others(tmp_path):

@@ -2,6 +2,7 @@
 
 import subprocess
 import sys
+import time
 from collections import Counter
 from pathlib import Path
 
@@ -22,6 +23,12 @@ import run_tools  # noqa: E402
 SAMPLES = Path(__file__).parent / "samples"
 MAIL = (SAMPLES / "phishing.eml").read_bytes()
 HISTORY = (SAMPLES / "History").read_bytes()
+
+
+@pytest.fixture(autouse=True)
+def new_start(monkeypatch):
+    """The examiner is a new program each time, but here it stays loaded for all tests."""
+    monkeypatch.setattr(run_tools, "STARTED", time.monotonic())
 
 
 def sentences(report: dict) -> str:
