@@ -107,3 +107,5 @@ These change or extend the specification. The team accepted them with `approved`
 | D-67 | An error in one file inside an image is caught with `except Exception`. | A made-up file can cause any error in the libraries, and it must not stop the examination of the others. This is not a bare `except`, and the page shows the file as unreadable. |
 | D-68 | At most two examinations or searches run at the same time. PostgreSQL holds the two places. | The server has two processes, so a counter in memory would not be shared. If a process stops, PostgreSQL gives the place back. |
 | D-69 | The demo cases use the sample files of the tests. | One copy is enough, and the tests prove that these files give findings. |
+| D-70 | The first screen is "Check a file", and the dashboard is at `/tasks`. | A new person sees at once what the program does. Waiting tasks are named on the first screen, so nobody misses them. |
+| D-71 | A quick check saves nothing on the server. The browser keeps the file until the person saves it. | No unowned files stay on the server, and no new table or cleaning job is needed. |

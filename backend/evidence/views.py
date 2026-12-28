@@ -17,7 +17,8 @@ from .demo import make_demo
 from .examination import examine_file, recover_file, search_file
 from .indicators import linked_indicators
 from .models import DigitalFile, Examination, Exhibit
-from .overview import files_to_examine, open_items
+from .overview import files_to_examine, open_cases, open_items
+from .quick_check import check_upload, sample_path
 from .serializers import (
     DemoInput,
     ExhibitInput,
@@ -31,6 +32,7 @@ from .serializers import (
     examination_data,
     exhibit_data,
     file_data,
+    quick_check_data,
 )
 from .timeline import case_timeline
 
@@ -119,7 +121,22 @@ def search(request, file_id):
 @api_view(["GET"])
 def examinations(request):
     user = request.user
-    return Response({"items": open_items(user), "files": files_to_examine(user)})
+    places = {"items": open_items(user), "cases": open_cases(user)}
+    return Response(places | {"files": files_to_examine(user)})
+
+
+@api_view(["POST"])
+@parser_classes([MultiPartParser])
+def quick_checks(request):
+    """Every person with an account may check a file. It is not evidence, so no case is needed."""
+    return Response(quick_check_data(check_upload(checked(FileInput, request)["file"])))
+
+
+@api_view(["GET"])
+def sample(request, name):
+    kind = "application/octet-stream"
+    file = sample_path(name).open("rb")
+    return FileResponse(file, as_attachment=True, filename=name, content_type=kind)
 
 
 @api_view(["POST"])

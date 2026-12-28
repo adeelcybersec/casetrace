@@ -1,11 +1,10 @@
-import { Route, Routes } from "react-router";
+import { Navigate, Route, Routes } from "react-router";
 import { Layout } from "./components/Layout";
 import { CasePage } from "./pages/CasePage";
 import { CasesPage } from "./pages/CasesPage";
 import { ClosePage } from "./pages/ClosePage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { EvidencePage } from "./pages/EvidencePage";
-import { ExaminePage } from "./pages/ExaminePage";
 import { ExaminationPage } from "./pages/ExaminationPage";
 import { HandoversPage } from "./pages/HandoversPage";
 import { FindingsPage } from "./pages/FindingsPage";
@@ -16,6 +15,7 @@ import { NotFoundPage } from "./pages/NotFoundPage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { ReviewReportPage } from "./pages/ReviewReportPage";
 import { SignUpPage } from "./pages/SignUpPage";
+import { StartPage } from "./pages/StartPage";
 import { UsersPage } from "./pages/UsersPage";
 import { WriteReportPage } from "./pages/WriteReportPage";
 
@@ -29,8 +29,9 @@ export function App() {
       <Route path="/password/reset" element={<PasswordForgottenPage />} />
       <Route path="/password/reset/:key" element={<PasswordResetPage />} />
       <Route element={<Layout />}>
-        <Route path="/" element={<DashboardPage />} />
-        <Route path="/examine" element={<ExaminePage />} />
+        <Route path="/" element={<StartPage />} />
+        <Route path="/examine" element={<Navigate to="/" replace />} />
+        <Route path="/tasks" element={<DashboardPage />} />
         <Route path="/cases" element={<CasesPage />} />
         <Route path="/cases/new" element={<NewCasePage />} />
         <Route path="/cases/:id" element={<CasePage />} />

@@ -10,9 +10,9 @@ function Invoke-Step([string]$Command) {
 
 # Only committed files go in, so no .env, key or uploaded file can slip into the image.
 Invoke-Step 'git -C .. archive --format=tar -o installer/build/source.tar HEAD'
-Invoke-Step 'docker build -t casetrace:1.4 - < build\source.tar'
-Invoke-Step 'docker tag postgres:16 casetrace-postgres:1.4'
-Invoke-Step 'docker save -o build\images.tar casetrace:1.4 casetrace-postgres:1.4'
+Invoke-Step 'docker build -t casetrace:1.5 - < build\source.tar'
+Invoke-Step 'docker tag postgres:16 casetrace-postgres:1.5'
+Invoke-Step 'docker save -o build\images.tar casetrace:1.5 casetrace-postgres:1.5'
 
 $compiler = "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe", "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" |
     Where-Object { Test-Path $_ } | Select-Object -First 1

@@ -117,8 +117,22 @@ export interface FileReport {
   alerts: { meaning: string; technique: string }[];
 }
 
+/** What the tools found in a file. A quick check gives only this. */
+export interface QuickCheck {
+  file_name: string;
+  file_sha256: string;
+  tools: string;
+  disk_image: boolean;
+  complete: boolean;
+  lost_folders?: number;
+  alerts: string[];
+  alert_count: number;
+  files: FoundFile[];
+}
+
 export interface Examinations {
   items: { id: string; name: string }[];
+  cases: { id: number; name: string }[];
   files: {
     id: string;
     name: string;
@@ -149,24 +163,15 @@ export interface Indicator {
   cases: { id: number; number: string }[];
 }
 
-export interface Examination {
+export interface Examination extends QuickCheck {
   file_number: string;
-  file_name: string;
-  file_sha256: string;
   exhibit_id: string;
   exhibit_number: string;
   case_id: number;
   examined_by: string;
   examined_at: string;
-  tools: string;
-  disk_image: boolean;
-  complete: boolean;
-  lost_folders?: number;
-  alerts: string[];
-  alert_count: number;
   result_sha256: string;
   can_recover: boolean;
-  files: FoundFile[];
 }
 
 export interface Handover {

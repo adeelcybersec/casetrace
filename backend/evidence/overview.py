@@ -8,10 +8,20 @@ from cases.permissions import WORKERS
 from .models import DigitalFile, Examination, Exhibit
 
 
+def working_cases(user):
+    """Open cases in which this person may add evidence."""
+    mine = CaseMember.objects.filter(user=user, role__in=WORKERS)
+    return Case.objects.filter(pk__in=mine.values("case"), state=Case.State.OPEN)
+
+
+def open_cases(user) -> list[dict]:
+    cases = working_cases(user).order_by("-pk")
+    return [{"id": one.pk, "name": f"{one.number} {one.title}"} for one in cases]
+
+
 def open_items(user) -> list[dict]:
     """Items to which this person can add a file."""
-    mine = CaseMember.objects.filter(user=user, role__in=WORKERS, case__state=Case.State.OPEN)
-    items = Exhibit.objects.filter(case__in=mine.values("case"), outcome="").select_related("case")
+    items = Exhibit.objects.filter(case__in=working_cases(user), outcome="").select_related("case")
     return [
         {"id": str(one.pk), "name": f"{one.case.number} / {one.number} {one.make_model}"}
         for one in items.order_by("-created_at")

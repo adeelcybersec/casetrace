@@ -2,7 +2,6 @@
 
 import io
 
-from django.conf import settings
 from django.core.files.uploadedfile import SimpleUploadedFile
 from PIL import Image
 
@@ -10,9 +9,9 @@ from cases.models import Case
 from cases.services import open_case
 
 from .examination import examine_file
+from .quick_check import SAMPLES
 from .services import add_file, register_exhibit
 
-SAMPLES = settings.BASE_DIR / "tests" / "samples"
 DEMO = [
     ("Demo: attack on an office laptop", "Laptop (invented)", ("laptop.dd", "usb-stick.dd")),
     ("Demo: false email from a bank", "Mailbox (invented)", ("phishing.eml",)),

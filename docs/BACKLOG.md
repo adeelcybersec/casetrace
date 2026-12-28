@@ -172,6 +172,13 @@ A story is finished only when it meets section 13 of `BUILD_SPEC.md`.
 - One step adds a file and examines it.
 - Demo cases show every kind of finding.
 
+## Release 1.5
+
+**US-33 Check a file at once** (Must, 5). As an investigator, I want to check a file before I open a case, so that I know whether a case is needed. Added by CR-07.
+- The first screen takes a file and shows its findings.
+- Nothing is saved until I choose an item.
+- If I have no case or item, the page leads me to the form, and my file waits.
+
 Not planned in detail:
 
 - Plots of case activity

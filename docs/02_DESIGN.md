@@ -23,7 +23,7 @@ See `diagrams/01_context.md`, `10_component.md` and `11_deployment.md`.
 |---|---|---|
 | `accounts` | User | `add_user`, `update_user` |
 | `cases` | Case, CaseMember, Note | `open_case`, `add_member`, `move_case`, `reopen_case`, `add_note` |
-| `evidence` | Exhibit, DigitalFile, HashCheck, Examination | `register_exhibit`, `add_file`, `add_outside_file`, `check_hash`, `examine_file`, `search_file`, `recover_file`, `case_timeline`, `linked_indicators`, `files_to_examine`, `open_items`, `make_demo`, `set_holder`, `record_outcome` |
+| `evidence` | Exhibit, DigitalFile, HashCheck, Examination | `register_exhibit`, `add_file`, `add_outside_file`, `check_hash`, `examine_file`, `search_file`, `recover_file`, `case_timeline`, `linked_indicators`, `files_to_examine`, `open_items`, `open_cases`, `check_upload`, `make_demo`, `set_holder`, `record_outcome` |
 | `custody` | CustodyEntry, Handover | `append_entry`, `verify_chain`, `send_handover`, `accept_handover`, `reject_handover`, `cancel_handover`, `send_reminders` |
 | `reports` | Report, Finding, Review | `start_version`, `save_draft`, `send_for_review`, `approve_report`, `return_report` |
 | `export` | Checkpoint | `make_checkpoint`, `check_checkpoints`, `check_record`, `closing_checks`, `close_case`, `build_export` |
@@ -153,7 +153,8 @@ The first twelve follow `reference/screens`. Sign-up has no approved screen, so 
 | Screen | Address | What a person does there | API used |
 |---|---|---|---|
 | Login | `/login` | Log in by email or Google | allauth |
-| Dashboard | `/` | See waiting tasks and open cases | `GET /api/dashboard` |
+| Check a file | `/` | Check a file or a sample, then save it as evidence. Added by CR-07. | `POST /api/quick-checks`, `GET /api/examinations` |
+| Dashboard | `/tasks` | See waiting tasks and open cases | `GET /api/dashboard` |
 | Cases | `/cases` | Search cases and open one | `GET /api/cases` |
 | New case | `/cases/new` | Give title, authority and people | `POST /api/cases` |
 | Case | `/cases/:id` | See state, evidence, notes and custody record | `GET /api/cases/:id` and its parts |
@@ -251,7 +252,9 @@ Login also needs three small pages that open from emailed links: `/verify-email/
 | `POST /files/:id/search` | Member | words | the files that hold them | 400, 409 |
 | `GET /cases/:id/timeline` | Member | none | lines in the order of time | |
 | `GET /cases/:id/indicators` | Member | none | addresses, sites and hashes, with other cases of this person | |
-| `GET /examinations` | Anyone logged in | none | items and files of this person's cases | |
+| `GET /examinations` | Anyone logged in | none | items and files of this person's cases, and the open cases where they may add evidence | |
+| `POST /quick-checks` | Anyone logged in | file | the findings; nothing is saved | 400, 409 |
+| `GET /samples/:name` | Anyone logged in | none | one of four sample files | 404 |
 | `POST /demo` | A person who may open cases | investigator | the first demo case | 400, 403 |
 | `GET /local-files/:token` | Member | none | the file; used only when R2 is not set up | |
 | `POST /exhibits/:id/outcome` | Holder | outcome, note | the exhibit | 400, 403, 409 |

@@ -21,6 +21,9 @@ flowchart TD
     de["evidence.demo"] --> cs
     de --> ev
     de --> ex
+    qc["evidence.quick_check"] --> ex
+    qc --> ev
+    de --> qc
     ex --> ev
     ex --> cu
     ex --> st

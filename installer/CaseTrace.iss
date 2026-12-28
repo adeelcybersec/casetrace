@@ -1,5 +1,5 @@
 ; Makes the Windows installer. Run build.ps1, which prepares images.tar first.
-#define Version "1.4.0"
+#define Version "1.5.0"
 #define Shell "{sys}\WindowsPowerShell\v1.0\powershell.exe"
 ; Quotes are written twice inside the entries below, but only once in [Code].
 #define Script "-NoProfile -ExecutionPolicy Bypass -File """"{app}\casetrace.ps1"""""

@@ -113,6 +113,33 @@ function CustodyTable({ record }: { record: CustodyRecord }) {
   );
 }
 
+/** One sentence and one link: what this person can do now. */
+function nextStep(detail: CaseDetail, exhibits: Exhibit[]): [string, string?, string?] {
+  const files = exhibits.flatMap((one) => one.files).filter((file) => file.kind === "UPLOADED");
+  const works = detail.my_role !== "REVIEWER";
+  if (detail.state === "DRAFT") return ["Add an investigator. Then the case opens, and evidence can be registered."];
+  if (detail.state === "IN_REVIEW") return ["The reviewer reads the report, and approves or returns it."];
+  if (detail.state === "APPROVED") return ["The case lead closes the case and exports the signed file."];
+  if (detail.state === "CLOSED") return ["The case is closed. The case lead can export it or reopen it."];
+  if (!works) return ["The investigators are working. You get a task when a report is ready for review."];
+  if (!exhibits.length) return ["Register the first item of evidence.", `/cases/${detail.id}/register`, "Register evidence"];
+  if (!files.length) return ["Check a file that comes from an item, and save it as evidence.", "/", "Check a file"];
+  if (!files.some((file) => file.examination)) return ["Open an item and examine its file.", `/exhibits/${exhibits[0].id}`, "Open the first item"];
+  return ["Read the findings of all files, and then write the report.", `/cases/${detail.id}/findings`, "Open the findings"];
+}
+
+function NextStep({ detail, exhibits }: { detail: CaseDetail; exhibits: Exhibit[] }) {
+  const [sentence, to, action] = nextStep(detail, exhibits);
+  return (
+    <Panel className="flex flex-wrap items-center justify-between gap-4 border-l-4 border-l-teal">
+      <p>
+        <strong>Next step:</strong> {sentence}
+      </p>
+      {to && <LinkButton to={to}>{action}</LinkButton>}
+    </Panel>
+  );
+}
+
 function mainAction(detail: CaseDetail): ReactNode {
   const lead = detail.my_role === "LEAD";
   if (lead && ["APPROVED", "CLOSED"].includes(detail.state)) {
@@ -149,6 +176,7 @@ export function CasePage() {
           <>
             <PageHeader title={detail.title} back={[{ to: "/cases", text: "Cases" }]} action={mainAction(detail)} />
             <Steps label="Case progress" steps={STATES.map((one) => CASE_STATES[one])} current={STATES.indexOf(detail.state)} />
+            <NextStep detail={detail} exhibits={exhibits} />
             <CaseFacts detail={detail} />
             {lead && !form && (
               <div className="flex flex-wrap gap-3">

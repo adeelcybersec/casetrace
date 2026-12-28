@@ -100,6 +100,9 @@ A **service requirement** says what the system provides. A **constraint requirem
 | SR-37 | list the addresses, sites and suspicious hashes of a case, and show which also appear in other cases of the same person. Added in release 1.3 by CR-05. | UR-06 |
 | SR-38 | list the stored files of a person's cases with the state of their examination, and examine a new file in one step. Added in release 1.4 by CR-06. | UR-06 |
 | SR-39 | let a person who may open cases make invented demo cases. Added in release 1.4 by CR-06. | UR-06 |
+| SR-40 | examine a file without a case, show the findings at once, and save nothing. Added in release 1.5 by CR-07. | UR-06 |
+| SR-41 | let a person save a checked file to an item, and lead them to the form for a case or an item if they have none. Added in release 1.5 by CR-07. | UR-06 |
+| SR-42 | name the next step on the page of a case. Added in release 1.5 by CR-07. | UR-06 |
 
 ### 2.2 Constraints
 
@@ -355,6 +358,9 @@ Every name below exists in the code. All test files are in `backend/tests/`, exc
 | UR-06 | SR-37 | US-31 | `evidence/indicators.py` `linked_indicators` | `test_findings.py`: `test_indicator_links_only_cases_of_this_person` |
 | UR-06 | SR-38 | US-32 | `evidence/overview.py` `files_to_examine` | `test_overview.py`: `test_new_file_is_listed_without_a_result`, `test_only_own_cases_and_only_items_where_work_is_allowed` |
 | UR-06 | SR-39 | US-32 | `evidence/demo.py` `make_demo` | `test_overview.py`: `test_demo_shows_findings_and_a_link_between_two_cases` |
+| UR-06 | SR-40 | US-33 | `evidence/quick_check.py` `check_upload` | `test_quick_check.py`: `test_person_without_a_case_gets_the_findings`, `test_nothing_is_saved` |
+| UR-06 | SR-41 | US-33 | `CheckedFile.tsx`, `evidence/overview.py` `open_cases` | `App.test.tsx`: "the checked file waits while a person opens another page, and can then be saved"; `test_quick_check.py`: `test_open_cases_are_offered_only_to_people_who_work_in_them` |
+| UR-06 | SR-42 | US-33 | `CasePage.tsx` `nextStep` | `App.test.tsx`: "the next step of a new case" |
 | URC-2 | SC-01 | US-26 | whole system | *manual*: timed run with 20 users, before release 1.0 |
 | URC-3 | SC-02 | US-01 | `frontend/src/` | *manual*: browser checklist |
 | URC-4 | SC-03 | US-01 | `frontend/src/` | *manual*: keyboard checklist |

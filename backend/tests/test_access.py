@@ -62,6 +62,8 @@ NOT_ABOUT_ONE_CASE = {
     "handovers",
     "examinations",
     "demo",
+    "quick-checks",
+    "samples/<str:name>",
     "local-files/<str:token>",
 }
 

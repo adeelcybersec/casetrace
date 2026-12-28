@@ -1,5 +1,5 @@
-import type { DigitalFile, Examination, Examinations, Exhibit, ExhibitFields, FoundWords, Indicator, Outcome, Timeline } from "../types";
-import { ApiError, formData, get, post } from "./http";
+import type { DigitalFile, Examination, Examinations, Exhibit, ExhibitFields, FoundWords, Indicator, Outcome, QuickCheck, Timeline } from "../types";
+import { ApiError, formData, get, post, send } from "./http";
 
 const MAX_FILE = 500 * 1024 * 1024;
 const BYTES_IN_GB = 1e9;
@@ -11,13 +11,28 @@ export const getFileLink = (fileId: string) => get<{ link: string }>(`files/${fi
 export const registerExhibit = (caseId: number, fields: ExhibitFields, photo: File | null) =>
   post<Exhibit>(`cases/${caseId}/exhibits`, formData({ ...fields, photo })).then((exhibit) => exhibit.id);
 
+/** The server checks the size too. Checking here first saves a long upload. */
+function refuseLargeFile(file: File | null, advice: string) {
+  if (!file || file.size <= MAX_FILE) return;
+  const text = `The file is larger than 500 MB. ${advice}`;
+  throw new ApiError(400, { message: "Please correct the marked fields.", fields: { file: text } });
+}
+
 async function storeFile(exhibitId: string, file: File | null): Promise<DigitalFile> {
-  // The server checks this too. Checking here first saves a long upload.
-  if (file && file.size > MAX_FILE) {
-    const text = "The file is larger than 500 MB. Record it as an outside file.";
-    throw new ApiError(400, { message: "Please correct the marked fields.", fields: { file: text } });
-  }
+  refuseLargeFile(file, "Record it as an outside file.");
   return post<DigitalFile>(`exhibits/${exhibitId}/files`, formData({ file }));
+}
+
+/** Examine a file that belongs to no case. The server saves nothing. */
+export async function quickCheck(file: File): Promise<QuickCheck> {
+  refuseLargeFile(file, "Choose a smaller file.");
+  return post<QuickCheck>("quick-checks", formData({ file }));
+}
+
+export async function getSample(name: string): Promise<File> {
+  const response = await send("GET", `/api/samples/${name}`);
+  if (!response.ok) throw new ApiError(response.status, { message: "The sample could not be loaded." });
+  return new File([await response.blob()], name);
 }
 
 export const addFile = (exhibitId: string, file: File | null) => storeFile(exhibitId, file).then(done);
