@@ -39,17 +39,24 @@ def number_of(system: dict) -> int:
     return int(number.get("#text", 0) if isinstance(number, dict) else number or 0)
 
 
+def details_of(record: dict):
+    event = json.loads(record["data"]).get("Event") or {}
+    system = event.get("System") or {}
+    time = ((system.get("TimeCreated") or {}).get("#attributes") or {}).get("SystemTime", "")
+    moment = f"{time[:19]}+00:00" if time else ""
+    return number_of(system), moment, str(system.get("Computer", "")), values_of(event)
+
+
 def records(content: bytes):
-    """Give the number, time, computer and details of each readable event."""
-    parser = PyEvtxParser(io.BytesIO(content))
-    for count, record in enumerate(parser.records_json()):
-        if count == MAX_RECORDS:
+    """Give the number, time, computer and details of each event, or None for a damaged one."""
+    parser = PyEvtxParser(io.BytesIO(content)).records_json()
+    for _ in range(MAX_RECORDS):
+        try:
+            yield details_of(next(parser))
+        except StopIteration:
             return
-        event = json.loads(record["data"]).get("Event") or {}
-        system = event.get("System") or {}
-        time = ((system.get("TimeCreated") or {}).get("#attributes") or {}).get("SystemTime", "")
-        moment = f"{time[:19]}+00:00" if time else ""
-        yield number_of(system), moment, str(system.get("Computer", "")), values_of(event)
+        except (RuntimeError, ValueError, TypeError, AttributeError, LookupError):
+            yield None
 
 
 def judge(number: int, values: Values, failures: Counter, names: dict) -> tuple[str, str]:
@@ -77,8 +84,12 @@ def judge(number: int, values: Values, failures: Counter, names: dict) -> tuple[
 
 def explain(found) -> dict:
     counts, failures, computers, events, alerts = Counter(), Counter(), set(), [], []
-    times, names = [], {}
-    for number, time, computer, values in found:
+    times, names, damaged = [], {}, 0
+    for one in found:
+        if one is None:
+            damaged += 1
+            continue
+        number, time, computer, values = one
         counts[number] += 1
         computers.add(computer)
         times.append(time)
@@ -99,6 +110,7 @@ def explain(found) -> dict:
         ["From", min(filter(None, times), default="")],
         ["To", max(filter(None, times), default="")],
         ["Most common event numbers", common],
+        ["Damaged events", str(damaged) if damaged else ""],
     ]
     return {
         "title": "Windows event log",

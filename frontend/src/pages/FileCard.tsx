@@ -82,9 +82,9 @@ export function FileCard({ file, canCheck, canType, canExamine, reload }: FileCa
       )}
       <div className="flex flex-wrap gap-3">
         {examined && <LinkButton to={`/files/${file.id}/examination`}>Open the examination</LinkButton>}
-        {canExamine && !outside && !examined && (
-          <Button disabled={busy} onClick={() => run(() => examineFile(file.id).then(() => navigate(`/files/${file.id}/examination`)))}>
-            {busy ? "Working…" : "Examine"}
+        {canExamine && !outside && (
+          <Button look={examined ? "plain" : "main"} disabled={busy} onClick={() => run(() => examineFile(file.id).then(() => navigate(`/files/${file.id}/examination`)))}>
+            {busy ? "Working…" : examined ? "Examine again" : "Examine"}
           </Button>
         )}
         {!outside && (

@@ -5,6 +5,8 @@ import ipaddress
 import re
 from datetime import timezone
 from email import policy
+from email.errors import HeaderParseError
+from email.header import decode_header, make_header
 from email.parser import BytesParser
 from email.utils import parseaddr, parsedate_to_datetime
 from html.parser import HTMLParser
@@ -39,6 +41,15 @@ class Links(HTMLParser):
 
 def fits(content: bytes, name: str) -> bool:
     return name.lower().endswith(".eml") or content[:20].lower().startswith(HEADERS)
+
+
+def plain(value) -> str:
+    """Turn a coded header such as =?utf-8?B?...?= into the text that a reader sees."""
+    text = str(value or "")
+    try:
+        return str(make_header(decode_header(text)))
+    except (HeaderParseError, LookupError, ValueError):
+        return text
 
 
 def host_of(address: str) -> str:
@@ -93,7 +104,7 @@ def link_alerts(links) -> list[tuple[str, str]]:
 def attachments_of(message) -> tuple[list[str], list[tuple[str, str]]]:
     lines, alerts = [], []
     for part in message.walk():
-        name = part.get_filename()
+        name = plain(part.get_filename())
         if not name:
             continue
         content = part.get_payload(decode=True) or b""
@@ -111,7 +122,7 @@ def sender_alerts(message) -> list[tuple[str, str]]:
         other = parseaddr(str(message.get(header, "")))[1].rpartition("@")[2]
         if other and owner_of(other) != sender:
             alerts.append((f"{words} to {other}, not to {sender}", FALSE_NAME))
-    shown = re.search(r"@((?:[\w-]+\.)+[a-z]{2,})", name.lower())
+    shown = re.search(r"@((?:[\w-]+\.)+[a-z]{2,})", plain(name).lower())
     if shown and owner_of(shown[1]) != sender:
         alerts.append((f"The name shows {shown[1]}, but the sender is {sender}", FALSE_NAME))
     return alerts
@@ -157,7 +168,7 @@ def read(content: bytes) -> dict:
     alerts = sender_alerts(message) + link_alerts(links) + file_alerts
     if failed:
         alerts.insert(0, (f"The sender is not confirmed: {', '.join(failed)} failed", FALSE_NAME))
-    facts = [[name, str(message.get(name, ""))] for name in ("From", "Reply-To", "To", "Subject")]
+    facts = [[name, plain(message.get(name))] for name in ("From", "Reply-To", "To", "Subject")]
     facts += [
         ["Sent", str(message.get("Date", ""))],
         ["First address on the way", first],

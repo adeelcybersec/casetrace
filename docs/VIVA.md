@@ -92,4 +92,5 @@ Say the answers in your own words. An answer that you only remember will not sur
 59. **How do you see that an email is phishing?** We compare the sender with the answer address, the shown name and the real links. We also read the SPF, DKIM and DMARC results and look for attachments that can run. These are signs, not proof.
 60. **Why is a second case shown beside an address?** The same address was found there too, so the cases may be connected. We compare only cases of which you are a member.
 61. **What happens if Hayabusa fails?** The page says that it could not read the log, and our own summary of the log stays.
-62. **Why not use Autopsy?** Autopsy examines much more. But custody, handovers, review and a signed export are not its purpose. CaseTrace joins a small examination with that record.
+62. **What if a suspect builds a file that breaks your reader?** The error stays with that file, and the page says that it could not be read. There are limits for time, memory and events, and only two examinations run at once.
+63. **Why not use Autopsy?** Autopsy examines much more. But custody, handovers, review and a signed export are not its purpose. CaseTrace joins a small examination with that record.

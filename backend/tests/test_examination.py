@@ -178,13 +178,19 @@ def test_slow_examination_is_stopped(team, stick, monkeypatch):
 def test_examiner_gets_no_secret(monkeypatch):
     seen = {}
 
-    def fake_run(command, env, **options):
-        seen.update(env)
-        return subprocess.CompletedProcess(command, 0, stdout=b"")
+    class FakeProcess:
+        returncode = 0
 
-    monkeypatch.setattr(subprocess, "run", fake_run)
-    examination.run_examiner("list", "x", "x")
-    assert seen.keys() == {"TZ", "SYSTEMROOT"}
+        def __init__(self, command, env, **options):
+            seen.update(env)
+
+        def communicate(self, timeout):
+            return b"", None
+
+    monkeypatch.setattr(subprocess, "Popen", FakeProcess)
+    examination.run_examiner("list", "folder/x", "x")
+    assert seen.keys() == {"TZ", "SYSTEMROOT", "TMPDIR", "TEMP"}
+    assert seen["TMPDIR"] == "folder"
 
 
 def test_search_finds_words_in_a_deleted_file(team, stick):

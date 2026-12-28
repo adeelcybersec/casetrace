@@ -101,6 +101,7 @@ def examination_data(examination: Examination) -> dict:
         "tools": examination.result["tools"],
         "disk_image": examination.result["disk_image"],
         "complete": examination.result["complete"],
+        "lost_folders": examination.result.get("lost_folders", 0),
         "alerts": examination.summary["alerts"],
         "alert_count": examination.summary["alert_count"],
         "result_sha256": examination.summary["result_sha256"],

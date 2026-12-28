@@ -7,12 +7,14 @@ olevba, a part of oletools, finds macros in Office documents.
 import json
 import subprocess  # nosec B404
 import tempfile
+import time
 from pathlib import Path
 
 from oletools.olevba import VBA_Parser
 
 HAYABUSA = Path("/opt/hayabusa")  # only the Docker image has it
-LOG_SECONDS = 120
+LOG_SECONDS = 120  # for all logs of one image together
+STARTED = time.monotonic()
 MAX_FINDINGS = 1000
 SERIOUS = ("medium", "high", "critical")
 MACRO, OPENED_BY_USER = "T1059.005", "T1204.002"  # MITRE ATT&CK
@@ -20,6 +22,10 @@ MACRO, OPENED_BY_USER = "T1059.005", "T1204.002"  # MITRE ATT&CK
 
 def has_hayabusa() -> bool:
     return (HAYABUSA / "hayabusa").exists()
+
+
+def seconds_left() -> float:
+    return max(0.1, STARTED + LOG_SECONDS - time.monotonic())
 
 
 def run_hayabusa(content: bytes) -> list[dict]:
@@ -31,7 +37,7 @@ def run_hayabusa(content: bytes) -> list[dict]:
         rules = ["-r", str(HAYABUSA / "rules"), "-c", str(HAYABUSA / "rules" / "config")]
         command = [str(HAYABUSA / "hayabusa"), *words, *rules, "-f", str(log), "-o", str(output)]
         subprocess.run(  # nosec B603
-            command, cwd=folder, capture_output=True, timeout=LOG_SECONDS, check=True
+            command, cwd=folder, capture_output=True, timeout=seconds_left(), check=True
         )
         if not output.exists():
             return []
@@ -47,7 +53,7 @@ def technique_of(found: dict) -> str:
 
 
 def add_hayabusa(report: dict, findings: list[dict]) -> dict:
-    """Put the findings into our report. Our own guesses give way to the shared rules."""
+    """Put the findings into our report. A shared rule replaces ours about the same technique."""
     counts: dict[tuple[str, str, str], int] = {}
     for one in findings:
         key = (str(one["Level"]), str(one["RuleTitle"]), technique_of(one))
@@ -57,7 +63,8 @@ def add_hayabusa(report: dict, findings: list[dict]) -> dict:
         for (level, title, technique), count in counts.items()
         if level in SERIOUS
     ]
-    guessing = [one for one in report["alerts"] if one[1] == "T1110"]
+    known = {technique for _, technique in alerts}
+    ours = [one for one in report["alerts"] if one[1] not in known]
     events = [
         {
             "time": f"{one['Timestamp'][:19]}+00:00",
@@ -68,7 +75,7 @@ def add_hayabusa(report: dict, findings: list[dict]) -> dict:
     return report | {
         "facts": report["facts"] + [["Hayabusa", f"{len(findings)} matches with Sigma rules"]],
         "events": report["events"] + events,
-        "alerts": alerts + guessing,
+        "alerts": alerts + ours,
     }
 
 
@@ -77,7 +84,7 @@ def with_hayabusa(report: dict, content: bytes) -> dict:
     try:
         return add_hayabusa(report, run_hayabusa(content))
     except (subprocess.SubprocessError, OSError, ValueError, LookupError):
-        return report | {"facts": report["facts"] + [["Hayabusa", "It could not read this log."]]}
+        return report | {"facts": report["facts"] + [["Hayabusa", "It did not finish this log."]]}
 
 
 def explain_macros(findings) -> dict:

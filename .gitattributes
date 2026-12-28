@@ -5,3 +5,4 @@
 *.evtx binary
 *.eml -text
 backend/tests/samples/History binary
+*.gz binary

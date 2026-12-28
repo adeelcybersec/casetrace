@@ -2,6 +2,11 @@
 
 These versions are on branches. Nothing is published or deployed yet. The team decides the date: TO BE FILLED BY THE TEAM.
 
+## 1.3.1
+
+- **Repaired:** the 11 problems of the third review, such as damaged files that stopped an examination, folders that were left out, and words that the search missed (`REVIEW.md`).
+- **New:** the button "Examine again". Examine old files again to get the complete list.
+
 ## 1.3
 
 - **New:** examination explains emails, browser histories, Windows event logs (with Hayabusa and Sigma rules) and Office macros (with olevba) (CR-05).

@@ -146,6 +146,7 @@ export interface Examination {
   tools: string;
   disk_image: boolean;
   complete: boolean;
+  lost_folders?: number;
   alerts: string[];
   alert_count: number;
   result_sha256: string;

@@ -36,6 +36,7 @@ S is spoofing, T is tampering, R is repudiation, I is information disclosure, D 
 | T-10 | E | An investigator approves their own report | The service checks every version's author | `test_author_cannot_approve_own_report` | SEC-04 |
 | T-11 | E | A suspect builds a disk image that attacks the program that reads it | The examiner runs as a separate program without our secrets, on a copy, with a time limit | `test_examiner_gets_no_secret`, `test_slow_examination_is_stopped`, `test_damaged_image_does_not_break_the_server` | SR-32 |
 | T-12 | I | A person learns from the linked indicators that a case of others has the same address | Only cases of which the person is a member are compared | `test_indicator_links_only_cases_of_this_person` | SR-37, SEC-02 |
+| T-13 | D | A suspect's file uses all time or memory, or hides other files from the examination | Limits for time, memory, events and parallel examinations; an error stays with its own file | `test_endless_query_is_stopped`, `test_only_two_examinations_run_at_the_same_time`, `test_any_error_in_one_file_does_not_stop_the_others` | SR-32 |
 
 **Risks we accept in version 1.0**
 

@@ -11,16 +11,13 @@ This program is given no password, no signing key and no other secret of the ser
 import hashlib
 import io
 import json
-import sqlite3
-import struct
-import subprocess  # nosec B404
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
 import pytsk3
 import yara
-from oletools.olevba import OlevbaBaseException
 from PIL import Image
 
 # The option -I hides the folder of this program, so that nothing strange is loaded from it.
@@ -33,6 +30,12 @@ import run_tools  # noqa: E402
 MAX_FILES = 2000
 MAX_MATCHES = 200
 MAX_CONTENT = 50 * 1024 * 1024
+MAX_EVENTS = 20_000  # of all files together
+MAX_ALERTS = 100  # of one file
+MAX_DEPTH = 100
+MAX_MEMORY = 4 * 1024**3
+UNREADABLE = "The content cannot be read."
+USED_AGAIN = "The disk has used the place of this deleted file again, so its content is gone."
 TOO_LARGE = "Larger than 50 MB, so its content was not examined."
 RULES = yara.compile(str(Path(__file__).with_name("rules.yar")))
 
@@ -52,7 +55,6 @@ KINDS = [
     (b"SQLite format 3\x00", "SQLite database", ()),
     (b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1", "Old Office document", ()),
 ]
-BROKEN = (ValueError, LookupError, TypeError, AttributeError, OSError, RuntimeError)
 OFFICE = ("ZIP archive or Office document", "Old Office document")
 PHOTOS = ("JPEG picture", "PNG picture")
 CAMERA_TAGS = {"camera": (271, 272), "taken": (36867,)}  # numbers from the EXIF standard
@@ -92,7 +94,7 @@ def photo_details(content: bytes) -> dict:
         place = exif.get_ifd(GPS_PART)
         if {1, 2, 3, 4} <= place.keys():
             found["place"] = f"{degrees(place[2], place[1])}, {degrees(place[4], place[3])}"
-    except (OSError, ValueError, TypeError, SyntaxError, IndexError, struct.error, ArithmeticError):
+    except Exception:  # a made-up photo may cause any error, and must not stop the others
         found["damaged"] = "The photo details are damaged."
     return found
 
@@ -105,13 +107,25 @@ def rule_matches(content: bytes) -> list[dict]:
     ]
 
 
+def damaged(title: str) -> dict:
+    facts = [["Problem", "CaseTrace could not read this file."]]
+    return {"title": title, "facts": facts, "events": [], "alerts": []}
+
+
+def log_report(content: bytes) -> dict:
+    """Hayabusa gets its chance also when our own reading fails."""
+    try:
+        found = read_events.read(content)
+    except Exception:
+        found = damaged("Damaged Windows event log")
+    return run_tools.with_hayabusa(found, content) if run_tools.has_hayabusa() else found
+
+
 def report_of(content: bytes, kind: str, name: str) -> dict | None:
     """Explain a file that tells what a person or a computer did."""
     try:
         if kind == "Windows event log":
-            found = read_events.read(content)
-            if run_tools.has_hayabusa():
-                found = run_tools.with_hayabusa(found, content)
+            found = log_report(content)
         elif kind == "SQLite database":
             found = read_browser.read(content)
         elif kind in OFFICE:
@@ -120,19 +134,29 @@ def report_of(content: bytes, kind: str, name: str) -> dict | None:
             found = read_email.read(content)
         else:
             return None
-    except (*BROKEN, sqlite3.Error, subprocess.SubprocessError, OlevbaBaseException):
-        return {"title": "Damaged file", "facts": [], "events": [], "alerts": []}
-    return cleaned(found) if found else None
+        return cleaned(found) if found else None
+    except Exception:  # a made-up file may cause any error, and must not stop the others
+        return cleaned(damaged("Damaged file"))
+
+
+def valid_time(text: str) -> str:
+    """The time comes from the file, so it may be any text."""
+    try:
+        return text if datetime.fromisoformat(text).tzinfo else ""
+    except ValueError:
+        return ""
 
 
 def cleaned(found: dict) -> dict:
-    """Only short text may leave this program."""
+    """Only short text and real times may leave this program."""
+    events = [{"time": valid_time(e["time"]), "text": clean(e["text"])} for e in found["events"]]
     return {
         "title": found["title"],
         "facts": [[clean(label), clean(value)] for label, value in found["facts"]],
-        "events": [{"time": one["time"], "text": clean(one["text"])} for one in found["events"]],
+        "events": events,
         "alerts": [
-            {"meaning": clean(text), "technique": number} for text, number in found["alerts"]
+            {"meaning": clean(text), "technique": number}
+            for text, number in found["alerts"][:MAX_ALERTS]
         ],
     }
 
@@ -158,7 +182,10 @@ def unread(note: str) -> dict:
 def time_text(seconds) -> str:
     if not seconds:
         return ""
-    return datetime.fromtimestamp(seconds, timezone.utc).isoformat(timespec="seconds")
+    try:
+        return datetime.fromtimestamp(seconds, timezone.utc).isoformat(timespec="seconds")
+    except (OSError, OverflowError, ValueError):
+        return ""
 
 
 def disk_parts(image) -> list[int]:
@@ -182,107 +209,174 @@ def open_parts(image) -> list[tuple[int, object]]:
     return systems
 
 
-def walk(directory, path: str, seen: set):
-    """Give every file below a folder, also the deleted ones."""
-    for entry in directory:
-        name, meta = clean(entry.info.name.name), entry.info.meta
-        # Names with $ belong to the file system itself. $OrphanFiles holds deleted files.
-        inner = name.startswith("$") and name != "$OrphanFiles"
-        label = name.endswith("(Volume Label Entry)")  # the name of the disk, not a file
-        if meta is None or inner or label or name in (".", ".."):
+def is_system_file(entry) -> bool:
+    """NTFS keeps its own files, such as $MFT, in the first 16 places. $RECYCLE.BIN is no such."""
+    kind = int(entry.info.fs_info.ftype)
+    return kind == int(pytsk3.TSK_FS_TYPE_NTFS) and entry.info.meta.addr < 16
+
+
+def entries_of(open_folder, path: str, lost: list) -> list:
+    try:
+        return list(open_folder())
+    except OSError:
+        lost.append(path)  # a deleted folder may be partly overwritten
+        return []
+
+
+def is_deleted(entry) -> bool:
+    name = int(entry.info.name.flags) & int(pytsk3.TSK_FS_NAME_FLAG_UNALLOC)
+    return bool(name or int(entry.info.meta.flags) & int(pytsk3.TSK_FS_META_FLAG_UNALLOC))
+
+
+def is_used_again(entry) -> bool:
+    """The name is deleted, but its place now belongs to another file that is in use."""
+    return is_deleted(entry) and bool(
+        int(entry.info.meta.flags) & int(pytsk3.TSK_FS_META_FLAG_ALLOC)
+    )
+
+
+def walk(entries: list, path: str, seen: set, lost: list):
+    """Give every file below a folder, also the deleted ones. Folders we cannot read go to lost."""
+    for entry in entries:
+        raw, meta = entry.info.name.name, entry.info.meta
+        if raw in (b".", b"..") or meta is None or is_system_file(entry):
             continue
+        name = clean(raw)
+        if path == "/" and name.endswith("(Volume Label Entry)") and not meta.size:
+            continue  # the name of the disk, not a file
         if meta.type in (pytsk3.TSK_FS_META_TYPE_DIR, pytsk3.TSK_FS_META_TYPE_VIRT_DIR):
-            if meta.addr in seen:
+            if meta.addr in seen or is_used_again(entry):
                 continue
             seen.add(meta.addr)
-            try:
-                yield from walk(entry.as_directory(), f"{path}{name}/", seen)
-            except OSError:
-                continue  # a deleted folder may be partly overwritten
+            inner = f"{path}{name}/"
+            if inner.count("/") > MAX_DEPTH:
+                lost.append(inner)
+                continue
+            yield from walk(entries_of(entry.as_directory, inner, lost), inner, seen, lost)
         elif meta.type == pytsk3.TSK_FS_META_TYPE_REG:
             yield f"{path}{name}", name, entry
 
 
+def files_of(system, lost: list):
+    root = entries_of(lambda: system.open_dir("/"), "/", lost)
+    return walk(root, "/", {system.info.root_inum}, lost)
+
+
+def details_of(entry, name: str) -> dict:
+    size = entry.info.meta.size
+    if is_used_again(entry):
+        return unread(USED_AGAIN)
+    if size > MAX_CONTENT:
+        return unread(TOO_LARGE)
+    try:
+        return content_details(entry.read_random(0, size) if size else b"", name)
+    except Exception:  # one strange file must not stop the examination of the others
+        return unread(UNREADABLE)
+
+
 def inside_file(path: str, name: str, entry, start: int) -> dict:
     meta = entry.info.meta
-    if meta.size > MAX_CONTENT:
-        details = unread(TOO_LARGE)
-    else:
-        try:
-            content = entry.read_random(0, meta.size) if meta.size else b""
-            details = content_details(content, name)
-        except (OSError, yara.Error):
-            details = unread("The content cannot be read any more.")
-    return details | {
+    gone = is_used_again(entry)  # then the size and the times belong to the other file
+    return details_of(entry, name) | {
         "path": path,
-        "size": meta.size,
-        "deleted": bool(int(meta.flags) & int(pytsk3.TSK_FS_META_FLAG_UNALLOC)),
-        "created": time_text(meta.crtime),
-        "modified": time_text(meta.mtime),
+        "size": 0 if gone else meta.size,
+        "deleted": is_deleted(entry),
+        "created": "" if gone else time_text(meta.crtime),
+        "modified": "" if gone else time_text(meta.mtime),
         "start": start,
         "inode": meta.addr,
     }
 
 
-def files_in_image(systems) -> tuple[list[dict], bool]:
+def files_in_image(systems, lost: list) -> tuple[list[dict], bool]:
     """Return the files, and whether the list is complete."""
-    files = []
+    files, room = [], MAX_EVENTS
     for start, system in systems:
-        for found in walk(system.open_dir("/"), "/", {system.info.root_inum}):
+        for found in files_of(system, lost):
             if len(files) == MAX_FILES:
                 return files, False
-            files.append(inside_file(*found, start))
+            file = inside_file(*found, start)
+            report = file["report"] or damaged("")
+            room -= len(report["events"])
+            if room < 0 and report["events"]:
+                report["events"] = []
+                report["facts"].append(["Left out", "Its events, because this disk has too many."])
+            files.append(file)
     return files, True
 
 
 def single_file(path: str, name: str) -> dict:
     with open(path, "rb") as file:
         content = file.read(MAX_CONTENT + 1)
-    details = unread(TOO_LARGE) if len(content) > MAX_CONTENT else content_details(content, name)
+    try:
+        details = (
+            unread(TOO_LARGE) if len(content) > MAX_CONTENT else content_details(content, name)
+        )
+    except yara.Error:
+        details = unread(UNREADABLE)
     size = Path(path).stat().st_size
     return details | {"path": name, "size": size, "deleted": False, "created": "", "modified": ""}
 
 
 def examine(path: str, name: str) -> dict:
     image = pytsk3.Img_Info(path)
-    systems = open_parts(image)
-    files, complete = files_in_image(systems) if systems else ([single_file(path, name)], True)
+    systems, lost = open_parts(image), []
+    files, complete = [], True
+    if systems:
+        files, complete = files_in_image(systems, lost)
+    else:
+        files = [single_file(path, name)]
     tools = [f"The Sleuth Kit {pytsk3.TSK_VERSION_STR}", f"YARA {yara.YARA_VERSION}", "olevba"]
     tools += ["Hayabusa with Sigma rules"] if run_tools.has_hayabusa() else []
     return {
         "tools": ", ".join(tools),
         "disk_image": bool(systems),
         "complete": complete,
+        "lost_folders": len(lost),
         "files": files,
     }
 
 
-def places_of(content: bytes, words: str) -> list[int]:
+def pattern_of(words: str, encoding: str) -> re.Pattern:
+    """Each letter fits in its small and its capital form."""
+    letters = [{one, one.lower(), one.upper()} for one in words]
+    parts = [b"|".join(re.escape(form.encode(encoding)) for form in forms) for forms in letters]
+    return re.compile(b"".join(b"(?:%s)" % part for part in parts))
+
+
+def text_near(content: bytes, words: str) -> str | None:
     """Look for the words as normal text and as the two-byte text that Windows uses."""
-    small = content.lower()
-    forms = {words.lower().encode("utf-8"), words.lower().encode("utf-16-le")}
-    return [place for form in forms if (place := small.find(form)) >= 0]
+    for encoding in ("utf-8", "utf-16-le"):
+        if found := pattern_of(words, encoding).search(content):
+            place = found.start()
+            start = place - 60 if place >= 60 else place % 2  # never cut a two-byte letter in half
+            near = clean(content[start : place + 140].decode(encoding, "replace"))
+            return "".join(one if one.isprintable() else " " for one in near).strip("\ufffd ")
+    return None
 
 
 def search(path: str, name: str, words: str) -> list[dict]:
     """Find the files that hold the words, also deleted files."""
     systems, matches = open_parts(pytsk3.Img_Info(path)), []
     if systems:
-        found = (one for _, system in systems for one in walk(system.open_dir("/"), "/", set()))
-        files = ((where, entry.info.meta.size, entry.read_random) for where, _, entry in found)
+        found = (one for _, system in systems for one in files_of(system, []))
+        files = (
+            (where, entry.info.meta.size, entry.read_random)
+            for where, _, entry in found
+            if not is_used_again(entry)
+        )
     else:
-        content = Path(path).read_bytes()[:MAX_CONTENT]
+        with open(path, "rb") as file:
+            content = file.read(MAX_CONTENT)
         files = [(name, len(content), lambda start, size: content[start : start + size])]
     for where, size, read in files:
         if not 0 < size <= MAX_CONTENT:
             continue
         try:
-            content = read(0, size)
+            text = text_near(read(0, size), words)
         except OSError:
             continue  # the disk has used the space of this deleted file again
-        for place in places_of(content, words)[:1]:
-            near = content[max(0, place - 60) : place + 140].replace(b"\x00", b"")
-            text = "".join(one if one.isprintable() else " " for one in clean(near))
+        if text is not None:
             matches.append({"path": where, "text": text})
         if len(matches) == MAX_MATCHES:
             break
@@ -298,7 +392,17 @@ def extract(path: str, start: str, inode: str) -> bytes:
     return file.read_random(0, size) if size else b""
 
 
+def limit_memory():
+    """A made-up file must not take the memory of the server. Windows has no such limit."""
+    try:
+        import resource
+    except ImportError:
+        return
+    resource.setrlimit(resource.RLIMIT_AS, (MAX_MEMORY, MAX_MEMORY))
+
+
 if __name__ == "__main__":
+    limit_memory()
     action, *values = sys.argv[1:]
     if action == "extract":
         sys.stdout.buffer.write(extract(*values))

@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import signal
 import subprocess  # nosec B404
 import sys
 import tempfile
@@ -10,7 +11,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.db import transaction
+from django.db import connection, transaction
 from rest_framework.exceptions import ValidationError
 
 from cases.models import Case
@@ -24,8 +25,26 @@ from .services import add_file, first_hash
 
 EXAMINER = Path(__file__).parent / "examiner" / "examine.py"
 SECONDS = 200  # shorter than the limit of the web server, so that the person gets our answer
+PLACES = (1, 2)  # so many examinations at the same time, or the site would stop for everyone
+LOCK_GROUP = 32
 MAX_ALERTS = 50
 SUMMARY_FIELDS = ("tools", "files", "deleted", "alert_count", "alerts", "result_sha256")
+
+
+@contextmanager
+def free_place():
+    """Take one of the few places. PostgreSQL keeps them, because the server has two processes."""
+    with connection.cursor() as cursor:
+        for place in PLACES:
+            cursor.execute("SELECT pg_try_advisory_lock(%s, %s)", [LOCK_GROUP, place])
+            if cursor.fetchone()[0]:
+                break
+        else:
+            raise Conflict("Other examinations are running. Try again in a few minutes.")
+        try:
+            yield
+        finally:
+            cursor.execute("SELECT pg_advisory_unlock(%s, %s)", [LOCK_GROUP, place])
 
 
 @contextmanager
@@ -35,7 +54,7 @@ def checked_copy(file: DigitalFile):
     if not file.storage_key:
         raise Conflict("This file is kept outside CaseTrace, so it cannot be examined here.")
     digest = hashlib.sha256()
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+    with free_place(), tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
         path = Path(folder) / "evidence"
         try:
             with storage.open_file(file.storage_key) as stored, path.open("wb") as copy:
@@ -49,20 +68,36 @@ def checked_copy(file: DigitalFile):
         yield str(path)
 
 
-def run_examiner(*words: str) -> bytes:
+def stop(process: subprocess.Popen):
+    """Stop the examiner and also the tools that it started."""
+    if hasattr(os, "killpg"):
+        os.killpg(process.pid, signal.SIGKILL)
+    else:
+        process.kill()  # Windows, where we only develop
+    process.communicate()
+
+
+def run_examiner(action: str, path: str, *words: str) -> bytes:
     """Run the examiner as a separate program, without the secrets in our environment."""
     # Disks such as USB sticks store times without a zone. UTC0 shows them exactly as stored.
     environment = {"TZ": "UTC0", "SYSTEMROOT": os.environ.get("SYSTEMROOT", "")}
-    command = [sys.executable, "-I", str(EXAMINER), *words]
+    # Its own temporary files lie beside the copy, so they are always removed with it.
+    environment |= {"TMPDIR": str(Path(path).parent), "TEMP": str(Path(path).parent)}
+    process = subprocess.Popen(  # nosec B603
+        [sys.executable, "-I", str(EXAMINER), action, path, *words],
+        env=environment,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        start_new_session=True,
+    )
     try:
-        done = subprocess.run(  # nosec B603
-            command, env=environment, capture_output=True, timeout=SECONDS, check=True
-        )
+        output, _ = process.communicate(timeout=SECONDS)
     except subprocess.TimeoutExpired as error:
+        stop(process)
         raise Conflict("The examination took too long and was stopped.") from error
-    except subprocess.CalledProcessError as error:
-        raise SaveFailed("The file could not be examined. Nothing was saved.") from error
-    return done.stdout
+    if process.returncode:
+        raise SaveFailed("The file could not be examined. Nothing was saved.")
+    return output
 
 
 def alerts_of(files: list[dict]) -> list[str]:

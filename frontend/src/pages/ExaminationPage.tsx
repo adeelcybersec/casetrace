@@ -114,8 +114,8 @@ function Reports({ files }: { files: FoundFile[] }) {
   if (!told.length) return null;
   return (
     <Section title="What the files tell">
-      {told.map((file) => (
-        <Panel key={file.path}>
+      {told.map((file, index) => (
+        <Panel key={index}>
           <details>
             <summary className="min-h-11 cursor-pointer content-center font-semibold wrap-anywhere">
               {file.report?.title}: {file.path}
@@ -160,7 +160,7 @@ function SearchInside({ fileId }: { fileId: string }) {
           label="Search results"
           columns={[["File", 35], ["Text around the words", 65]]}
           rows={found.map((one, index) => ({ key: index, cells: [one.path, <span className="font-mono text-sm wrap-anywhere">{one.text}</span>] }))}
-          empty="No file holds these words."
+          empty="No file that could be read holds these words."
         />
       )}
     </Section>
@@ -173,6 +173,7 @@ export function ExaminationPage() {
   return (
     <Loaded state={state}>
       {(result) => {
+        const unread = result.files.filter((file) => file.note || file.report?.title.startsWith("Damaged")).length;
         const hidden = result.alert_count - result.alerts.length;
         return (
           <>
@@ -184,11 +185,13 @@ export function ExaminationPage() {
               {count(result.files.length, "file")}, {result.files.filter((file) => file.deleted).length} deleted.
             </PageHeader>
             {!result.complete && <Message look="wait">Only the first {result.files.length} files were examined.</Message>}
+            {Boolean(result.lost_folders) && <Message look="wait">{count(result.lost_folders ?? 0, "folder")} could not be read.</Message>}
+            {unread > 0 && <Message look="wait">{count(unread, "file")} could not be read completely. Look at the notes below.</Message>}
             <Section title="Alerts">
               <Panel className="flex flex-col gap-3">
                 {result.alerts.length ? (
-                  result.alerts.map((alert) => (
-                    <Check key={alert} ok={false}>
+                  result.alerts.map((alert, index) => (
+                    <Check key={index} ok={false}>
                       {alert}
                     </Check>
                   ))

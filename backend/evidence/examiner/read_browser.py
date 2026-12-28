@@ -1,11 +1,13 @@
 """Read the history file of Chrome, Edge or Firefox. All of them are SQLite databases."""
 
 import sqlite3
+import time
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlsplit
 
 MAX_VISITS = 1000
+SECONDS = 10
 PROGRAMS = (".exe", ".msi", ".scr", ".bat", ".js", ".vbs", ".ps1", ".apk", ".jar")
 CHROME_START = datetime(1601, 1, 1, tzinfo=timezone.utc)
 FIREFOX_START = datetime(1970, 1, 1, tzinfo=timezone.utc)
@@ -31,6 +33,8 @@ def open_copy(content: bytes) -> sqlite3.Connection:
     database = sqlite3.connect(":memory:")
     database.deserialize(content)
     database.execute("PRAGMA trusted_schema = OFF")
+    end = time.monotonic() + SECONDS  # a made-up database may hold an endless query
+    database.set_progress_handler(lambda: time.monotonic() > end, 100_000)
     database.text_factory = lambda value: value.decode("utf-8", "replace")
     return database
 
@@ -46,18 +50,27 @@ def time_text(microseconds, start: datetime) -> str:
 def rows(database, query: str) -> list[tuple]:
     try:
         return database.execute(query, (MAX_VISITS,)).fetchall()
-    except sqlite3.OperationalError:
-        return []  # other versions of a browser may not have this table
+    except sqlite3.OperationalError as error:
+        if "no such" in str(error):
+            return []  # other versions of a browser may not have this table
+        raise
+
+
+def site_of(address) -> str:
+    try:
+        return urlsplit(str(address)).netloc
+    except ValueError:
+        return ""
 
 
 def report(browser: str, visits: list, searches: list, downloads: list, start) -> dict:
-    sites = Counter(urlsplit(str(url)).netloc for _, url, _ in visits if "://" in str(url))
+    sites = Counter(filter(None, (site_of(url) for _, url, _ in visits)))
     names = [str(path).replace("\\", "/").rpartition("/")[2] for _, path, _ in downloads]
-    events = [(time, f"Visited {title or url} ({url})") for time, url, title in visits]
-    events += [(time, f"Searched for: {term}") for time, term in searches]
+    events = [(when, f"Visited {title or url} ({url})") for when, url, title in visits]
+    events += [(when, f"Searched for: {term}") for when, term in searches]
     events += [
-        (time, f"Downloaded {name} from {url or 'an unknown page'}")
-        for name, (time, _, url) in zip(names, downloads)
+        (when, f"Downloaded {name} from {url or 'an unknown page'}")
+        for name, (when, _, url) in zip(names, downloads)
     ]
     facts = [["Browser", browser], ["Visits", str(len(visits))]]
     facts += [["Most visited", ", ".join(f"{site} ({n})" for site, n in sites.most_common(5))]]
@@ -66,7 +79,7 @@ def report(browser: str, visits: list, searches: list, downloads: list, start) -
     return {
         "title": "Browser history",
         "facts": [one for one in facts if one[1]],
-        "events": [{"time": time_text(time, start), "text": text} for time, text in events],
+        "events": [{"time": time_text(when, start), "text": text} for when, text in events],
         "alerts": [
             (f"A program was downloaded: {name}", "T1204.002")
             for name in names
@@ -79,7 +92,10 @@ def read(content: bytes) -> dict | None:
     """Return None when this database is not a browser history."""
     database = open_copy(content)
     try:
-        tables = {name for (name,) in database.execute("SELECT name FROM sqlite_master")}
+        tables = {
+            name
+            for (name,) in database.execute("SELECT name FROM sqlite_master WHERE type='table'")
+        }
         if {"urls", "visits"} <= tables:
             found = [rows(database, CHROME[name]) for name in ("visits", "searches", "downloads")]
             return report("Chrome, Edge or a similar browser", *found, CHROME_START)

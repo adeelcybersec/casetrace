@@ -27,6 +27,15 @@ def lines_of(found: dict):
         yield event["time"], UTC, event["text"]
 
 
+def moment_of(text: str) -> datetime | None:
+    """Times come from files of suspects, so any text is possible."""
+    try:
+        moment = datetime.fromisoformat(text)
+    except ValueError:
+        return None
+    return moment if moment.tzinfo else None
+
+
 def last_examinations(case_id):
     newest = {}
     files = DigitalFile.objects.filter(case_id=case_id)
@@ -48,7 +57,7 @@ def case_timeline(case_id) -> dict:
         for one in last_examinations(case_id)
         for found in one.result["files"]
         for time, clock, text in lines_of(found)
-        if time
+        if moment_of(time)
     ]
-    lines.sort(key=lambda line: datetime.fromisoformat(line["time"]))
+    lines.sort(key=lambda line: moment_of(line["time"]))
     return {"complete": len(lines) <= MAX_LINES, "lines": lines[-MAX_LINES:]}

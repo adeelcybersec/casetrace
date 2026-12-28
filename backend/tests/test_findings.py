@@ -113,6 +113,20 @@ def test_hayabusa_findings_become_alerts():
     empty = read_events.explain([])
     report = run_tools.add_hayabusa(empty, [finding("high")] * 2 + [finding("low", "Small")])
     assert report["alerts"] == [("User Added To Local Admin Grp (high, 2 times)", "T1098")]
+
+
+def test_our_alert_stays_when_no_shared_rule_replaces_it():
+    ours = read_events.explain([event(1102, SubjectUserName="ali")])
+    for findings in ([], [finding("low", "Small")], [finding("high")]):
+        alerts = sentences(run_tools.add_hayabusa(ours, findings))
+        assert "The security log was erased by ali" in alerts
+    guessed = read_events.explain([event(4720, TargetUserName="eve"), event(1102)])
+    replaced = run_tools.add_hayabusa(guessed, [finding("high") | {"MitreTags": "T1136.001"}])
+    assert "A new user was made" not in sentences(replaced)
+
+
+def test_hayabusa_events_have_a_time():
+    report = run_tools.add_hayabusa(read_events.explain([]), [finding("high")] * 3)
     assert Counter(one["time"] for one in report["events"]) == {"2013-10-23T16:22:40+00:00": 3}
 
 
@@ -122,7 +136,7 @@ def test_failure_of_hayabusa_is_said_and_keeps_our_reading(monkeypatch):
 
     monkeypatch.setattr(run_tools, "run_hayabusa", fail)
     report = run_tools.with_hayabusa(read_events.explain([event(1102)]), b"")
-    assert ["Hayabusa", "It could not read this log."] in report["facts"]
+    assert ["Hayabusa", "It did not finish this log."] in report["facts"]
     assert sentences(report) == "The security log was erased by unknown"
 
 
