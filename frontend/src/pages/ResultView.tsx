@@ -134,9 +134,14 @@ export function Events({ files }: { files: FoundFile[] }) {
   );
 }
 
+const unreadCount = (result: QuickCheck) => result.files.filter((file) => file.note || file.report?.title.startsWith("Damaged")).length;
+
+/** "Nothing suspicious" may be said only when everything was read. */
+const isWhole = (result: QuickCheck) => result.complete && !result.lost_folders && !unreadCount(result);
+
 /** Says what could not be read, so that nobody takes a short list for a complete one. */
 export function Warnings({ result }: { result: QuickCheck }) {
-  const unread = result.files.filter((file) => file.note || file.report?.title.startsWith("Damaged")).length;
+  const unread = unreadCount(result);
   return (
     <>
       {!result.complete && <Message look="wait">Only the first {result.files.length} files were examined.</Message>}
@@ -157,8 +162,10 @@ export function Alerts({ result }: { result: QuickCheck }) {
               {alert}
             </Check>
           ))
+        ) : isWhole(result) ? (
+          <Check ok>Our tools found nothing suspicious.</Check>
         ) : (
-          <Check ok>Nothing suspicious was found.</Check>
+          <p className="font-semibold">No alert in the parts that could be read. The other parts were not checked.</p>
         )}
         {hidden > 0 && <p>And {hidden} more. Use the filter below.</p>}
         <p className="text-[15px] text-soft">An alert is a hint for a person. It proves nothing by itself.</p>

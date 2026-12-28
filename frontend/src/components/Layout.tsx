@@ -11,6 +11,8 @@ import { useLoad } from "./useLoad";
 export interface Checked {
   file: File;
   result: QuickCheck;
+  /** True while it is being saved, so that nobody saves it twice. */
+  saving?: boolean;
 }
 type SetChecked = (checked: Checked | null) => void;
 interface Shared {
@@ -55,6 +57,7 @@ function Menu({ me }: { me: Me }) {
 function WaitingFile({ checked, setChecked }: { checked: Checked; setChecked: SetChecked }) {
   const { pathname } = useLocation();
   if (pathname === "/") return null;
+  if (checked.saving) return <Message look="wait">{checked.file.name} is being saved and examined…</Message>;
   return (
     <Message look="wait">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -67,6 +70,12 @@ function WaitingFile({ checked, setChecked }: { checked: Checked; setChecked: Se
       </div>
     </Message>
   );
+}
+
+/** One sentence that the last screen left for this one. */
+function Notice() {
+  const { state } = useLocation() as { state: { notice?: string } | null };
+  return state?.notice ? <Message look="wait">{state.notice}</Message> : null;
 }
 
 /** The frame around every screen that needs a login. */
@@ -85,6 +94,7 @@ export function Layout() {
             <Menu me={me} />
             <main id="main" className="min-w-0 flex-1 px-4 py-6 md:px-10 md:pb-12 md:pt-9">
               <div className="flex max-w-[980px] flex-col gap-7">
+                <Notice />
                 {checked && <WaitingFile checked={checked} setChecked={setChecked} />}
                 <Outlet context={{ me, checked, setChecked } satisfies Shared} />
               </div>

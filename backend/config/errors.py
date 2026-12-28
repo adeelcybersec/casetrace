@@ -5,7 +5,7 @@ import secrets
 
 from django.core.exceptions import SuspiciousOperation
 from django.http import Http404, JsonResponse
-from rest_framework.exceptions import APIException, ValidationError
+from rest_framework.exceptions import APIException, Throttled, ValidationError
 from rest_framework.views import set_rollback
 
 logger = logging.getLogger("casetrace")
@@ -64,6 +64,8 @@ def answer_error(error: Exception, context) -> JsonResponse:
         fields = first_messages(error.detail)
         message = "Please correct the marked fields." if fields else first_text(error.detail)
         return error_response(400, message, fields)
+    if isinstance(error, Throttled):
+        return error_response(429, "Too many checks in a short time. Try again in a minute.")
     if isinstance(error, SuspiciousOperation):  # too much text or too many fields
         return error_response(400, "The request is too large or has a wrong form.")
     if isinstance(error, APIException):

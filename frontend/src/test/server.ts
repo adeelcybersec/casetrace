@@ -21,7 +21,7 @@ export function serve(answers: Record<string, Answer>) {
     calls.push(key);
     const data = typeof options.body === "string" ? JSON.parse(options.body) : {};
     const answer = answers[key] ?? refuse(404, "This page does not exist.");
-    const result = typeof answer === "function" ? answer(data) : answer;
+    const result = typeof answer === "function" ? await answer(data) : answer;
     const { status, body } = isReply(result) ? result : { status: 200, body: result };
     return new Response(JSON.stringify(body), { status });
   });

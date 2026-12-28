@@ -115,8 +115,10 @@ function CustodyTable({ record }: { record: CustodyRecord }) {
 
 /** One sentence and one link: what this person can do now. */
 function nextStep(detail: CaseDetail, exhibits: Exhibit[]): [string, string?, string?] {
-  const files = exhibits.flatMap((one) => one.files).filter((file) => file.kind === "UPLOADED");
+  const files = exhibits.flatMap((one) => one.files.map((file) => ({ ...file, exhibit: one.id }))).filter((file) => file.kind !== "PHOTO");
+  const stored = files.filter((file) => file.kind === "UPLOADED");
   const works = detail.my_role !== "REVIEWER";
+  if (detail.state === "DRAFT" && detail.my_role !== "LEAD") return ["The case lead must add an investigator. Then the case opens."];
   if (detail.state === "DRAFT") return ["Add an investigator. Then the case opens, and evidence can be registered."];
   if (detail.state === "IN_REVIEW") return ["The reviewer reads the report, and approves or returns it."];
   if (detail.state === "APPROVED") return ["The case lead closes the case and exports the signed file."];
@@ -124,7 +126,8 @@ function nextStep(detail: CaseDetail, exhibits: Exhibit[]): [string, string?, st
   if (!works) return ["The investigators are working. You get a task when a report is ready for review."];
   if (!exhibits.length) return ["Register the first item of evidence.", `/cases/${detail.id}/register`, "Register evidence"];
   if (!files.length) return ["Check a file that comes from an item, and save it as evidence.", "/", "Check a file"];
-  if (!files.some((file) => file.examination)) return ["Open an item and examine its file.", `/exhibits/${exhibits[0].id}`, "Open the first item"];
+  if (!stored.length) return ["Write the report. Files outside CaseTrace cannot be examined here.", `/cases/${detail.id}/report`, "Open the report"];
+  if (!stored.some((file) => file.examination)) return ["Examine the file of this item.", `/exhibits/${stored[0].exhibit}`, "Open the item"];
   return ["Read the findings of all files, and then write the report.", `/cases/${detail.id}/findings`, "Open the findings"];
 }
 

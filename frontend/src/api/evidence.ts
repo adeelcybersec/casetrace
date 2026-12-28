@@ -37,15 +37,21 @@ export async function getSample(name: string): Promise<File> {
 
 export const addFile = (exhibitId: string, file: File | null) => storeFile(exhibitId, file).then(done);
 
-/** Add a file to an item and examine it at once. Gives the number that its page needs. */
-export async function addAndExamine(exhibitId: string, file: File | null): Promise<string> {
-  const stored = await storeFile(exhibitId, file);
-  await examineFile(stored.id);
-  return stored.id;
+/** Save a file and examine it. After the file is saved, an error must not look like a failed
+ * save: the person would add the same evidence twice, and nobody can delete it. */
+export async function saveAndExamine(exhibitId: string, file: File): Promise<{ id: string; problem: string }> {
+  const { id } = await storeFile(exhibitId, file);
+  try {
+    await examineFile(id);
+    return { id, problem: "" };
+  } catch (reason) {
+    if (!(reason instanceof ApiError)) throw reason;
+    return { id, problem: reason.message };
+  }
 }
 
 export const getExaminations = () => get<Examinations>("examinations");
-export const makeDemo = (investigator: string) => post<{ case_id: number }>("demo", { investigator }).then((one) => one.case_id);
+export const makeDemo = (investigator: string) => post<{ case_id: number; complete: boolean }>("demo", { investigator });
 
 export const addOutsideFile = (exhibitId: string, name: string, sizeGb: string, sha256: string, tool: string) => {
   const size = Math.round(Number(sizeGb) * BYTES_IN_GB) || null;

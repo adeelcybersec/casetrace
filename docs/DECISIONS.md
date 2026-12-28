@@ -109,3 +109,4 @@ These change or extend the specification. The team accepted them with `approved`
 | D-69 | The demo cases use the sample files of the tests. | One copy is enough, and the tests prove that these files give findings. |
 | D-70 | The first screen is "Check a file", and the dashboard is at `/tasks`. | A new person sees at once what the program does. Waiting tasks are named on the first screen, so nobody misses them. |
 | D-71 | A quick check saves nothing on the server. The browser keeps the file until the person saves it. | No unowned files stay on the server, and no new table or cleaning job is needed. |
+| D-72 | If a file is saved but its examination fails, the page says so and does not offer to save it again. | Evidence cannot be deleted, so a second click must not add it twice. |

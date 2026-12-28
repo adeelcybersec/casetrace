@@ -141,6 +141,7 @@ export interface Examinations {
     case_id: number;
     case_number: string;
     examined: boolean;
+    can_examine: boolean;
     alert_count: number;
     deleted: number;
   }[];

@@ -112,7 +112,7 @@ function Files({ files, reload }: { files: Examinations["files"]; reload: () => 
                 Open the result<span className="sr-only"> of {one.name}</span>
               </Link>
             ) : (
-              <Button look="plain" disabled={busy} onClick={() => run(() => examineFile(one.id).then(reload))}>
+              one.can_examine && <Button look="plain" disabled={busy} onClick={() => run(() => examineFile(one.id).then(reload))}>
                 {busy ? "Working…" : "Examine"}
                 <span className="sr-only"> {one.name}</span>
               </Button>
@@ -134,7 +134,11 @@ function Demo() {
 
   function submit(event: FormEvent<HTMLFormElement>) {
     const investigator = text(readForm(event), "investigator");
-    void run(async () => navigate(`/cases/${await makeDemo(investigator)}/findings`));
+    void run(async () => {
+      const { case_id, complete } = await makeDemo(investigator);
+      const notice = "Not every demo file was examined, because the examiner was busy. Open Check a file and choose Examine beside it.";
+      navigate(`/cases/${case_id}/findings`, { state: complete ? null : { notice } });
+    });
   }
 
   return (

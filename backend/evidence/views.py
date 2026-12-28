@@ -3,10 +3,11 @@
 from django.db.models import Prefetch
 from django.http import FileResponse
 from django.shortcuts import get_object_or_404
-from rest_framework.decorators import api_view, parser_classes
+from rest_framework.decorators import api_view, parser_classes, throttle_classes
 from rest_framework.exceptions import NotFound
 from rest_framework.parsers import MultiPartParser
 from rest_framework.response import Response
+from rest_framework.throttling import UserRateThrottle
 
 from cases.permissions import EVERYONE, WORKERS, get_case_for
 from config.errors import Conflict
@@ -125,8 +126,16 @@ def examinations(request):
     return Response(places | {"files": files_to_examine(user)})
 
 
+class QuickCheckLimit(UserRateThrottle):
+    """Everyone with an account may check files, so one person must not keep the examiner busy."""
+
+    scope = "quick-check"
+    rate = "10/min"
+
+
 @api_view(["POST"])
 @parser_classes([MultiPartParser])
+@throttle_classes([QuickCheckLimit])
 def quick_checks(request):
     """Every person with an account may check a file. It is not evidence, so no case is needed."""
     return Response(quick_check_data(check_upload(checked(FileInput, request)["file"])))
@@ -141,8 +150,8 @@ def sample(request, name):
 
 @api_view(["POST"])
 def demo(request):
-    case = make_demo(request.user, **checked(DemoInput, request))
-    return Response({"case_id": case.pk}, status=201)
+    case, complete = make_demo(request.user, **checked(DemoInput, request))
+    return Response({"case_id": case.pk, "complete": complete}, status=201)
 
 
 @api_view(["GET"])

@@ -1,4 +1,4 @@
-"""Make two invented cases that show every kind of finding, and the link between the cases."""
+"""Make two invented cases that show many kinds of findings, and a link between the cases."""
 
 import io
 
@@ -7,6 +7,7 @@ from PIL import Image
 
 from cases.models import Case
 from cases.services import open_case
+from config.errors import Conflict, SaveFailed
 
 from .examination import examine_file
 from .quick_check import SAMPLES
@@ -24,9 +25,19 @@ def picture() -> SimpleUploadedFile:
     return SimpleUploadedFile("item.png", file.getvalue())
 
 
-def make_demo(lead, *, investigator) -> Case:
-    """Return the first case. Everything goes through the same rules as real evidence."""
-    cases = []
+def add_and_examine(exhibit, lead, name: str) -> bool:
+    """Cases cannot be deleted, so a busy examiner must not leave half of a demo behind."""
+    file = add_file(exhibit, lead, SimpleUploadedFile(name, (SAMPLES / name).read_bytes()))
+    try:
+        examine_file(file, lead)
+    except (Conflict, SaveFailed):
+        return False  # the file is stored, and a person can examine it later
+    return True
+
+
+def make_demo(lead, *, investigator) -> tuple[Case, bool]:
+    """Return the first case, and whether every file was examined. The usual rules apply."""
+    cases, examined = [], []
     for title, item, names in DEMO:
         case = open_case(
             lead,
@@ -48,7 +59,6 @@ def make_demo(lead, *, investigator) -> Case:
             storage_place="None",
         )
         for name in names:
-            upload = SimpleUploadedFile(name, (SAMPLES / name).read_bytes())
-            examine_file(add_file(exhibit, lead, upload), lead)
+            examined.append(add_and_examine(exhibit, lead, name))
         cases.append(case)
-    return cases[0]
+    return cases[0], all(examined)

@@ -1,6 +1,6 @@
 import type { FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
-import { addAndExamine } from "../api";
+import { saveAndExamine } from "../api";
 import { Button, LinkButton } from "../components/Button";
 import { SelectField } from "../components/Fields";
 import { readForm, text } from "../components/formText";
@@ -13,17 +13,25 @@ import type { Examinations } from "../types";
 import { Alerts, Events, FoundFiles, Reports, summaryText, Warnings } from "./ResultView";
 import { STEPS } from "./steps";
 
-function SaveToItem({ file, items }: { file: File; items: Examinations["items"] }) {
+function SaveToItem({ checked, items }: { checked: Checked; items: Examinations["items"] }) {
   const navigate = useNavigate();
   const [, setChecked] = useChecked();
-  const { run, busy, error, fields } = useAction();
+  const { run, error, fields } = useAction();
 
   function submit(event: FormEvent<HTMLFormElement>) {
     const item = text(readForm(event), "item");
     void run(async () => {
-      const id = await addAndExamine(item, file);
-      navigate(`/files/${id}/examination`);
-      setChecked(null);
+      setChecked({ ...checked, saving: true });
+      try {
+        const { id, problem } = await saveAndExamine(item, checked.file);
+        setChecked(null);
+        const notice = `The file is saved, but it is not examined yet: ${problem} Choose Examine beside the file.`;
+        if (problem) navigate(`/exhibits/${item}`, { state: { notice } });
+        else navigate(`/files/${id}/examination`);
+      } catch (reason) {
+        setChecked(checked);
+        throw reason;
+      }
     });
   }
 
@@ -38,8 +46,8 @@ function SaveToItem({ file, items }: { file: File; items: Examinations["items"] 
       </SelectField>
       <ErrorMessage error={error} />
       <div>
-        <Button type="submit" disabled={busy}>
-          {busy ? "Saving and examining…" : "Save as evidence"}
+        <Button type="submit" disabled={checked.saving}>
+          {checked.saving ? "Saving and examining…" : "Save as evidence"}
         </Button>
       </div>
       <p className="text-[15px] text-soft">CaseTrace stores the file, examines it again and writes both in the custody record. You cannot delete it later.</p>
@@ -76,7 +84,7 @@ function OtherPlaces({ cases, first }: { cases: Examinations["cases"]; first: bo
       {!cases.length && !me.can_create_cases && <p>Ask a case lead to add you to a case, or an administrator to allow you to open cases.</p>}
       {!cases.length && (
         <p>
-          A case is a draft until it has an investigator. See <Link to="/cases">your cases</Link>.
+          A case needs an investigator who is not its lead, so a second person must have an account. Until then it is a draft. See <Link to="/cases">your cases</Link>.
         </p>
       )}
     </div>
@@ -85,10 +93,10 @@ function OtherPlaces({ cases, first }: { cases: Examinations["cases"]; first: bo
 
 export function CheckedFile({ checked, places }: { checked: Checked; places: Loading<Examinations> }) {
   const [, setChecked] = useChecked();
-  const { file, result } = checked;
+  const { result } = checked;
   return (
     <>
-      <PageHeader title="Result of the check" action={<Button look="plain" onClick={() => setChecked(null)}>Check another file</Button>}>
+      <PageHeader title="Result of the check" focus action={<Button look="plain" disabled={checked.saving} onClick={() => setChecked(null)}>Check another file</Button>}>
         {summaryText(result)}
       </PageHeader>
       <Steps label="How CaseTrace works" steps={STEPS} current={1} />
@@ -99,7 +107,7 @@ export function CheckedFile({ checked, places }: { checked: Checked; places: Loa
           <Loaded state={places}>
             {({ items, cases }) => (
               <>
-                {items.length > 0 && <SaveToItem file={file} items={items} />}
+                {items.length > 0 && <SaveToItem checked={checked} items={items} />}
                 <OtherPlaces cases={cases} first={!items.length} />
               </>
             )}

@@ -28,7 +28,7 @@ def open_items(user) -> list[dict]:
     ]
 
 
-def file_line(file: DigitalFile) -> dict:
+def file_line(file: DigitalFile, working: set[int]) -> dict:
     last = next(iter(file.examinations.all()), None)
     summary = last.summary if last else {}
     return {
@@ -39,6 +39,7 @@ def file_line(file: DigitalFile) -> dict:
         "case_id": file.case_id,
         "case_number": file.case.number,
         "examined": last is not None,
+        "can_examine": file.case_id in working,
         "alert_count": summary.get("alert_count", 0),
         "deleted": summary.get("deleted", 0),
     }
@@ -50,4 +51,5 @@ def files_to_examine(user) -> list[dict]:
     files = DigitalFile.objects.filter(case__in=mine, kind=DigitalFile.Kind.UPLOADED)
     newest = Examination.objects.defer("result").order_by("-pk")
     found = files.select_related("case").prefetch_related(Prefetch("examinations", newest))
-    return [file_line(one) for one in found.order_by("-created_at")]
+    working = set(working_cases(user).values_list("pk", flat=True))
+    return [file_line(one, working) for one in found.order_by("-created_at")]

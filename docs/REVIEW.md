@@ -69,3 +69,19 @@ A separate AI reviewer read the examination code before the merge and asked for 
 | 37 | Low | `examiner/run_tools.py` | Our alerts disappeared also when no shared rule replaced them | Only an alert with the same technique is replaced | Ran |
 
 The same reviewer then checked the repairs and asked for three small changes: one time limit for all files of an image together, a more careful sentence in number 35, and the recovery of a file whose name has only dots and spaces. They are done and tested, but nobody has read these last changes again.
+
+## Fourth review: CR-06 and CR-07
+
+A separate AI agent read the changes of releases 1.4 and 1.5 on 2026-12-28, before release 1.5. It asked for changes. "Ran" means that a test proves the repair.
+
+| No. | Level | Where | Problem | Repair | Proof |
+|---|---|---|---|---|---|
+| 38 | High | `api/evidence.ts`, `CheckedFile.tsx` | If the file was saved but its examination failed, a second click added the same evidence twice, for ever | The page goes to the item and says that the file is saved. While it saves, no page offers to save it again | Ran |
+| 39 | Medium | `overview.py` | "Examine" was shown to reviewers and in closed cases, where it is refused | The server says where a person may examine | Ran |
+| 40 | Medium | `ResultView.tsx` | A file that could not be read got a green tick | The tick is shown only when everything was read | Ran |
+| 41 | Medium | `demo.py` | A busy examiner left half of a demo, which nobody can delete | The demo is always whole, and the page names files that are not examined | Ran |
+| 42 | Medium | `views.py` | One person could keep the examiner busy | At most 10 checks in a minute for each person. The disk use is named in `changes/CR-07.md` | Ran |
+| 43 | Medium | `CasePage.tsx` | "Next step" could lead to an item without a file, or stay the same for ever with outside files | It leads to the item that has the file, or to the report | Ran |
+| 44 | Low | `CasePage.tsx`, `CheckedFile.tsx` | Two sentences told people to do what they cannot do | New sentences | Read |
+| 45 | Low | `CheckedFile.tsx` | Screen readers were not told that the result is ready | The heading of the result gets the focus | Read |
+| 46 | Low | `CR-06.md`, `BACKLOG.md` | "Every kind of finding" was false, because the demo has no Office file | "Many kinds" | Read |
