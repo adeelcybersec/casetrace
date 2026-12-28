@@ -8,14 +8,15 @@ Every result here comes from a real run on one Windows 11 computer, on 2026-12-2
 
 | Check | Command | Result |
 |---|---|---|
-| Server tests | `pytest --cov` in `backend` | 410 passed, 96% of lines covered. This run was inside the Docker image, so the test with the real Hayabusa ran too. On Windows it is skipped. |
-| Screen tests | `npm test -- --run` in `frontend` | 27 passed |
+| Server tests | `pytest --cov` in `backend` | 422 passed (2026-12-28), 96% of lines covered. This run was inside the Docker image, so the test with the real Hayabusa ran too. On Windows it is skipped. |
+| Screen tests | `npm test -- --run` in `frontend` | 38 passed (2026-12-28) |
 | Types and lint | `npm run typecheck`, `npm run lint` | No problem |
 | Style | `black --check`, `flake8` | No problem |
 | Bandit | `bandit -ll` | No finding |
 | Semgrep | The command in `ci.yml`, in Docker | 0 findings in 238 files |
 | Packages | `pip-audit` | No known weakness, one named exception (`changes/CR-02.md`) |
 | Docker image | `docker build`, then the whole story in Chrome against it | Built (435 MB) with Django 5.2.20, and the story passed. This was before the repairs of the second review. After them, the story passed again with the development server. |
+| Release 1.5 in Chrome (2026-12-28) | The Docker image with an empty database | Passed: a sample disk image and a sample email checked without a case, a new case opened while the file waited, the email saved as evidence, custody entries written, and the next step shown. The item itself was registered with a script, not on the screen. The narrow phone view was not checked again. |
 | Windows installer | Installed, removed and installed again on one Windows 11 computer (2026-12-27) | The page opens, login works, and the account and the signing key were still there after the second installation. Versions 1.2.0, 1.3.0 and 1.3.1 were then installed over the earlier ones, and the accounts and the case were still there. The clickable setup pages and a computer without Docker Desktop were not tried. |
 | CI on GitHub | `ci.yml` | **Never run.** GitHub did not start the jobs on 2026-12-27 because of an account billing problem. |
 | The CI steps on our own computer | the commands of `ci.yml`, in Linux containers, on a fresh copy of `main` (`3534d0e`) | **All 15 pass** (2026-12-27): 293 server tests with 98.68% coverage, 22 screen tests, no Semgrep findings, and no known vulnerable package except the one ignored Pillow entry. This does not test the GitHub workflow file itself. |
