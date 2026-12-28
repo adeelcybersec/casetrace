@@ -3,7 +3,10 @@ import type { ReactNode } from "react";
 import { Link } from "react-router";
 import type { ApiError } from "../api";
 
-export function PageHeader(props: { title: ReactNode; back?: { to: string; text: string }[]; action?: ReactNode; children?: ReactNode }) {
+/** Moves the keyboard and the screen reader to a heading that replaced another screen. */
+const focusOnce = (heading: HTMLElement | null) => heading?.focus();
+
+export function PageHeader(props: { title: ReactNode; focus?: boolean; back?: { to: string; text: string }[]; action?: ReactNode; children?: ReactNode }) {
   return (
     <header className="flex flex-col gap-2.5">
       {props.back && (
@@ -19,7 +22,7 @@ export function PageHeader(props: { title: ReactNode; back?: { to: string; text:
         </div>
       )}
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl/tight font-bold">{props.title}</h1>
+        <h1 className="text-3xl/tight font-bold outline-none" tabIndex={-1} ref={props.focus ? focusOnce : undefined}>{props.title}</h1>
         {props.action}
       </div>
       {props.children && <div className="max-w-[44em] text-[17px] leading-normal text-soft">{props.children}</div>}

@@ -8,15 +8,16 @@ Every result here comes from a real run on one Windows 11 computer, on 2026-12-2
 
 | Check | Command | Result |
 |---|---|---|
-| Server tests | `pytest --cov` in `backend` | 405 passed, 96% of lines covered. This run was inside the Docker image, so the test with the real Hayabusa ran too. On Windows it is skipped. |
-| Screen tests | `npm test -- --run` in `frontend` | 25 passed |
+| Server tests | `pytest --cov` in `backend` | 422 passed (2026-12-28), 96% of lines covered. This run was inside the Docker image, so the test with the real Hayabusa ran too. On Windows it is skipped. |
+| Screen tests | `npm test -- --run` in `frontend` | 38 passed (2026-12-28) |
 | Types and lint | `npm run typecheck`, `npm run lint` | No problem |
 | Style | `black --check`, `flake8` | No problem |
 | Bandit | `bandit -ll` | No finding |
-| Semgrep | The command in `ci.yml`, in Docker | 0 findings in 234 files |
+| Semgrep | The command in `ci.yml`, in Docker | 0 findings in 243 files (2026-12-28) |
 | Packages | `pip-audit` | No known weakness, one named exception (`changes/CR-02.md`) |
 | Docker image | `docker build`, then the whole story in Chrome against it | Built (435 MB) with Django 5.2.20, and the story passed. This was before the repairs of the second review. After them, the story passed again with the development server. |
-| Windows installer | Installed, removed and installed again on one Windows 11 computer (2026-12-27) | The page opens, login works, and the account and the signing key were still there after the second installation. Versions 1.2.0 and 1.3.0 were then installed over the earlier ones, and the accounts and the case were still there. The clickable setup pages and a computer without Docker Desktop were not tried. |
+| Release 1.5 in Chrome (2026-12-28) | The Docker image with an empty database | Passed: a sample disk image and a sample email checked without a case, a new case opened while the file waited, the email saved as evidence, custody entries written, and the next step shown. The item itself was registered with a script, not on the screen. The narrow phone view was not checked again. |
+| Windows installer | Installed, removed and installed again on one Windows 11 computer (2026-12-27) | The page opens, login works, and the account and the signing key were still there after the second installation. Versions 1.2.0, 1.3.0 and 1.3.1 were then installed over the earlier ones, and the accounts and the case were still there. The clickable setup pages and a computer without Docker Desktop were not tried. |
 | CI on GitHub | `ci.yml` | **Never run.** GitHub did not start the jobs on 2026-12-27 because of an account billing problem. |
 | The CI steps on our own computer | the commands of `ci.yml`, in Linux containers, on a fresh copy of `main` (`3534d0e`) | **All 15 pass** (2026-12-27): 293 server tests with 98.68% coverage, 22 screen tests, no Semgrep findings, and no known vulnerable package except the one ignored Pillow entry. This does not test the GitHub workflow file itself. |
 
@@ -74,6 +75,7 @@ One script in headless Chrome used the real server, with four people logged in a
 | Keyboard only, seven main screens | Every control was reached, and each one showed its focus |
 | Examination (CR-04), desktop Chrome | A disk image was added and examined, the filters worked, and a deleted file was recovered. At 375 pixels the page does not scroll sideways. |
 | Findings (CR-05), desktop Chrome against the Docker image | The invented laptop was examined. Hayabusa found the new administrator, the search found a word, the timeline was in order, and an address was linked to a second case. At 375 pixels neither page scrolls sideways. |
+| Examine page (CR-06), desktop Chrome against the Docker image | The demo cases were made with one click and were linked, all files were listed with their alerts, and a new file was added and examined in one step. At 375 pixels the page does not scroll sideways. |
 | Edge, Firefox, Android (SC-02) | TO BE FILLED BY THE TEAM |
 
 ## 6. Speed (SC-01)

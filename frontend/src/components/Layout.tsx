@@ -1,14 +1,32 @@
-import { Navigate, NavLink, Outlet, useNavigate, useOutletContext } from "react-router";
+import { useState } from "react";
+import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate, useOutletContext } from "react-router";
 import { getMe, logout } from "../api";
-import type { Me } from "../types";
+import type { Me, QuickCheck } from "../types";
+import { Button } from "./Button";
 import { Loaded } from "./Loaded";
+import { Message } from "./Parts";
 import { useLoad } from "./useLoad";
+
+/** A file that was checked but not saved. Only the browser holds it. */
+export interface Checked {
+  file: File;
+  result: QuickCheck;
+  /** True while it is being saved, so that nobody saves it twice. */
+  saving?: boolean;
+}
+type SetChecked = (checked: Checked | null) => void;
+interface Shared {
+  me: Me;
+  checked: Checked | null;
+  setChecked: SetChecked;
+}
 
 function Menu({ me }: { me: Me }) {
   const navigate = useNavigate();
   const links = [
-    ["/", "Dashboard"],
+    ["/", "Check a file"],
     ["/cases", "Cases"],
+    ["/tasks", "Your tasks"],
     ["/handovers", "Handovers"],
     ...(me.is_administrator ? [["/users", "Users"]] : []),
   ];
@@ -35,9 +53,35 @@ function Menu({ me }: { me: Me }) {
   );
 }
 
+/** Reminds a person of the checked file while they open a case or register an item. */
+function WaitingFile({ checked, setChecked }: { checked: Checked; setChecked: SetChecked }) {
+  const { pathname } = useLocation();
+  if (pathname === "/") return null;
+  if (checked.saving) return <Message look="wait">{checked.file.name} is being saved and examined…</Message>;
+  return (
+    <Message look="wait">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <span>
+          {checked.file.name} is checked but not saved yet. <Link to="/">Save it as evidence</Link>
+        </span>
+        <Button look="plain" onClick={() => setChecked(null)}>
+          Forget it
+        </Button>
+      </div>
+    </Message>
+  );
+}
+
+/** One sentence that the last screen left for this one. */
+function Notice() {
+  const { state } = useLocation() as { state: { notice?: string } | null };
+  return state?.notice ? <Message look="wait">{state.notice}</Message> : null;
+}
+
 /** The frame around every screen that needs a login. */
 export function Layout() {
   const state = useLoad(getMe);
+  const [checked, setChecked] = useState<Checked | null>(null);
   if (state.error?.status === 401) return <Navigate to="/login" replace />;
   return (
     <Loaded state={state}>
@@ -50,7 +94,9 @@ export function Layout() {
             <Menu me={me} />
             <main id="main" className="min-w-0 flex-1 px-4 py-6 md:px-10 md:pb-12 md:pt-9">
               <div className="flex max-w-[980px] flex-col gap-7">
-                <Outlet context={me} />
+                <Notice />
+                {checked && <WaitingFile checked={checked} setChecked={setChecked} />}
+                <Outlet context={{ me, checked, setChecked } satisfies Shared} />
               </div>
             </main>
           </div>
@@ -63,4 +109,9 @@ export function Layout() {
 }
 
 /** The person who is logged in. Only screens inside Layout can use it. */
-export const useMe = () => useOutletContext<Me>();
+export const useMe = () => useOutletContext<Shared>().me;
+
+export function useChecked(): [Checked | null, SetChecked] {
+  const { checked, setChecked } = useOutletContext<Shared>();
+  return [checked, setChecked];
+}

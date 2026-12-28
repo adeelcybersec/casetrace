@@ -49,7 +49,7 @@ function ReturnForm({ report, back }: { report: Report; back: () => void }) {
 
   function submit(event: FormEvent<HTMLFormElement>) {
     const form = readForm(event);
-    void run(() => returnReport(report.id, text(form, "comment")).then(() => navigate("/")));
+    void run(() => returnReport(report.id, text(form, "comment")).then(() => navigate("/tasks")));
   }
 
   return (

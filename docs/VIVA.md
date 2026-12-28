@@ -94,3 +94,5 @@ Say the answers in your own words. An answer that you only remember will not sur
 61. **What happens if Hayabusa fails?** The page says that it could not read the log, and our own summary of the log stays.
 62. **What if a suspect builds a file that breaks your reader?** The error stays with that file, and the page says that it could not be read. There are limits for time, memory and events, and only two examinations run at once.
 63. **Why not use Autopsy?** Autopsy examines much more. But custody, handovers, review and a signed export are not its purpose. CaseTrace joins a small examination with that record.
+64. **Why can a person check a file without a case?** First they must know whether the file matters. Nothing is saved, so the result is not evidence and the custody record stays clean.
+65. **Why is the file examined again when it is saved?** The custody record may hold only a result of the stored copy, whose hash we have checked. The browser could send a false result.

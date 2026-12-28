@@ -47,23 +47,30 @@ def free_place():
             cursor.execute("SELECT pg_advisory_unlock(%s, %s)", [LOCK_GROUP, place])
 
 
+def copy_with_hash(source, path: Path) -> str:
+    """Copy a file in small pieces and return its SHA-256."""
+    digest = hashlib.sha256()
+    with path.open("wb") as copy:
+        while piece := source.read(storage.PIECE_BYTES):
+            digest.update(piece)
+            copy.write(piece)
+    return digest.hexdigest()
+
+
 @contextmanager
 def checked_copy(file: DigitalFile):
     """Give the path of a copy with the recorded hash. The original is only read, never opened
     by the examiner."""
     if not file.storage_key:
         raise Conflict("This file is kept outside CaseTrace, so it cannot be examined here.")
-    digest = hashlib.sha256()
     with free_place(), tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
         path = Path(folder) / "evidence"
         try:
-            with storage.open_file(file.storage_key) as stored, path.open("wb") as copy:
-                while piece := stored.read(storage.PIECE_BYTES):
-                    digest.update(piece)
-                    copy.write(piece)
+            with storage.open_file(file.storage_key) as stored:
+                sha256 = copy_with_hash(stored, path)
         except FileNotFoundError as error:
             raise Conflict("The stored file is missing. Tell the case lead.") from error
-        if digest.hexdigest() != first_hash(file):
+        if sha256 != first_hash(file):
             raise Conflict("This file does not match its first hash, so it was not examined.")
         yield str(path)
 
@@ -116,13 +123,9 @@ def result_hash(result: dict) -> str:
     return hashlib.sha256(canonical(result)).hexdigest()
 
 
-def examine_file(file: DigitalFile, user) -> Examination:
-    """Examine a file, save the result, and write the hash of the result in the custody record."""
-    require_state(file.case, Case.State.OPEN)
-    with checked_copy(file) as path:
-        result = json.loads(run_examiner("list", path, file.name))
+def summary_of(result: dict) -> dict:
     alerts = alerts_of(result["files"])
-    summary = {
+    return {
         "tools": result["tools"],
         "files": len(result["files"]),
         "deleted": sum(one["deleted"] for one in result["files"]),
@@ -130,6 +133,14 @@ def examine_file(file: DigitalFile, user) -> Examination:
         "alerts": alerts[:MAX_ALERTS],
         "result_sha256": result_hash(result),
     }
+
+
+def examine_file(file: DigitalFile, user) -> Examination:
+    """Examine a file, save the result, and write the hash of the result in the custody record."""
+    require_state(file.case, Case.State.OPEN)
+    with checked_copy(file) as path:
+        result = json.loads(run_examiner("list", path, file.name))
+    summary = summary_of(result)
     with transaction.atomic():
         require_state(lock_case(file.case_id), Case.State.OPEN)
         examination = Examination.objects.create(

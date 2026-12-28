@@ -4,6 +4,7 @@ import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { App } from "./App";
 import { ali, bilal, handover, hina, me, phone, phoneCase, refuse, report, serve } from "./test/server";
+import type { DigitalFile } from "./types";
 
 const user = userEvent.setup();
 const AUTH = "/_allauth/browser/v1/auth";
@@ -172,6 +173,25 @@ describe("case", () => {
     await screen.findByText("This page does not exist.");
   });
 
+  const stored: DigitalFile = {
+    id: "f1", number: "E01-F1", kind: "UPLOADED", name: "a.dd", size: 9, sha256: "a".repeat(64), tool: "", registered_by: "Ali", hash_checks: [], examination: null,
+  };
+  test.each([
+    ["registers the first item", [], "Register evidence"],
+    ["checks a file", [phone()], "Check a file"],
+    ["examines the item that has a file", [phone(), phone({ id: "e2", files: [stored] })], "Open the item"],
+    ["writes the report when all files are outside", [phone({ files: [{ ...stored, kind: "OUTSIDE" }] })], "Open the report"],
+  ])("the next step of a new case: %s", async (_, exhibits, action) => {
+    serve({
+      "GET /api/me": me(ali), "GET /api/cases/1": phoneCase(), "GET /api/cases/1/exhibits": exhibits, "GET /api/cases/1/notes": [],
+      "GET /api/cases/1/custody": { entries: [], valid: true, broken_at: null, changed_item: null },
+    });
+    open("/cases/1");
+    const step = (await screen.findByText("Next step:")).closest("div") as HTMLElement;
+    const link = within(step).getByRole("link", { name: action });
+    if (action === "Open the item") expect(link.getAttribute("href")).toBe("/exhibits/e2");
+  });
+
   test("shows note text as text, not HTML", async () => {
     const text = "<img src=x onerror=alert(1)>";
     const note = { id: 1, text, exhibit_number: null, author: "Ali", created_at: "2026-12-01T10:20:00Z" };
@@ -214,6 +234,149 @@ describe("case", () => {
     serve({ ...answers, "GET /api/cases/1/custody": { ...custody, valid: false, broken_at: 2 } });
     open("/cases/1");
     await screen.findByText(/Entry 2 is the first that does not fit/);
+  });
+});
+
+describe("start page", () => {
+  const item = { id: "e1", name: "CT-2026-0001 / E01 Laptop" };
+  const line = { id: "f1", name: "laptop.dd", number: "E01-F1", exhibit_id: "e1", case_id: 1, case_number: "CT-2026-0001", examined: true, can_examine: true, alert_count: 7, deleted: 1 };
+  const nothing = { items: [], cases: [], files: [] };
+  const free = { tasks: [], open_cases: [] };
+  const event = (time: string, text: string) => ({ time, text });
+  const mail = {
+    file_name: "mail.eml",
+    file_sha256: "d".repeat(64),
+    tools: "Email examiner",
+    disk_image: false,
+    complete: true,
+    alerts: ["mail.eml: The sender is false"],
+    alert_count: 1,
+    files: [
+      {
+        path: "mail.eml", size: 60, deleted: false, created: "", modified: "", sha256: "d".repeat(64), kind: "", disguised: false, photo: {}, rules: [], note: "",
+        report: { title: "Email", facts: [], alerts: [], events: [event("2026-11-28T10:00:00+00:00", "Opened later"), event("2026-11-28T09:00:00+00:00", "Sent first")] },
+      },
+    ],
+  };
+  const choose = async (size = 4) => {
+    const file = new File(["mail"], "mail.eml");
+    if (size > 4) Object.defineProperty(file, "size", { value: size });
+    await user.upload(await screen.findByLabelText(/Choose a file/), file);
+  };
+
+  test("a new person without a case can check a file and learns what to do next", async () => {
+    serve({ "GET /api/me": me(ali), "GET /api/dashboard": free, "GET /api/examinations": nothing, "POST /api/quick-checks": mail });
+    open("/");
+    await choose();
+    await screen.findByText(/The sender is false/);
+    await screen.findByText(/Ask a case lead to add you to a case/);
+    const events = screen.getAllByRole("row").filter((row) => /2026/.test(row.textContent ?? ""));
+    expect(events[0].textContent).toContain("Sent first");
+    expect(screen.queryByRole("button", { name: "Save as evidence" })).toBeNull();
+    await click("Check another file");
+    await screen.findByRole("heading", { name: "What do you want to check?" });
+  });
+
+  test("a sample is loaded and checked with one click", async () => {
+    const calls = serve({
+      "GET /api/me": me(ali), "GET /api/dashboard": free, "GET /api/examinations": nothing,
+      "GET /api/samples/phishing.eml": {}, "POST /api/quick-checks": mail,
+    });
+    open("/");
+    await click(/Try a sample.*Suspicious email/);
+    await screen.findByRole("heading", { name: "Result of the check" });
+    expect(calls).toContain("GET /api/samples/phishing.eml");
+  });
+
+  test("the checked file waits while a person opens another page, and can then be saved", async () => {
+    let places: object = { ...nothing, cases: [{ id: 1, name: "CT-2026-0001 Stolen phone" }] };
+    const calls = serve({
+      "GET /api/me": me(ali), "GET /api/dashboard": free, "GET /api/examinations": () => places, "POST /api/quick-checks": mail,
+      "GET /api/cases/1": phoneCase(), "GET /api/cases": [], "POST /api/exhibits/e1/files": { id: "f1" }, "POST /api/files/f1/examination": {},
+    });
+    open("/");
+    await choose();
+    await user.click(await screen.findByRole("link", { name: /Register an item in CT-2026-0001/ }));
+    await screen.findByRole("heading", { name: "Register evidence" });
+    places = { ...nothing, items: [item] };
+    await user.click(screen.getByRole("link", { name: "Save it as evidence" }));
+    await click("Save as evidence");
+    await vi.waitFor(() => expect(calls).toContain("POST /api/files/f1/examination"));
+    await user.click(screen.getByRole("link", { name: "Cases" }));
+    expect(screen.queryByText(/not saved yet/)).toBeNull();
+  });
+
+  test("a refused save keeps the checked file", async () => {
+    serve({
+      "GET /api/me": me(ali), "GET /api/dashboard": free, "GET /api/examinations": { ...nothing, items: [item] }, "POST /api/quick-checks": mail,
+      "POST /api/exhibits/e1/files": refuse(409, "This is not possible in the present state of the case."),
+    });
+    open("/");
+    await choose();
+    await click("Save as evidence");
+    await screen.findByText(/not possible in the present state/);
+    expect(screen.getByRole("heading", { name: "Result of the check" })).toBeTruthy();
+  });
+
+  test("a saved file whose examination fails cannot be saved a second time", async () => {
+    const calls = serve({
+      "GET /api/me": me(ali), "GET /api/dashboard": free, "GET /api/examinations": { ...nothing, items: [item] }, "POST /api/quick-checks": mail,
+      "POST /api/exhibits/e1/files": { id: "f1" }, "POST /api/files/f1/examination": refuse(409, "Other examinations are running."), "GET /api/exhibits/e1": phone(),
+    });
+    open("/");
+    await choose();
+    await click("Save as evidence");
+    await screen.findByText(/The file was saved, but not examined at that time: Other examinations are running/);
+    expect(screen.queryByText(/not saved yet/)).toBeNull();
+    await user.click(screen.getByRole("link", { name: "Check a file" }));
+    await screen.findByRole("heading", { name: "What do you want to check?" });
+    expect(calls.filter((call) => call === "POST /api/exhibits/e1/files")).toHaveLength(1);
+  });
+
+  test("while a file is being saved, no page offers to save it again", async () => {
+    serve({
+      "GET /api/me": me(ali), "GET /api/dashboard": free, "GET /api/examinations": { ...nothing, items: [item] }, "POST /api/quick-checks": mail, "GET /api/cases": [],
+      "POST /api/exhibits/e1/files": () => new Promise(() => undefined),
+    });
+    open("/");
+    await choose();
+    await click("Save as evidence");
+    await user.click(screen.getByRole("link", { name: "Cases" }));
+    await screen.findByText(/is being saved and examined/);
+    await user.click(screen.getByRole("link", { name: "Check a file" }));
+    const button = await screen.findByRole("button", { name: /Saving and examining/ });
+    expect((button as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  test("a file that could not be read is never called clean", async () => {
+    const unread = { ...mail, alerts: [], alert_count: 0, files: [{ ...mail.files[0], report: null, note: "Too large to read" }] };
+    serve({ "GET /api/me": me(ali), "GET /api/dashboard": free, "GET /api/examinations": nothing, "POST /api/quick-checks": unread });
+    open("/");
+    await choose();
+    await screen.findByText(/No alert in the parts that could be read/);
+    expect(screen.queryByText(/found nothing suspicious/)).toBeNull();
+  });
+
+  test("a file that is too large is refused before the upload", async () => {
+    const calls = serve({ "GET /api/me": me(ali), "GET /api/dashboard": free, "GET /api/examinations": nothing });
+    open("/");
+    await choose(501 * 1024 * 1024);
+    await screen.findByText(/larger than 500 MB/);
+    expect(calls).not.toContain("POST /api/quick-checks");
+  });
+
+  test("lists all files with their alerts, and names waiting tasks", async () => {
+    const task = { kind: "HANDOVER", text: "Confirm", exhibit_number: "E01", case_id: 1, case_number: "CT-2026-0001", since: "2026-12-01T10:00:00Z", report_id: null };
+    serve({
+      "GET /api/me": me(ali), "GET /api/dashboard": { ...free, tasks: [task] },
+      "GET /api/examinations": { ...nothing, files: [line, { ...line, id: "f2", name: "new.dd", examined: false }, { ...line, id: "f3", name: "closed.dd", examined: false, can_examine: false }] },
+    });
+    open("/examine");
+    await screen.findByText("7 alerts, 1 deleted");
+    await screen.findByText(/1 task waiting for you/);
+    expect(screen.getAllByText("Not examined yet")).toHaveLength(2);
+    expect(screen.getAllByRole("button", { name: /^Examine/ })).toHaveLength(1);
+    expect(screen.queryByRole("button", { name: "Make the demo cases" })).toBeNull();
   });
 });
 
@@ -289,7 +452,7 @@ describe("findings", () => {
 
 describe("loading, empty and error views", () => {
   const screens: [string, string, object, RegExp][] = [
-    ["/", "GET /api/dashboard", { tasks: [], open_cases: [] }, /You have no tasks now/],
+    ["/tasks", "GET /api/dashboard", { tasks: [], open_cases: [] }, /You have no tasks now/],
     ["/cases", "GET /api/cases", [], /do not belong to a case yet/],
     ["/handovers", "GET /api/handovers", [], /No item is waiting for you/],
     ["/users", "GET /api/users", [], /There are no accounts yet/],

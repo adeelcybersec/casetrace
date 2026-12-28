@@ -65,6 +65,12 @@ class OutcomeInput(serializers.Serializer):
     note = required_text("Say where the item went, or how it was disposed of.")
 
 
+class DemoInput(serializers.Serializer):
+    investigator = serializers.UUIDField(
+        error_messages={"invalid": "Choose a person.", "required": "Choose a person."}
+    )
+
+
 class WordsInput(serializers.Serializer):
     words = required_text("Enter at least three letters.", max_length=100)
 
@@ -83,13 +89,32 @@ def summary_data(examination: Examination) -> dict:
     return summary | {"examined_at": examination.examined_at}
 
 
-def examination_data(examination: Examination) -> dict:
-    file, hidden = examination.file, ("start", "inode")
+def result_data(result: dict, summary: dict) -> dict:
+    """What a person sees of a result, for evidence and for a quick check."""
+    hidden = ("start", "inode")
     files = [
         {"report": None} | {name: value for name, value in one.items() if name not in hidden}
-        for one in examination.result["files"]
+        for one in result["files"]
     ]
     return {
+        "tools": result["tools"],
+        "disk_image": result["disk_image"],
+        "complete": result["complete"],
+        "lost_folders": result.get("lost_folders", 0),
+        "alerts": summary["alerts"],
+        "alert_count": summary["alert_count"],
+        "files": files,
+    }
+
+
+def quick_check_data(check: dict) -> dict:
+    names = {"file_name": check["name"], "file_sha256": check["sha256"]}
+    return names | result_data(check["result"], check["summary"])
+
+
+def examination_data(examination: Examination) -> dict:
+    file = examination.file
+    return result_data(examination.result, examination.summary) | {
         "file_number": file.number,
         "file_name": file.name,
         "file_sha256": file.sha256,
@@ -98,15 +123,8 @@ def examination_data(examination: Examination) -> dict:
         "case_id": file.case_id,
         "examined_by": examination.examined_by.name,
         "examined_at": examination.examined_at,
-        "tools": examination.result["tools"],
-        "disk_image": examination.result["disk_image"],
-        "complete": examination.result["complete"],
-        "lost_folders": examination.result.get("lost_folders", 0),
-        "alerts": examination.summary["alerts"],
-        "alert_count": examination.summary["alert_count"],
         "result_sha256": examination.summary["result_sha256"],
         "can_recover": file.case.state == "OPEN" and file.case.my_role != "REVIEWER",
-        "files": files,
     }
 
 

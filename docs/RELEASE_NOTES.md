@@ -2,6 +2,18 @@
 
 These versions are on branches. Nothing is published or deployed yet. The team decides the date: TO BE FILLED BY THE TEAM.
 
+## 1.5
+
+- **New:** the first screen checks a file at once, without a case. Save it as evidence afterwards (CR-07).
+- **New:** four samples to try with one click, and one list of events for each checked file.
+- **New:** the page of a case names the next step.
+- **Changed:** the dashboard is now "Your tasks" in the menu.
+
+## 1.4
+
+- **New:** "Examine" in the menu: add and examine a file in one step, and see all files with their alerts (CR-06).
+- **New:** demo cases with invented evidence, made with one click.
+
 ## 1.3.1
 
 - **Repaired:** the 11 problems of the third review, such as damaged files that stopped an examination, folders that were left out, and words that the search missed (`REVIEW.md`).

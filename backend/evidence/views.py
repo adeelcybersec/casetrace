@@ -3,21 +3,25 @@
 from django.db.models import Prefetch
 from django.http import FileResponse
 from django.shortcuts import get_object_or_404
-from rest_framework.decorators import api_view, parser_classes
+from rest_framework.decorators import api_view, parser_classes, throttle_classes
 from rest_framework.exceptions import NotFound
 from rest_framework.parsers import MultiPartParser
 from rest_framework.response import Response
+from rest_framework.throttling import UserRateThrottle
 
 from cases.permissions import EVERYONE, WORKERS, get_case_for
 from config.errors import Conflict
 from config.inputs import checked
 
 from . import services, storage
+from .demo import make_demo
 from .examination import examine_file, recover_file, search_file
 from .indicators import linked_indicators
 from .models import DigitalFile, Examination, Exhibit
-from .timeline import case_timeline
+from .overview import files_to_examine, open_cases, open_items
+from .quick_check import check_upload, sample_path
 from .serializers import (
+    DemoInput,
     ExhibitInput,
     FileInput,
     OutcomeInput,
@@ -29,7 +33,9 @@ from .serializers import (
     examination_data,
     exhibit_data,
     file_data,
+    quick_check_data,
 )
+from .timeline import case_timeline
 
 
 def all_exhibits():
@@ -111,6 +117,41 @@ def examination(request, file_id):
 def search(request, file_id):
     file = file_for(request.user, file_id, EVERYONE)
     return Response(search_file(file, checked(WordsInput, request)["words"]))
+
+
+@api_view(["GET"])
+def examinations(request):
+    user = request.user
+    places = {"items": open_items(user), "cases": open_cases(user)}
+    return Response(places | {"files": files_to_examine(user)})
+
+
+class QuickCheckLimit(UserRateThrottle):
+    """Everyone with an account may check files, so we limit how many checks one person starts."""
+
+    scope = "quick-check"
+    rate = "10/min"
+
+
+@api_view(["POST"])
+@parser_classes([MultiPartParser])
+@throttle_classes([QuickCheckLimit])
+def quick_checks(request):
+    """Every person with an account may check a file. It is not evidence, so no case is needed."""
+    return Response(quick_check_data(check_upload(checked(FileInput, request)["file"])))
+
+
+@api_view(["GET"])
+def sample(request, name):
+    kind = "application/octet-stream"
+    file = sample_path(name).open("rb")
+    return FileResponse(file, as_attachment=True, filename=name, content_type=kind)
+
+
+@api_view(["POST"])
+def demo(request):
+    case, complete = make_demo(request.user, **checked(DemoInput, request))
+    return Response({"case_id": case.pk, "complete": complete}, status=201)
 
 
 @api_view(["GET"])

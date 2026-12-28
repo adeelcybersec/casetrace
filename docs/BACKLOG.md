@@ -165,6 +165,20 @@ A story is finished only when it meets section 13 of `BUILD_SPEC.md`.
 - All examined files are in one list, in the order of time.
 - A link shows only cases that I belong to.
 
+## Release 1.4
+
+**US-32 Find the examination quickly** (Should, 3). As an investigator, I want one place for all examinations, so that I do not search for a button. Added by CR-06.
+- The menu has "Examine".
+- One step adds a file and examines it.
+- Demo cases show many kinds of findings.
+
+## Release 1.5
+
+**US-33 Check a file at once** (Must, 5). As an investigator, I want to check a file before I open a case, so that I know whether a case is needed. Added by CR-07.
+- The first screen takes a file and shows its findings.
+- Nothing is saved until I choose an item.
+- If I have no case or item, the page leads me to the form, and my file waits.
+
 Not planned in detail:
 
 - Plots of case activity
