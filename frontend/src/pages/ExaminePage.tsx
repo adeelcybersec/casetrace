@@ -130,6 +130,7 @@ function Demo() {
   const navigate = useNavigate();
   const me = useMe();
   const people = useLoad(getPeople);
+  const others = (people.data ?? []).filter((person) => person.id !== me.id);
   const { run, busy, error, fields } = useAction();
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -144,18 +145,17 @@ function Demo() {
           <p>This makes two demo cases with an attacked laptop, a USB stick and a false email. Cases cannot be deleted later.</p>
           <div className="max-w-sm">
             <SelectField name="investigator" label="Investigator in the demo cases" error={fields.investigator}>
-              {(people.data ?? [])
-                .filter((person) => person.id !== me.id)
-                .map((person) => (
-                  <option key={person.id} value={person.id}>
-                    {person.name}
-                  </option>
-                ))}
+              {others.map((person) => (
+                <option key={person.id} value={person.id}>
+                  {person.name}
+                </option>
+              ))}
             </SelectField>
           </div>
+          {people.data && !others.length && <p>Another person must have an account first.</p>}
           <ErrorMessage error={error ?? people.error} />
           <div>
-            <Button type="submit" look="plain" disabled={busy}>
+            <Button type="submit" look="plain" disabled={busy || !others.length}>
               {busy ? "Making and examining…" : "Make the demo cases"}
             </Button>
           </div>
