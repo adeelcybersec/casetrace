@@ -102,18 +102,19 @@ Each app has a `services.py` holding its rules. Views only check permission, che
 
 ### Permissions
 
-| Action | Administrator | Case lead | Investigator | Reviewer |
+| Action | Administrator | Case manager | Investigator | Forensic analyst |
 |---|---|---|---|---|
 | Manage accounts | Yes | No | No | No |
 | Open a case | If allowed by an administrator | Same | Same | Same |
 | See a case | Only as a member | Yes | Yes | Yes |
-| Add people, close or reopen | No | Yes | No | No |
-| Register evidence, write notes | No | Yes | Yes | No |
+| Add people, close, reopen or export | No | Yes | No | No |
+| Register a new item of evidence | No | Yes | Yes | No |
+| Add files, record hashes, write notes | No | Yes | Yes | Yes |
 | Hand over an item | No | If holder | If holder | If holder |
-| Write a report | No | Yes | Yes | No |
-| Approve or return a report | No | No | No | Yes, but never their own |
+| Write a report | No | No | Yes | Yes |
+| Approve or return a report | No | Yes, but never one they wrote | No | No |
 
-Case roles belong to one case, so one person can be lead in one case and reviewer in another. Someone outside a case gets 404, so they cannot learn that it exists. The server checks every rule. Hiding a button is not enough.
+Changed by CR-09 on 2026-12-29: the case lead became the case manager, who also reviews reports. The reviewer role became the forensic analyst. Case roles belong to one case, so one person can be manager in one case and analyst in another. Someone outside a case gets 404, so they cannot learn that it exists. The server checks every rule. Hiding a button is not enough.
 
 ### States
 

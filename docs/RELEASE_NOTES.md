@@ -2,6 +2,12 @@
 
 These versions are on branches. Nothing is published or deployed yet. The team decides the date: TO BE FILLED BY THE TEAM.
 
+## 1.6
+
+- **Removed:** examination of files and disk images, recovering deleted files, the readers for emails, browser histories and Windows event logs, Hayabusa, YARA and olevba, "Check a file", the demo cases made with one click, the examination page and the findings page (CR-08). CaseTrace now manages cases, evidence, custody and reports only.
+- **Changed:** the first screen is the dashboard again.
+- **For the administrator:** run `python manage.py migrate`. It deletes the table of examination results.
+
 ## 1.5
 
 - **New:** the first screen checks a file at once, without a case. Save it as evidence afterwards (CR-07).

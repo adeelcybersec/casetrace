@@ -12,3 +12,4 @@ media/
 .omc/
 .vite/
 installer/build/
+.idea/

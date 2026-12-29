@@ -24,6 +24,8 @@ In stages 3 to 9 the team asked the AI to do all remaining stages without stoppi
 
 After stage 9 the AI also made the Windows installer and CR-04, the examination of disk images. It chose the tools for CR-04 after the project owner asked for something that real laboratories use. It did the same for CR-05, which runs Hayabusa and olevba and joins the findings. The AI searched the web to see what known programs offer.
 
+On 2026-12-29 the AI set up a local copy to run: it installed the front-end packages, made `.env`, ran PostgreSQL in Docker on port 5433 because another PostgreSQL already used 5432, and hid the "Continue with Google" button (D-73). The same day, at the project owner's request, it removed the examination tools of CR-04 to CR-07 (CR-08) and ran all the checks again. Then it did stories 1 to 5 of CR-09 (roles, case details, tasks, audit log, dark dashboard) and wrote the invented data of `seed_demo --many`.
+
 This means that the team has not yet read most of the code. Before the defence, each member should follow `CODE_TOUR.md`, do some of `LEARNING_TASKS.md`, and fill in the two tables below.
 
 No application code was written in stage 1. No interview, user test or measurement was done, and none is claimed.
@@ -43,3 +45,5 @@ No application code was written in stage 1. No interview, user test or measureme
 | File | Read by | Can explain it without notes? |
 |---|---|---|
 | | | |
+
+On 2026-12-29 Claude also added, at the team's request: organizations with join requests and invitations, notifications with email, owner-only member emails, a Swagger page for administrators, a development switch for email confirmation, and DRF list classes. The team should read `docs/DECISIONS.md` D-82 to D-90 and be able to explain each one.
