@@ -11,15 +11,34 @@ from accounts.models import User
 from cases.services import open_case
 from evidence.services import register_exhibit
 from export.signing import make_key_file
+from organizations.models import Membership, Organization, OrgRole
 
 PASSWORD = "a-long-test-passphrase-1"
 
 
-def make_user(name: str, password=None, **extra) -> User:
-    """Without a password the test runs faster, because Argon2 is slow on purpose."""
+TEST_LAB = "Invented test lab"
+
+
+def join(user: User, organization_name: str, role: str) -> None:
+    organization = Organization.objects.filter(name=organization_name).first()
+    if not organization:
+        organization = Organization.objects.create(name=organization_name, created_by=user)
+    Membership.objects.create(user=user, organization=organization, role=role)
+
+
+def make_user(
+    name: str, password=None, *, can_create_cases=False, organization=TEST_LAB, **extra
+) -> User:
+    """Without a password the test runs faster, because Argon2 is slow on purpose.
+
+    Everyone joins the same invented organization, unless the test names another or None.
+    A site administrator (is_staff) joins none, like on the real site.
+    """
     email = f"{name.lower()}@example.com"
     user = User.objects.create_user(email, password, first_name=name, **extra)
     EmailAddress.objects.create(user=user, email=email, verified=True, primary=True)
+    if organization and not user.is_staff:
+        join(user, organization, OrgRole.MANAGER if can_create_cases else OrgRole.MEMBER)
     return user
 
 
@@ -39,6 +58,12 @@ class Browser(Client):
 
 
 @pytest.fixture(autouse=True)
+def email_check_on(settings):
+    """The tests check the real rule, even when the local .env turns the email link off."""
+    settings.ACCOUNT_EMAIL_VERIFICATION = "mandatory"
+
+
+@pytest.fixture(autouse=True)
 def own_folder(settings, tmp_path):
     """Every test keeps its files in its own temporary folder."""
     settings.MEDIA_ROOT = tmp_path / "media"
@@ -55,7 +80,7 @@ def signing_key(tmp_path_factory):
 
 @pytest.fixture
 def team(db):
-    """The team of the story: Sana leads, Ali and Bilal investigate, Hina reviews."""
+    """The team of the story: Sana manages, Ali and Bilal investigate, Hina analyses."""
     sana = make_user("Sana", can_create_cases=True)
     ali, bilal, hina = make_user("Ali"), make_user("Bilal"), make_user("Hina")
     case = open_case(
@@ -63,7 +88,7 @@ def team(db):
         title="Stolen phone",
         authority="Letter 12",
         investigators=[ali.pk, bilal.pk],
-        reviewers=[hina.pk],
+        analysts=[hina.pk],
     )
     return SimpleNamespace(
         case=case, sana=sana, ali=ali, bilal=bilal, hina=hina, outsider=make_user("Zara")
@@ -72,7 +97,7 @@ def team(db):
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"invented photo"
 PHONE = {
-    "kind": "Mobile phone",
+    "kind": "Mobile device",
     "make_model": "Samsung Galaxy A14",
     "serial_number": "R58X00SAMPLE",
     "received_from": "Hostel office",
@@ -111,7 +136,7 @@ def draft(team, phone):
 
 @pytest.fixture
 def sent_report(team, draft):
-    """Bilal has sent version 1 to the reviewer."""
+    """Bilal has sent version 1 to the manager for review."""
     Browser(team.bilal).send("PUT", f"reports/{draft.pk}", TEXT)
     Browser(team.bilal).send("POST", f"reports/{draft.pk}/send")
     return draft

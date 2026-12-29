@@ -34,6 +34,11 @@ def test_password_shorter_than_12_is_refused(client, password, accepted):
     assert User.objects.filter(email="new@example.com").exists() == accepted
 
 
+def test_without_the_email_check_sign_up_logs_in_at_once(client, settings):
+    settings.ACCOUNT_EMAIL_VERIFICATION = "none"
+    assert post(client, "signup", email="new@example.com", password=PASSWORD).status_code == 200
+
+
 def test_unverified_email_cannot_log_in(client, mailoutbox):
     post(client, "signup", email="new@example.com", password=PASSWORD)
     assert login(Browser(), "new@example.com") == 401
@@ -97,7 +102,7 @@ def test_person_without_name_gives_it_once():
 
 def test_person_without_name_cannot_join_case(team):
     nameless = User.objects.create_user("new@example.com", PASSWORD)
-    data = {"user": str(nameless.pk), "role": "REVIEWER"}
+    data = {"user": str(nameless.pk), "role": "ANALYST"}
     answer = Browser(team.sana).send("POST", f"cases/{team.case.pk}/members", data)
     assert answer.status_code == 400
     assert Browser(team.sana).get("/api/people").json()[0]["name"]
@@ -107,7 +112,7 @@ def test_disabled_user_cannot_log_in():
     admin, ali = make_user("Omar", is_staff=True), make_user("Ali", PASSWORD)
     open_session = Browser(ali)
     assert open_session.get("/api/me").status_code == 200
-    change = {"name": "Ali", "can_create_cases": False, "is_active": False}
+    change = {"name": "Ali", "is_active": False}
     assert Browser(admin).send("PATCH", f"users/{ali.pk}", change).status_code == 200
     assert login(Browser(), "ali@example.com") != 200
     assert open_session.get("/api/me").status_code == 401
@@ -121,7 +126,7 @@ def test_account_cannot_be_deleted():
 
 def test_administrator_cannot_disable_own_account():
     admin = make_user("Omar", is_staff=True)
-    change = {"name": "Omar", "can_create_cases": True, "is_active": False}
+    change = {"name": "Omar", "is_active": False}
     assert Browser(admin).send("PATCH", f"users/{admin.pk}", change).status_code == 409
 
 
@@ -133,7 +138,7 @@ def test_only_administrator_manages_accounts(team):
 
 
 def test_new_account_gets_a_link_to_set_a_password(mailoutbox):
-    data = {"name": "Noor", "email": "Noor@Example.com", "can_create_cases": True}
+    data = {"name": "Noor", "email": "Noor@Example.com"}
     admin = Browser(make_user("Omar", is_staff=True))
     assert admin.send("POST", "users", data).json()["login"] == "No password yet"
     assert admin.send("POST", "users", data).status_code == 400  # the email is already used
@@ -148,3 +153,18 @@ def test_administrator_made_by_command_can_log_in(client, monkeypatch):
     assert EmailAddress.objects.get().verified
     assert login(client, "omar@example.com") == 200
     assert client.get("/api/me").json()["is_administrator"]
+
+
+def test_sign_up_still_works_when_the_mail_server_fails(client, caplog):
+    from smtplib import SMTPServerDisconnected
+    from unittest import mock
+
+    broken = mock.patch(
+        "allauth.account.adapter.DefaultAccountAdapter.send_mail",
+        side_effect=SMTPServerDisconnected("down"),
+    )
+    with broken:
+        answer = post(client, "signup", email="new@example.com", password=PASSWORD)
+    assert answer.status_code != 500
+    assert User.objects.filter(email="new@example.com").exists()
+    assert "SMTPServerDisconnected" in caplog.text and "new@example.com" not in caplog.text
