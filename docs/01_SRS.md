@@ -31,7 +31,7 @@ A **service requirement** says what the system provides. A **constraint requirem
 
 ### 1.1 Services
 
-- **UR-01** People can log in with an email and password or with Google, and always reach the same account.
+- **UR-01** People can log in with an email and password, and always reach the same account.
 - **UR-02** An administrator can decide who may use the system.
 - **UR-03** A team can open a case, choose its people and see its progress.
 - **UR-04** A case manager can close a finished case, and reopen it with a reason.
@@ -65,9 +65,9 @@ A **service requirement** says what the system provides. A **constraint requirem
 
 | No. | The system shall ... | From |
 |---|---|---|
-| SR-01 | let a person sign up with an email and a password of at least 12 characters, save the email in lower case, and require the email to be verified before the first login. It shall ask for a name before the person can open a case or be added to one. | UR-01 |
-| SR-02 | accept a Google login only when Google says the email is verified, and link it to the existing account with that email. If that account's email was verified, its password shall keep working. If it was not, its password shall be removed. | UR-01 |
-| SR-03 | keep one account for one email. An account that began with Google shall get a password only through a link sent to its email. | UR-01 |
+| SR-01 | let a site administrator make an account with a name, an email and a first password of at least 12 characters, and save the email in lower case. The person shall be able to change the password after giving the current one. A person without a name shall be asked for one before they can open a case or be added to one. Changed by CR-10. | UR-01 |
+| SR-02 | Removed by CR-10 (Google login). | |
+| SR-03 | keep one account for one email. Changed by CR-10. | UR-01 |
 | SR-04 | refuse every password login for an email after three wrong passwords within 15 minutes, until 15 minutes have passed since the first of the three. | UR-01 |
 | SR-05 | let an administrator list, add, edit, disable and enable accounts. It shall not offer a way to delete an account. Changed by CR-09: the organization owner now decides who opens cases (SR-45). | UR-02 |
 | SR-06 | let the owner or a case manager of an organization create a case with a title and an authority, and optionally a description, category and priority. It shall give the case a unique number and make that person its case manager. Changed by CR-09. | UR-03 |
@@ -95,7 +95,7 @@ A **service requirement** says what the system provides. A **constraint requirem
 | SR-28 | provide a separate checker that works without CaseTrace or internet and checks the signature, every file, the whole custody chain, every checkpoint, and that the evidence list and report match the chain. | UR-12 |
 | SR-29 | make the checker answer in plain sentences, name the first wrong entry, warn when no key fingerprint was given, and say that an unchanged record is not proof of a true one. | UR-12 |
 | SR-30 | show each person the handovers they must answer, the reports they must review or correct, and their open cases. | UR-13 |
-| SR-31 | email the receiver once, without private details, when a handover has waited 24 hours, and say on the dashboard that it is late. Added in release 1.1 by CR-01. | UR-07 |
+| SR-31 | say on the dashboard that a handover is late when it has waited 24 hours. Added by CR-01; CR-10 removed the email. | UR-07 |
 | SR-32 | Removed by CR-08. | UR-06 |
 | SR-33 | Removed by CR-08. | UR-06 |
 | SR-34 | Removed by CR-08. | UR-06 |
@@ -114,7 +114,7 @@ A **service requirement** says what the system provides. A **constraint requirem
 | SR-47 | list the evidence of all of a person's cases, with search and a type filter. Added by CR-09. | UR-05 |
 | SR-48 | let the case manager or an investigator give a task, with a priority and a deadline, to an investigator or analyst of an open case. Only the assignee or the case manager shall change its status, method and tool. Added by CR-09. | UR-15 |
 | SR-49 | record custody entries, task changes, report steps, account and organization changes, logins and logouts in an audit log. Only an administrator can read all of it; a member sees recent entries of their own cases on the dashboard. Added by CR-09. | UR-16 |
-| SR-50 | make a notice when a person gets a task, a handover, a report to review or an answer on one, is added to a case, or has an organization request or invitation. It shall show unread notices and email them unless the person turned email off. Added by CR-09. | UR-17 |
+| SR-50 | make a notice when a person gets a task, a handover, a report to review or an answer on one, is added to a case, or has an organization request or invitation. It shall show unread notices. Added by CR-09; CR-10 removed the emails. | UR-17 |
 | SR-51 | show on the dashboard figures, charts, tasks and recent activity taken only from the person's own cases. Added by CR-09. | UR-13 |
 
 ### 2.2 Constraints
@@ -295,7 +295,7 @@ For an exhibit *x*: *holder(x)* is its holder, and *C* is the custody chain of i
 
 ## 6. Use cases
 
-**System boundary:** the CaseTrace web application and the checker. Google, email, file storage and the forensic tools are outside it.
+**System boundary:** the CaseTrace web application and the checker. The forensic tools are outside it.
 
 | Actor | Who |
 |---|---|
@@ -304,11 +304,10 @@ For an exhibit *x*: *holder(x)* is its holder, and *C* is the custody chain of i
 | Case manager, Investigator, Forensic analyst | Team members, by their role in one case |
 | Organization owner | Team member who made the organization |
 | Outsider | A lawyer or examiner without an account |
-| Google | Outside system that confirms a person's email |
 
 | No. | Use case | Actor |
 |---|---|---|
-| UC-01 | Log in | Team member, Google |
+| UC-01 | Log in | Team member |
 | UC-02 | Manage accounts | Administrator |
 | UC-03 | Open a case | Team member who is allowed to |
 | UC-04 | Register evidence | Case manager, Investigator |
@@ -338,9 +337,8 @@ Every name below exists in the code. All test files are in `backend/tests/`, exc
 
 | User req. | System req. | Story | Code | Test |
 |---|---|---|---|---|
-| UR-01 | SR-01 | US-02 | allauth settings, `accounts/models.py` | `test_accounts.py`: `test_password_shorter_than_12_is_refused`, `test_unverified_email_cannot_log_in`, `test_person_without_name_cannot_join_case` |
-| UR-01 | SR-02 | US-03 | allauth settings | `test_core.py`: `test_google_joins_verified_account_and_keeps_password`, `test_google_wipes_password_set_before_email_was_verified`, `test_unverified_google_email_never_joins` |
-| UR-01 | SR-03 | US-03 | allauth settings, `accounts/models.py` | `test_core.py`: `test_google_first_user_can_add_password_by_emailed_link` |
+| UR-01 | SR-01 | US-02 | `accounts/services.py` `add_user`, `config/urls.py` | `test_accounts.py`: `test_password_shorter_than_12_is_refused`, `test_new_person_logs_in_with_the_first_password`, `test_person_changes_their_own_password`, `test_nobody_can_sign_up_or_ask_for_an_email`, `test_person_without_name_cannot_join_case` |
+| UR-01 | SR-03 | US-02 | `accounts/models.py` | `test_accounts.py`: `test_new_person_logs_in_with_the_first_password`, `test_capital_letters_in_an_email_do_not_matter` |
 | UR-01 | SR-04 | US-04 | allauth settings | `test_core.py`: `test_three_wrong_passwords_lock_the_account`; `test_accounts.py`: `test_two_wrong_passwords_do_not_lock` |
 | UR-02 | SR-05 | US-05 | `accounts/services.py` | `test_accounts.py`: `test_disabled_user_cannot_log_in`, `test_account_cannot_be_deleted` |
 | UR-03 | SR-06 | US-06 | `cases/services.py` `open_case` | `test_cases.py`: `test_creator_becomes_manager`, `test_user_without_permission_cannot_open_case` |
@@ -368,7 +366,7 @@ Every name below exists in the code. All test files are in `backend/tests/`, exc
 | UR-12 | SR-28 | US-27 | `verifier/verify.py` | `test_verifier.py`: `test_edited_entry_is_found`, `test_deleted_entry_is_found`, `test_added_entry_is_found`, `test_reordered_entries_are_found`, `test_removed_last_entry_is_found`, `test_changed_report_is_found`, `test_changed_evidence_list_is_found`, `test_replaced_key_is_found`, `test_rebuilt_chain_is_found` |
 | UR-12 | SR-29 | US-27 | `verifier/verify.py` | `test_verifier.py`: `test_missing_fingerprint_gives_warning` |
 | UR-13 | SR-30 | US-19 | `cases/dashboard.py` | `test_handover.py`: `test_dashboard_shows_only_my_tasks` |
-| UR-07 | SR-31 | US-28 | `custody/handovers.py` `send_reminders`, `cases/dashboard.py` | `test_reminders.py`: `test_reminder_is_sent_after_24_hours`, `test_reminder_is_sent_once_and_only_to_the_receiver`, `test_reminder_names_no_private_details` |
+| UR-07 | SR-31 | US-28 | `custody/handovers.py` `waits_too_long`, `cases/dashboard.py` | `test_custody.py`: `test_dashboard_says_that_a_handover_waits_too_long` |
 | UR-06 | SR-32 to SR-41 | US-29 to US-33 | Removed by CR-08 | Removed by CR-08 |
 | UR-06 | SR-42 | US-33 | `CasePage.tsx` `nextStep` | No automatic test |
 | UR-14 | SR-43 | CR-09 | `organizations/services.py` `create_organization` | `test_organizations.py`: `test_the_person_who_makes_an_organization_owns_it` |
@@ -378,7 +376,7 @@ Every name below exists in the code. All test files are in `backend/tests/`, exc
 | UR-05 | SR-47 | CR-09 | `evidence/views.py` `EvidenceList`, `evidence/filters.py` | `test_evidence.py`: `test_evidence_list_shows_only_my_cases`, `test_search_finds_serial_number`, `test_type_must_come_from_the_list` |
 | UR-15 | SR-48 | CR-09 | `tasks/services.py` `create_task`, `update_task` | `test_tasks.py`: `test_manager_gives_a_task_to_the_analyst`, `test_analyst_cannot_plan_tasks`, `test_task_goes_only_to_a_worker_of_the_case`, `test_assignee_records_method_and_tool_and_finishes`, `test_only_assignee_or_manager_moves_a_task`, `test_tasks_of_a_closed_case_do_not_change` |
 | UR-16 | SR-49 | CR-09 | `audit/services.py` `record`, `audit/apps.py` | `test_audit.py`: `test_custody_entries_and_tasks_are_recorded`, `test_login_and_logout_are_recorded`, `test_only_an_administrator_reads_the_log`, `test_the_log_has_pages` |
-| UR-17 | SR-50 | CR-09 | `notifications/services.py` `notify` | `test_notifications.py`: `test_people_added_to_a_case_are_told_but_not_the_manager`, `test_a_task_and_a_handover_tell_the_person`, `test_reading_marks_only_my_own_notices`, `test_email_follows_the_profile_switch`, `test_pages_and_marking_chosen_notices` |
+| UR-17 | SR-50 | CR-09 | `notifications/services.py` `notify` | `test_notifications.py`: `test_people_added_to_a_case_are_told_but_not_the_manager`, `test_a_task_and_a_handover_tell_the_person`, `test_reading_marks_only_my_own_notices`, `test_pages_and_marking_chosen_notices` |
 | UR-13 | SR-51 | CR-09 | `cases/dashboard.py` `overview` | `test_cases.py`: `test_dashboard_counts_only_my_cases`; *front end* `App.test.tsx`: "shows the figures and the charts with their numbers" |
 | URC-2 | SC-01 | US-26 | whole system | *manual*: timed run with 20 users, before release 1.0 |
 | URC-3 | SC-02 | US-01 | `frontend/src/` | *manual*: browser checklist |

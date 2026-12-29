@@ -1,4 +1,4 @@
-"""Notices: who gets one, that nobody reads another's, and the email switch."""
+"""Notices: who gets one, and that nobody reads another's."""
 
 from datetime import date
 
@@ -45,20 +45,6 @@ def test_reading_marks_only_my_own_notices(team):
     assert Notification.objects.get(pk=notice_id).read_at is not None
     Browser(team.hina).send("POST", "notifications/read")
     assert Browser(team.hina).get("/api/notifications").json()["unread"] == 0
-
-
-def test_email_follows_the_profile_switch(team, mailoutbox, django_capture_on_commit_callbacks):
-    Browser(team.hina).send("PATCH", "me/settings", {"email_notifications": False})
-    team.hina.refresh_from_db()
-    with django_capture_on_commit_callbacks(execute=True):
-        create_task(
-            team.case.pk, team.sana, assignee=team.hina.pk, title="A", deadline=date(2027, 1, 1)
-        )
-        create_task(
-            team.case.pk, team.sana, assignee=team.ali.pk, title="B", deadline=date(2027, 1, 1)
-        )
-    assert [mail.to for mail in mailoutbox] == [[team.ali.email]]
-    assert any("gave you a task" in text for text in texts(team.hina))
 
 
 def test_an_outsider_gets_no_notices():

@@ -35,7 +35,7 @@ CaseTrace is **tamper-evident**: it shows that a record was changed. It does not
 | Can we build it with our skills and tools? | Yes. It is one Django application with a React front end. The hardest parts are the custody chain and login joining, and tested starting code exists for both. |
 | Can we build it in the time? | Likely, because the scope is six features and 101 story points. We do not know our speed yet. We measure it after the first two sprints and then move low-priority stories if needed. |
 | What does it cost? | The software is free to use. Hosting, email and file storage may cost money. We check the current prices before any deployment. Development needs none of them. |
-| Can it work with other systems? | It needs Google only for optional login, and Cloudflare R2 only for optional storage. Without them it uses email login and a local folder. |
+| Can it work with other systems? | It needs none. Login, files and notices all work inside CaseTrace (CR-10). |
 | Is it legal and ethical to run? | Only invented data is used. Real case data must wait until the Django 5.2 upgrade and a legal check. |
 
 **Decision:** go ahead. The largest doubt is time, so the plan delivers working parts early.
@@ -90,8 +90,8 @@ Sprint 2 is the largest, at nearly twice the size of the next ones. If the team'
 | R1 | We cannot explain code we did not write | High | High | Stop after each stage, viva questions, one task done by us |
 | R2 | The custody chain has a mistake | Medium | High | Tests first, 50 writers at once, attack tests |
 | R3 | Work takes longer than planned | Medium | High | Stories are in priority order; the lowest ones move out first |
-| R4 | Joining a Google login lets a stranger in | Low | High | Only verified emails are joined; tests cover each case |
+| R4 | Joining a Google login lets a stranger in | None now | High | Closed: Google login was removed by CR-10 |
 | R5 | Django 5.1 has known security problems | Certain | Medium | Invented data only, then upgrade to 5.2 in CR-02 |
 | R6 | The signing key is lost or stolen | Low | High | Kept outside the database and the repository; the fingerprint is sent separately |
-| R7 | R2 or Google accounts are not ready | Medium | Low | Local folder and email login work without them |
+| R7 | R2 or Google accounts are not ready | None now | Low | Closed: both were removed by CR-10 |
 | R8 | People find the screens confusing | Medium | Medium | Prototype test with five people in stage 2 |

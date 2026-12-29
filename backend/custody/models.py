@@ -41,7 +41,6 @@ class Handover(models.Model):
     reason = models.CharField(max_length=500, blank=True)
     sent_at = models.DateTimeField(auto_now_add=True)
     answered_at = models.DateTimeField(null=True)
-    reminded_at = models.DateTimeField(null=True)
 
     class Meta:
         constraints = [

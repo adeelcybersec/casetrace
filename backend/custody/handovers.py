@@ -1,11 +1,7 @@
 """Rules for handing an item from one person to another. The receiver must agree."""
 
-import logging
 from datetime import timedelta
-from smtplib import SMTPException
 
-from django.conf import settings
-from django.core.mail import send_mail
 from django.db import transaction
 from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied, ValidationError
@@ -20,7 +16,6 @@ from .models import CustodyEntry, Handover
 from .services import append_entry, person
 
 REMIND_AFTER = timedelta(hours=24)
-logger = logging.getLogger("casetrace")
 
 
 def waiting_for(user):
@@ -97,38 +92,3 @@ def cancel_handover(handover_id, user) -> None:
 
 def waits_too_long(handover: Handover) -> bool:
     return timezone.now() - handover.sent_at >= REMIND_AFTER
-
-
-def send_reminder(handover: Handover) -> None:
-    """The email holds no private details."""
-    number = handover.exhibit.case.number
-    send_mail(
-        f"CaseTrace: an item in {number} is waiting for you",
-        f"Someone sent you an item in case {number} more than 24 hours ago.\n"
-        f"Accept or reject it here: {settings.FRONTEND_URL}/handovers\n",
-        None,
-        [handover.receiver.email],
-    )
-
-
-def send_reminders() -> int:
-    """Email each receiver once. If one email fails, the next run tries it again."""
-    late = timezone.now() - REMIND_AFTER
-    waiting = Handover.objects.filter(
-        state=Handover.State.PENDING,
-        sent_at__lte=late,
-        reminded_at=None,
-        receiver__is_active=True,
-        # The person turned email notices off in their profile.
-        receiver__email_notifications=True,
-    )
-    count = 0
-    for handover in waiting.select_related("exhibit__case", "receiver"):
-        try:
-            send_reminder(handover)
-        except (SMTPException, OSError):
-            logger.error("The reminder for handover %s could not be sent", handover.pk)
-            continue
-        Handover.objects.filter(pk=handover.pk).update(reminded_at=timezone.now())
-        count += 1
-    return count

@@ -3,7 +3,6 @@
 from types import SimpleNamespace
 
 import pytest
-from allauth.account.models import EmailAddress
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client
 
@@ -36,7 +35,6 @@ def make_user(
     """
     email = f"{name.lower()}@example.com"
     user = User.objects.create_user(email, password, first_name=name, **extra)
-    EmailAddress.objects.create(user=user, email=email, verified=True, primary=True)
     if organization and not user.is_staff:
         join(user, organization, OrgRole.MANAGER if can_create_cases else OrgRole.MEMBER)
     return user
@@ -55,12 +53,6 @@ class Browser(Client):
 
     def _json(self, data):
         return self._encode_json(data or {}, "application/json")
-
-
-@pytest.fixture(autouse=True)
-def email_check_on(settings):
-    """The tests check the real rule, even when the local .env turns the email link off."""
-    settings.ACCOUNT_EMAIL_VERIFICATION = "mandatory"
 
 
 @pytest.fixture(autouse=True)

@@ -43,7 +43,7 @@
 
 9. **Why 404 and not 403 for an outsider?** 403 would tell them that the case exists. A member with the wrong role gets 403, because they already know about the case.
 
-10. **What happens if I first use a password and then Google with the same email?** Both reach one account. If the email was already verified, the password still works. If it was not, the password is removed, because a stranger may have set it.
+10. **Can a stranger make an account?** No. Only a site administrator makes accounts, and the sign-up address answers 404 (CR-10). Google login was planned here and removed before the final version.
 
 11. **What is the difference between a user and a system requirement?** A user requirement tells a customer what is needed in simple words. A system requirement tells a developer exactly what the system shall do.
 

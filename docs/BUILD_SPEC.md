@@ -1,5 +1,7 @@
 # CaseTrace: guided build for our Software Engineering course
 
+> **Changed by CR-10 on 2026-12-30:** sign-up, emailed links, every other email, Google login, Cloudflare R2, the Windows installer and the Swagger page were removed. The parts below that describe them are kept as history. See `docs/changes/CR-10.md`.
+
 You are our senior engineer and teacher. We are BS Cyber Security and Digital Forensics students. We must **defend this project in a viva**, so our understanding matters as much as working code. Keep everything simple enough to explain after reading it once.
 
 We also want to reuse what we learn, and some of the material, in later software engineering and secure software engineering projects.

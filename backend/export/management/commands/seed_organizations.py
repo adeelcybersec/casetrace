@@ -10,14 +10,12 @@ from datetime import timedelta
 from importlib import import_module
 
 from allauth.account.models import EmailAddress, EmailConfirmation
-from allauth.socialaccount.models import SocialAccount, SocialApp, SocialToken
 from allauth.usersessions.models import UserSession
 from django.conf import settings
 from django.contrib.auth.models import Group, Permission
 from django.core.cache import cache
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
-from django.test.utils import override_settings
 from django.utils import timezone
 
 from accounts.models import User
@@ -66,11 +64,8 @@ ADMINISTRATOR = "Parveen Akhtar"
 
 def make_account(name: str, password: str, **extra) -> User:
     first, last = name.split()
-    user = User.objects.create_user(
-        f"{first.lower()}@example.com", password, first_name=first, last_name=last, **extra
-    )
-    EmailAddress.objects.create(user=user, email=user.email, verified=True, primary=True)
-    return user
+    email = f"{first.lower()}@example.com"
+    return User.objects.create_user(email, password, first_name=first, last_name=last, **extra)
 
 
 def days_ago(days: int):
@@ -178,10 +173,6 @@ def fill_library_tables(person: User, administrator: User) -> None:
     EmailConfirmation.objects.create(
         email_address=address, sent=timezone.now(), key=secrets.token_hex(32)
     )
-    # The provider "demo" does not exist, so the real Google login never sees this row.
-    app = SocialApp.objects.create(provider="demo", name="Demonstration login", client_id="demo")
-    account = SocialAccount.objects.create(user=person, provider="demo", uid=secrets.token_hex(8))
-    SocialToken.objects.create(app=app, account=account, token=secrets.token_hex(16))
     session = import_module(settings.SESSION_ENGINE).SessionStore()
     session["demonstration"] = True
     session.create()
@@ -203,10 +194,8 @@ class Command(BaseCommand):
         if User.objects.filter(email="zara@example.com").exists():
             raise CommandError("The invented organizations are already here.")
         password = secrets.token_urlsafe(12)
-        # Notices are emailed when the transaction ends, so the override must be outside it.
-        with override_settings(EMAIL_BACKEND="django.core.mail.backends.dummy.EmailBackend"):
-            with transaction.atomic():
-                self.add_everything(password)
+        with transaction.atomic():
+            self.add_everything(password)
         self.stdout.write(f"The password of every person made now is: {password}")
 
     def add_everything(self, password: str) -> None:

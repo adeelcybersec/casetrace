@@ -3,9 +3,7 @@
 import hashlib
 import time
 
-import boto3
 import pytest
-from moto import mock_aws
 
 from cases.models import Case
 from cases.services import move_case
@@ -20,21 +18,6 @@ pytestmark = pytest.mark.django_db
 HASH = "ab" * 32
 
 
-@pytest.fixture(params=["local", "r2"])
-def both_storages(request, settings):
-    """Run a test twice: with the local folder, and with a pretend R2."""
-    if request.param == "local":
-        yield
-        return
-    settings.STORAGE_BACKEND, settings.R2_BUCKET = "r2", "casetrace"
-    settings.R2_ACCESS_KEY_ID = settings.R2_SECRET_ACCESS_KEY = "test"
-    with mock_aws():
-        storage.bucket.cache_clear()
-        boto3.client("s3", region_name="us-east-1").create_bucket(Bucket="casetrace")
-        yield
-    storage.bucket.cache_clear()
-
-
 def register(user, case, photo=PNG, **changes):
     data = PHONE | changes | {"photo": upload(photo, "phone.png")}
     return Browser(user).post(f"/api/cases/{case.pk}/exhibits", data)
@@ -45,7 +28,7 @@ def send_file(user, exhibit, content: bytes, name="notes.txt"):
     return Browser(user).post(address, {"file": upload(content, name)})
 
 
-def test_person_who_registers_is_first_holder(team, both_storages):
+def test_person_who_registers_is_first_holder(team):
     answer = register(team.ali, team.case)
     assert answer.status_code == 201
     assert answer.json()["number"] == "E01"
@@ -95,7 +78,7 @@ def test_file_size_limits(team, phone, settings, size, status):
     assert send_file(team.ali, phone, size * b"x").status_code == status
 
 
-def test_server_calculates_the_hash(team, phone, both_storages):
+def test_server_calculates_the_hash(team, phone):
     content = b"findings " * 300_000  # larger than one piece
     file = send_file(team.ali, phone, content).json()
     assert file["sha256"] == hashlib.sha256(content).hexdigest()
@@ -135,7 +118,7 @@ def test_wrong_hash_text_is_refused(team, phone, wrong):
     assert set(answer.json()["fields"]) == {"sha256"}
 
 
-def test_hash_check_uses_first_custody_entry(team, phone, both_storages):
+def test_hash_check_uses_first_custody_entry(team, phone):
     """A person who changes both the file and the file table is still found."""
     file = add_file(phone, team.ali, upload(b"original"))
     address = f"files/{file.pk}/hash-checks"
@@ -147,7 +130,7 @@ def test_hash_check_uses_first_custody_entry(team, phone, both_storages):
     assert CustodyEntry.objects.last().details["matches"] is False
 
 
-def test_missing_stored_file_is_reported(team, phone, both_storages):
+def test_missing_stored_file_is_reported(team, phone):
     file = add_file(phone, team.ali, upload(b"original"))
     storage.remove(file.storage_key)
     answer = Browser(team.ali).send("POST", f"files/{file.pk}/hash-checks")
@@ -176,16 +159,6 @@ def test_link_expires_after_60_seconds(team, phone, monkeypatch):
     now = time.time()
     monkeypatch.setattr(time, "time", lambda: now + 61)
     assert storage.read_link(link.rsplit("/", 1)[1]) is None
-
-
-def test_r2_link_lasts_60_seconds_and_forces_a_download(settings):
-    settings.STORAGE_BACKEND, settings.R2_BUCKET = "r2", "casetrace"
-    settings.R2_ACCESS_KEY_ID = settings.R2_SECRET_ACCESS_KEY = "test"
-    storage.bucket.cache_clear()
-    link = storage.make_link(1, "cases/1/a", "secret name.txt")
-    storage.bucket.cache_clear()
-    assert "X-Amz-Expires=60" in link
-    assert "response-content-disposition=attachment" in link
 
 
 def test_object_name_has_only_ids(team, phone):

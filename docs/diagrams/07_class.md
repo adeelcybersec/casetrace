@@ -7,7 +7,6 @@ classDiagram
     class User {
         email
         is_active
-        email_notifications
     }
     class Organization {
         name

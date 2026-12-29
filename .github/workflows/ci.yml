@@ -15,7 +15,6 @@ env:
   POSTGRES_USER: casetrace
   POSTGRES_PASSWORD: ci-only
   POSTGRES_HOST: localhost
-  STORAGE_BACKEND: local
 
 jobs:
   backend:
@@ -113,7 +112,7 @@ jobs:
         run: >-
           docker run -d --name casetrace --network host
           -e DJANGO_SECRET_KEY -e POSTGRES_DB -e POSTGRES_USER -e POSTGRES_PASSWORD
-          -e POSTGRES_HOST -e STORAGE_BACKEND
+          -e POSTGRES_HOST
           casetrace-zap sh -c "python manage.py migrate --noinput
           && python manage.py createcachetable
           && gunicorn config.wsgi --bind 0.0.0.0:8000"

@@ -5,11 +5,11 @@
 | Part | Files | What to change |
 |---|---|---|
 | Project start | `docker-compose.yml`, `.env.example`, `.gitattributes`, `backend/pyproject.toml`, `backend/.flake8` | Names and passwords |
-| Accounts | `backend/accounts/`, `backend/config/inputs.py`, the allauth part of `settings.py`, `docs/GOOGLE_SETUP.md` | Remove `can_create_cases`. In `accounts/views.py`, remove `leads_a_case`, which comes from `cases`. |
+| Accounts | `backend/accounts/`, `backend/config/inputs.py`, the allauth part of `settings.py` | Remove `can_create_cases`. In `accounts/views.py`, remove `leads_a_case`, which comes from `cases`. |
 | Errors | `backend/config/errors.py`, `login.py`, `logs.py` | Nothing |
 | Permissions | The idea of `cases/permissions.py`: one function that answers 404 or 403 | Replace "case" with your own main thing, such as a project or a class |
 | Access test | `backend/tests/test_access.py` | The table of addresses. Keep the test that fails when an address is missing. |
-| File storage | `backend/evidence/storage.py`, `docs/R2_SETUP.md` | The object names |
+| File storage | `backend/evidence/storage.py` | The object names |
 | Requests from React | `frontend/src/api/http.ts`, `frontend/src/components/` | Nothing, or the colours |
 | CI | `.github/workflows/ci.yml`, `.pre-commit-config.yaml` | The Semgrep rule about custody |
 | Image | `Dockerfile`, `.dockerignore` | The user name |

@@ -1,8 +1,13 @@
 """The custody chain. The first tests for it are in test_core.py."""
 
+from datetime import timedelta
+
 import pytest
 from django.db import connection
+from django.utils import timezone
 
+from custody.handovers import send_handover
+from custody.models import Handover
 from custody.services import append_entry, verify_chain
 
 from .conftest import Browser
@@ -47,3 +52,10 @@ def test_page_opens_even_when_an_entry_cannot_be_read(team):
     record = Browser(team.hina).get(f"/api/cases/{team.case.pk}/custody").json()
     assert record["entries"][0]["summary"] == "NEW (this entry cannot be read)"
     assert record["broken_at"] == 1
+
+
+def test_dashboard_says_that_a_handover_waits_too_long(team, phone):
+    send_handover(phone.pk, team.ali, receiver=team.bilal.pk, purpose="Make a copy")
+    Handover.objects.update(sent_at=timezone.now() - timedelta(hours=30))
+    [task] = Browser(team.bilal).get("/api/dashboard").json()["tasks"]
+    assert task["text"] == "Waiting more than 24 hours: confirm that you received"

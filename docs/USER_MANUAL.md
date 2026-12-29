@@ -2,9 +2,9 @@
 
 ## Your account
 
-Sign up with your email and a password of at least 12 characters. Open the link in the email, then log in. The first time, CaseTrace asks your name. Choose it with care, because custody entries keep it for ever. The **Continue with Google** button is switched off until the team sets up Google login.
+The site administrator makes your account and gives you a first password. Log in, open **Profile** and change it to one that only you know, with at least 12 characters. If CaseTrace asks your name, choose it with care, because custody entries keep it for ever.
 
-After three wrong passwords the login is locked for 15 minutes. **Forgot password?** lets you set a new one.
+After three wrong passwords the login is locked for 15 minutes. If you forgot your password, ask the site administrator.
 
 On a small screen, the **Menu** button opens the menu, and tables are shown as cards.
 
@@ -31,7 +31,7 @@ You see only cases that you belong to.
 - **Evidence items:** the items of all your cases, with search and a type filter.
 - **Handovers:** items that wait for your answer.
 - **Notifications:** the bell shows the newest notices. **Mark all as read** clears them.
-- **Profile:** turn **Email notifications** on or off.
+- **Profile:** see your roles and change your password.
 
 ## From start to end
 

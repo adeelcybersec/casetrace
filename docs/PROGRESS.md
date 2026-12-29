@@ -128,3 +128,9 @@ Tick a box only when the work meets section 13 of `BUILD_SPEC.md`. After an inte
 - [x] Phone, tablet and desktop layouts: menu button, tables as cards, readable chart
 - [x] Findings in the PDF; documents and diagrams in line with the code
 - [ ] Tasks in the PDF and in `seed_demo`
+
+## CR-10: remove what is not used or does not work
+
+- [x] Sign-up, password reset, emails and reminders; first password by the administrator; password change in the profile
+- [x] Google login, Cloudflare R2, the Windows installer and Swagger
+- [x] Documents and diagrams in line with the code

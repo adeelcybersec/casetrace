@@ -1,4 +1,4 @@
-import type { Me, MyOrganization, OrgMember, OrgRole } from "../types";
+import type { MyOrganization, OrgMember, OrgRole } from "../types";
 import { get, patch, post } from "./http";
 
 const done = () => undefined;
@@ -14,4 +14,3 @@ export const invitePerson = (email: string, role: OrgRole) => post("organization
 export const answerInvitation = (invitationId: number, accept: boolean) =>
   post(`invitations/${invitationId}/${accept ? "accept" : "decline"}`).then(done);
 export const changeOrgRole = (userId: string, role: OrgRole) => patch<OrgMember>(`organization/members/${userId}`, { role });
-export const setEmailNotifications = (allowed: boolean) => patch<Me>("me/settings", { email_notifications: allowed });

@@ -21,11 +21,11 @@ See `diagrams/01_context.md`, `10_component.md` and `11_deployment.md`.
 
 | App | Owns these tables | Main functions |
 |---|---|---|
-| `accounts` | User | `add_user`, `update_user`, `give_name`, `set_email_notifications` |
+| `accounts` | User | `add_user`, `update_user`, `give_name` |
 | `organizations` | Organization, Membership, JoinRequest | `create_organization`, `request_to_join`, `accept_request`, `refuse_request`, `change_role`, `invite`, `answer_invitation` |
 | `cases` | Case, CaseMember, Note | `open_case`, `add_member`, `move_case`, `reopen_case`, `add_note`; `overview` for the dashboard |
 | `evidence` | Exhibit, DigitalFile, HashCheck | `register_exhibit`, `add_file`, `add_outside_file`, `check_hash`, `set_holder`, `record_outcome`, `hashes_match` |
-| `custody` | CustodyEntry, Handover | `append_entry`, `verify_chain`, `send_handover`, `accept_handover`, `reject_handover`, `cancel_handover`, `send_reminders` |
+| `custody` | CustodyEntry, Handover | `append_entry`, `verify_chain`, `send_handover`, `accept_handover`, `reject_handover`, `cancel_handover` |
 | `tasks` | Task | `create_task`, `update_task`, `open_tasks_of` |
 | `reports` | Report, Finding, Review | `start_version`, `save_draft`, `send_for_review`, `approve_report`, `return_report` |
 | `export` | Checkpoint | `make_checkpoint`, `check_checkpoints`, `check_record`, `closing_checks`, `close_case`, `build_export` |
@@ -161,7 +161,7 @@ The screens follow the dark dashboard design chosen for CR-09 (D-79). It replace
 
 | Screen | Address | What a person does there | API used |
 |---|---|---|---|
-| Login | `/login` | Log in by email or Google | allauth |
+| Login | `/login` | Log in by email and password | allauth |
 | Dashboard | `/` | See figures, charts, waiting work, my cases, tasks and recent activity | `GET /api/dashboard` |
 | Cases | `/cases` | Search and filter cases, and open one | `GET /api/cases` |
 | New case | `/cases/new` | Give title, authority, details and people | `POST /api/cases` |
@@ -175,18 +175,16 @@ The screens follow the dark dashboard design chosen for CR-09 (D-79). It replace
 | Close and export | `/cases/:id/close` | See what is missing, close, download | `GET /api/cases/:id/closing` |
 | Organization | `/organization` | Join or make one; the owner manages members and invitations | `/api/organization`, `/api/organizations` |
 | Notifications | `/notifications` | Read notices and mark them read | `/api/notifications` |
-| Profile | `/profile` | Turn email notifications on or off | `PATCH /api/me/settings` |
+| Profile | `/profile` | See my roles, change my password | allauth |
 | Users | `/users` | Manage accounts (administrator) | `/api/users` |
 | Audit log | `/audit` | Read who did what (administrator) | `GET /api/audit` |
-| Sign-up | `/signup` | Create an account | allauth |
 
 A person who is not in an organization is sent to `/organization`.
 
-**Names.** Sign-up asks only for an email and password. A person without a name is asked for one after the first login. Until then they cannot make or join an organization, open a case or be added to one, because custody entries keep names for ever.
+**Names.** An administrator gives each new person a name. The command `createsuperuser` does not, and a person without a name is asked for one after the first login. Until then they cannot make or join an organization, open a case or be added to one, because custody entries keep names for ever.
 
 The custody check on the Case page calls `check_record` in `export/checkpoints.py`, which runs `verify_chain`, `check_checkpoints` and `check_closing`, and then compares the case and evidence tables with the entries (`export/comparison.py`). Approving, closing and exporting call the same function, so all four give the same answer.
 
-Login also needs three small pages that open from emailed links: `/verify-email/:key`, `/password/reset` and `/password/reset/:key`.
 
 **Look:** IBM Plex Sans, and IBM Plex Mono for numbers and hashes. A dark page `#0b0f12`, a grouped sidebar and a top bar `#11171b`, blue `#5aa8f5` for the main colour, yellow `#F2B705` for evidence labels and focus, red `#ff8178` for refusing. The colours are in `frontend/src/index.css`.
 
@@ -195,7 +193,7 @@ Login also needs three small pages that open from emailed links: `/verify-email/
 - All addresses start with `/api`. Data is JSON, except uploads, which are form data.
 - Login uses a session cookie. Every change also needs the CSRF token.
 - Dates are ISO 8601 in UTC.
-- Login, sign-up and password addresses belong to allauth, under `/_allauth/browser/v1/`.
+- Login, session and password change belong to allauth, under `/_allauth/browser/v1/`. Its other addresses answer 404.
 
 **Every error looks like this.** `fields` appears only for wrong input.
 
@@ -222,13 +220,12 @@ While `DJANGO_DEBUG=1`, a logged-in administrator can read the interface at `/ap
 
 | Address | Who | Input | Output | Errors |
 |---|---|---|---|---|
-| `GET /me` | Logged in | none | id, name, email, is_administrator, can_create_cases, organization, org_role, email_notifications | |
+| `GET /me` | Logged in | none | id, name, email, is_administrator, can_create_cases, organization, org_role | |
 | `PATCH /me` | Logged in, name still empty | name | my account | 400, 409 name already set |
-| `PATCH /me/settings` | Logged in | email_notifications | my account | 400 |
 | `GET /dashboard` | Logged in | none | waiting work, open cases, figures for the charts, upcoming tasks, recent activity | |
 | `GET /people` | Can open cases, or manages a case | search | active, named people of my organization: id, name | 400, 403 |
 | `GET /users` | Administrator | none | list of accounts | 403 |
-| `POST /users` | Administrator | name, email | the account; a set-password link is emailed | 400, 403 |
+| `POST /users` | Administrator | name, email, password | the account, without the password | 400, 403 |
 | `PATCH /users/:id` | Administrator | name, is_active | the account | 400, 403, 409 own account |
 
 ### Organizations
@@ -288,7 +285,7 @@ While `DJANGO_DEBUG=1`, a logged-in administrator can read the interface at `/ap
 | `POST /exhibits/:id/outside-files` | Member | name, size, SHA-256, tool | the file | 400, 409 |
 | `POST /files/:id/hash-checks` | Member | outside file only: SHA-256, reason | matches or not | 400, 409 |
 | `GET /files/:id/link` | Member | none | link that lasts 60 seconds | 409 outside file |
-| `GET /local-files/:token` | Member | none | the file; used only when R2 is not set up | |
+| `GET /local-files/:token` | Member | none | the file | |
 | `POST /exhibits/:id/outcome` | Holder | outcome, note | the exhibit | 400, 403, 409 |
 
 The examination, search, timeline, indicator, quick check, sample and demo addresses were removed by CR-08.
@@ -325,7 +322,7 @@ See `diagrams/13_database.md`. Links between tables use `PROTECT`, so nothing th
 
 | Table | Important columns | Rules in the database |
 |---|---|---|
-| `accounts_user` | id (UUID), email, first_name, last_name, is_active, is_staff, email_notifications | email unique without regard to capital letters |
+| `accounts_user` | id (UUID), email, first_name, last_name, is_active, is_staff | email unique without regard to capital letters |
 | `organizations_organization` | name, created_by, created_at | name unique |
 | `organizations_membership` | user, organization, role, joined_at | one row for each user |
 | `organizations_joinrequest` | kind, organization, user, role, message, state, created_at, decided_by, decided_at | one pending row for each organization and user |
@@ -336,7 +333,7 @@ See `diagrams/13_database.md`. Links between tables use `PROTECT`, so nothing th
 | `evidence_digitalfile` | id (UUID), case, number, registered_by, created_at, exhibit, kind, name, size, sha256, tool, storage_key | case and number unique |
 | `evidence_hashcheck` | file, sha256, matches, reason, checked_by, checked_at | |
 | `custody_custodyentry` | case, sequence, action, actor, occurred_at, details, prev_hash, entry_hash | case and sequence unique; no change or delete |
-| `custody_handover` | exhibit, sender, receiver, purpose, state, reason, sent_at, answered_at, reminded_at | one pending row for each exhibit |
+| `custody_handover` | exhibit, sender, receiver, purpose, state, reason, sent_at, answered_at | one pending row for each exhibit |
 | `reports_report` | case, version, author, state, summary, method, limits, created_at, sent_at, pdf_key, pdf_sha256 | case and version unique |
 | `reports_finding` | report, position, text, exhibit (optional) | report and position unique |
 | `reports_review` | report, reviewer, decision, comment, decided_at | one review for each version |
@@ -352,7 +349,7 @@ See `diagrams/13_database.md`. Links between tables use `PROTECT`, so nothing th
 
 ## 10. File storage
 
-`evidence/storage.py` has three functions, `save`, `open_file` and `make_link`, plus `remove` for a failed upload. One setting chooses R2 or the local folder. For R2, the boto3 options `request_checksum_calculation` and `response_checksum_validation` are set to `when_required`. An object name is `cases/<case id>/<file id>`, with no title and no person's name.
+`evidence/storage.py` has three functions, `save`, `open_file` and `make_link`, plus `remove` for a failed upload. Files are kept in one folder on the server's disk. A file name there is `cases/<case id>/<file id>`, with no title and no person's name.
 
 Saving a file:
 

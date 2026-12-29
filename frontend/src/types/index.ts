@@ -24,7 +24,6 @@ export interface Me extends Person {
   can_create_cases: boolean;
   organization: { id: number; name: string } | null;
   org_role: OrgRole | null;
-  email_notifications: boolean;
 }
 
 export interface OrgMember extends Person {
@@ -61,7 +60,6 @@ export interface MyOrganization {
 
 export interface Account extends Me {
   is_active: boolean;
-  login: string;
 }
 
 export interface Member extends Person {

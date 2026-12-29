@@ -122,7 +122,7 @@
 | Business value and quality | Compared | 8 | `LEGACY_SYSTEM.md` | A legacy system is judged by its value and its quality. High value with low quality, as we assume here, suggests replacing or reengineering it. |
 | Fault repair | Used | 8 | `changes/CR-03.md` | Repair makes the software do what it already should. CR-03 repairs an access fault that we add on purpose. |
 | Platform adaptation | Used | 8 | `changes/CR-02.md` | The software is changed to suit a new platform. CR-02 moves from Django 5.1 to 5.2. |
-| Enhancement | Used | 8 | `changes/CR-01.md` | A new feature is added. CR-01 reminds a receiver after 24 hours, and CR-09 adds organizations, tasks, an audit log and notifications. |
+| Enhancement | Used | 8 | `changes/CR-01.md` | A new feature is added. CR-01 shows a receiver that a handover is late after 24 hours, and CR-09 adds organizations, tasks, an audit log and notifications. |
 | Maintenance effort | Team | 8 | `changes/` | Changes after release usually cost more than changes during development. The team must record the real time each change took. |
 | Reengineering and its cost | Compared | 8 | `LEGACY_SYSTEM.md` | An old system is rebuilt to be easier to change, without new features. The cost depends on its quality, tools, data and skilled people. |
 

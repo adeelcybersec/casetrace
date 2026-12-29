@@ -1,11 +1,8 @@
-"""Sign-up, login and the management of accounts."""
+"""Login, passwords and the management of accounts."""
 
 import logging
-import re
-from urllib.parse import unquote
 
 import pytest
-from allauth.account.models import EmailAddress
 from django.core.management import call_command
 
 from accounts.models import User
@@ -29,23 +26,20 @@ def login(browser, email, password=PASSWORD):
     [("Tr0ub4dor-x", False), ("Tr0ub4dor-xy", True), ("Tr0ub4dor-xy-and-18-more-chars", True)],
     ids=["11 characters", "12 characters", "30 characters"],
 )
-def test_password_shorter_than_12_is_refused(client, password, accepted):
-    post(client, "signup", email="new@example.com", password=password)
+def test_password_shorter_than_12_is_refused(password, accepted):
+    data = {"name": "Noor", "email": "new@example.com", "password": password}
+    answer = Browser(make_user("Omar", is_staff=True)).send("POST", "users", data)
+    assert ("password" in answer.json().get("fields", {})) == (not accepted)
     assert User.objects.filter(email="new@example.com").exists() == accepted
 
 
-def test_without_the_email_check_sign_up_logs_in_at_once(client, settings):
-    settings.ACCOUNT_EMAIL_VERIFICATION = "none"
-    assert post(client, "signup", email="new@example.com", password=PASSWORD).status_code == 200
-
-
-def test_unverified_email_cannot_log_in(client, mailoutbox):
-    post(client, "signup", email="new@example.com", password=PASSWORD)
-    assert login(Browser(), "new@example.com") == 401
-    key = re.search(r"/verify-email/(\S+)", mailoutbox[0].body).group(1)
-    # The link holds the key in address form, for example %3A for a colon.
-    post(Browser(), "email/verify", key=unquote(key))
-    assert login(Browser(), "new@example.com") == 200
+@pytest.mark.parametrize(
+    "address", ["signup", "password/request", "password/reset", "email/verify", "provider/redirect"]
+)
+def test_nobody_can_sign_up_or_ask_for_an_email(client, address):
+    data = {"email": "new@example.com", "password": PASSWORD}
+    assert post(client, address, **data).status_code == 404
+    assert not User.objects.exists()
 
 
 def test_capital_letters_in_an_email_do_not_matter(client):
@@ -137,34 +131,35 @@ def test_only_administrator_manages_accounts(team):
     assert browser.send("PATCH", f"users/{team.ali.pk}", {}).status_code == 403
 
 
-def test_new_account_gets_a_link_to_set_a_password(mailoutbox):
-    data = {"name": "Noor", "email": "Noor@Example.com"}
+def test_new_person_logs_in_with_the_first_password():
+    data = {"name": "Noor", "email": "Noor@Example.com", "password": PASSWORD}
     admin = Browser(make_user("Omar", is_staff=True))
-    assert admin.send("POST", "users", data).json()["login"] == "No password yet"
+    answer = admin.send("POST", "users", data)
+    assert answer.status_code == 201
+    assert PASSWORD not in answer.content.decode()
     assert admin.send("POST", "users", data).status_code == 400  # the email is already used
-    key = re.search(r"/password/reset/(\S+)", mailoutbox[0].body).group(1)
-    post(Browser(), "password/reset", key=key, password=PASSWORD)
     assert login(Browser(), "noor@example.com") == 200
+
+
+def test_person_changes_their_own_password():
+    make_user("Ali", PASSWORD)
+    browser, new = Browser(), "another-long-passphrase-2"
+    login(browser, "ali@example.com")
+
+    def change(current):
+        data = {"current_password": current, "new_password": new}
+        address = "/_allauth/browser/v1/account/password/change"
+        return browser.post(address, data, content_type="application/json").status_code
+
+    assert change("a-wrong-password") == 400
+    assert change(PASSWORD) == 200
+    assert browser.get("/api/me").status_code == 200  # still logged in
+    assert login(Browser(), "ali@example.com") == 400
+    assert login(Browser(), "ali@example.com", new) == 200
 
 
 def test_administrator_made_by_command_can_log_in(client, monkeypatch):
     monkeypatch.setenv("DJANGO_SUPERUSER_PASSWORD", PASSWORD)
     call_command("createsuperuser", email="omar@example.com", interactive=False, verbosity=0)
-    assert EmailAddress.objects.get().verified
     assert login(client, "omar@example.com") == 200
     assert client.get("/api/me").json()["is_administrator"]
-
-
-def test_sign_up_still_works_when_the_mail_server_fails(client, caplog):
-    from smtplib import SMTPServerDisconnected
-    from unittest import mock
-
-    broken = mock.patch(
-        "allauth.account.adapter.DefaultAccountAdapter.send_mail",
-        side_effect=SMTPServerDisconnected("down"),
-    )
-    with broken:
-        answer = post(client, "signup", email="new@example.com", password=PASSWORD)
-    assert answer.status_code != 500
-    assert User.objects.filter(email="new@example.com").exists()
-    assert "SMTPServerDisconnected" in caplog.text and "new@example.com" not in caplog.text

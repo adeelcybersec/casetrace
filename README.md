@@ -6,7 +6,7 @@ Each organization sees only its own cases. It also has case roles, investigation
 
 It is a course project in software engineering.
 
-> **Use invented case data only.** No real case data was ever allowed before the upgrade to Django 5.2 (`docs/changes/CR-02.md`). It is still not allowed until the team has checked Google login, file storage and the server settings with real accounts.
+> **Use invented case data only.** No real case data was ever allowed before the upgrade to Django 5.2 (`docs/changes/CR-02.md`). It is still not allowed until the team has checked file storage and the server settings on the real server.
 
 ## Start it
 

@@ -112,8 +112,6 @@ One full test run also failed once: `test_fifty_parallel_writers_make_one_chain`
 ## 8. Not tested
 
 - Speed (SC-01) since CR-09 added organizations, tasks and the dashboard figures.
-- Real Google login and real Cloudflare R2. Stand-ins were used.
-- Real email sending.
 - Uploading a real 500 MB file.
 - User tests and acceptance tests: TO BE FILLED BY THE TEAM
 

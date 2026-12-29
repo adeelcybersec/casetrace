@@ -18,11 +18,13 @@ A story is finished only when it meets section 13 of `BUILD_SPEC.md`.
 
 ### Stage 3: accounts and cases
 
-**US-02 Sign up and log in** (Must, 5). As a team member, I want to log in with my email and password, so that my work is saved under my name.
+**US-02 Log in** (Must, 5). As a team member, I want to log in with my email and password, so that my work is saved under my name.
 - An 11-character password is refused; 12 is accepted.
-- I cannot log in before I open the link in the email.
+- Only an administrator can make my account. I log in with the first password they gave me, and I can change it (CR-10).
 - I am asked for my name before I can join a case.
 - `Ali@Example.com` and `ali@example.com` are the same account.
+
+*Removed by CR-10 on 2026-12-30. Kept here as history.*
 
 **US-03 Log in with Google** (Must, 5). As a team member, I want to use Google, so that I need no extra password.
 - My verified account is joined and its password still works.
@@ -77,7 +79,6 @@ A story is finished only when it meets section 13 of `BUILD_SPEC.md`.
 
 **US-14 Keep files private** (Must, 3). As a case lead, I want files to stay private, so that a leaked link is of little use.
 - A link stops working after 60 seconds.
-- R2 and the local folder behave the same way.
 
 ### Stage 5: handover and custody
 
@@ -143,8 +144,7 @@ A story is finished only when it meets section 13 of `BUILD_SPEC.md`.
 ## Release 1.1
 
 **US-28 Remind the receiver** (Should, 2). As a sender, I want the receiver to be reminded, so that my item does not wait for ever. Added by CR-01.
-- After 24 hours the receiver gets one email, and never a second one for the same handover.
-- The email holds no title, item or name.
+- *CR-10 removed the email. Only the line on the dashboard is left.*
 - The dashboard says that the handover is late.
 
 ## Release 1.2

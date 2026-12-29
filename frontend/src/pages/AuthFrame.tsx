@@ -27,7 +27,7 @@ function SampleLabel() {
   );
 }
 
-/** The two halves of the login screen. Sign-up and the emailed links use it too. */
+/** The two halves of the login screen. The page that asks for a name uses it too. */
 export function AuthFrame({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col-reverse bg-card md:flex-row">

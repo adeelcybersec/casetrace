@@ -16,10 +16,12 @@ class NewUserInput(NameInput):
     email = serializers.EmailField(
         max_length=254, error_messages={"required": "Enter an email.", "blank": "Enter an email."}
     )
-
-
-class SettingsInput(serializers.Serializer):
-    email_notifications = serializers.BooleanField()
+    # Spaces may be part of a password, so they stay.
+    password = serializers.CharField(
+        max_length=128,
+        trim_whitespace=False,
+        error_messages={"required": "Enter a password.", "blank": "Enter a password."},
+    )
 
 
 class ChangeUserInput(NameInput):
@@ -40,12 +42,8 @@ def me_data(user: User) -> dict:
         "can_create_cases": bool(member and member.role in OPENERS),
         "organization": organization or None,
         "org_role": member.role if member else None,
-        "email_notifications": user.email_notifications,
     }
 
 
 def account_data(user: User) -> dict:
-    ways = ["Email"] if user.has_usable_password() else []
-    ways += ["Google"] if user.socialaccount_set.all() else []
-    login = " and ".join(ways) or "No password yet"
-    return me_data(user) | {"is_active": user.is_active, "login": login}
+    return me_data(user) | {"is_active": user.is_active}
