@@ -57,6 +57,8 @@ if API_DOCS:
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    # Before WhiteNoise, so the built files get the browser rules too.
+    "config.middleware.security_headers",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "config.middleware.limit_request_size",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -235,6 +237,8 @@ SIGNING_KEY_FILE = os.environ.get("SIGNING_KEY_FILE", BASE_DIR / "signing_key.pe
 
 FRONTEND_DIST = BASE_DIR.parent / "frontend" / "dist"
 WHITENOISE_ROOT = FRONTEND_DIST if FRONTEND_DIST.exists() else None
+# Other sites have no reason to read CaseTrace's files (ZAP rule 10098).
+WHITENOISE_ALLOW_ALL_ORIGINS = False
 STATIC_URL = "/static/"
 
 LOGGING = {
