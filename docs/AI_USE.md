@@ -47,3 +47,5 @@ No application code was written in stage 1. No interview, user test or measureme
 | | | |
 
 On 2026-12-29 Claude also added, at the team's request: organizations with join requests and invitations, notifications with email, owner-only member emails, a Swagger page for administrators, a development switch for email confirmation, and DRF list classes. The team should read `docs/DECISIONS.md` D-82 to D-90 and be able to explain each one.
+
+On 2026-12-29 the AI also wrote `seed_organizations`, its tests, `scripts/start.sh`, `railway.json` and `DEPLOY_RAILWAY.md` at the project owner's request, and tried the image locally with production settings.
