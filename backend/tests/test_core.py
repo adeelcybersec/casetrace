@@ -15,6 +15,7 @@ from django.db import DatabaseError, connection, transaction
 from accounts.models import User
 from custody.models import Case, CustodyEntry
 from custody.services import append_entry, verify_chain
+from organizations.models import Organization
 
 PASSWORD = "a-long-test-passphrase-1"
 
@@ -76,7 +77,8 @@ def test_new_google_user_has_no_username():
 @pytest.mark.django_db
 def test_custody_rows_are_append_only():
     user = User.objects.create_user("a@example.com")
-    case = Case.objects.create(title="t")
+    lab = Organization.objects.create(name="Invented lab", created_by=user)
+    case = Case.objects.create(title="t", organization=lab)
     append_entry(case_id=case.pk, action="RECEIVED", actor=user)
     for sql in ("UPDATE custody_custodyentry SET action='X'", "DELETE FROM custody_custodyentry"):
         with pytest.raises(DatabaseError), transaction.atomic(), connection.cursor() as c:
@@ -87,7 +89,8 @@ def test_custody_rows_are_append_only():
 @pytest.mark.django_db(transaction=True)
 def test_fifty_parallel_writers_make_one_chain():
     user = User.objects.create_user("a@example.com")
-    case = Case.objects.create(title="t")
+    lab = Organization.objects.create(name="Invented lab", created_by=user)
+    case = Case.objects.create(title="t", organization=lab)
 
     def write():
         try:

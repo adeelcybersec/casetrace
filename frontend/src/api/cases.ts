@@ -1,12 +1,25 @@
-import type { CaseDetail, CaseSummary, CustodyRecord, Dashboard, Exhibit, Note, Role } from "../types";
+import type { CaseDetail, CaseSummary, CustodyRecord, Dashboard, Exhibit, Note, Role, Paged } from "../types";
 import { get, post } from "./http";
 
 const done = () => undefined;
 
 export const getDashboard = () => get<Dashboard>("dashboard");
-export const getCases = (search: string) => get<CaseSummary[]>(`cases?search=${encodeURIComponent(search.trim())}`);
-export const openCase = (title: string, authority: string, investigators: string[], reviewers: string[]) =>
-  post<CaseDetail>("cases", { title, authority, investigators, reviewers }).then((created) => created.id);
+/** Empty filters are left out, because the server reads a missing filter as "any". */
+export function getCases(filters: Record<string, string>) {
+  const chosen = Object.entries(filters).filter(([, value]) => value.trim());
+  return get<Paged<CaseSummary>>(`cases?${new URLSearchParams(chosen.map(([name, value]) => [name, value.trim()]))}`);
+}
+
+export interface NewCase {
+  title: string;
+  authority: string;
+  description: string;
+  category: string;
+  priority: string;
+  investigators: string[];
+  analysts: string[];
+}
+export const openCase = (fields: NewCase) => post<CaseDetail>("cases", fields).then((created) => created.id);
 
 export const getCase = (caseId: number) => get<CaseDetail>(`cases/${caseId}`);
 export const getExhibits = (caseId: number) => get<Exhibit[]>(`cases/${caseId}/exhibits`);

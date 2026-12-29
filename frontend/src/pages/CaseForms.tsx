@@ -25,7 +25,7 @@ export function AddPersonForm({ detail, close }: { detail: CaseDetail; close: Cl
                   .filter((one) => !detail.people.some((member) => member.id === one.id))
                   .map((one) => (
                     <option key={one.id} value={one.id}>
-                      {one.name}, {one.email}
+                      {one.name}
                     </option>
                   ))}
               </SelectField>

@@ -19,6 +19,7 @@ from .summaries import summary
 def entry_data(entry) -> dict:
     return {
         "sequence": entry.sequence,
+        "action": entry.action,
         "summary": summary(entry),
         "actor": entry.actor.name,
         "occurred_at": entry.occurred_at,
