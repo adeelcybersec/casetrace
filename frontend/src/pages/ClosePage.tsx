@@ -2,6 +2,7 @@ import { useCallback } from "react";
 import { useParams } from "react-router";
 import { closeCase, exportAddress, getCase, getClosing } from "../api";
 import { Button } from "../components/Button";
+import { ConfirmButton } from "../components/ConfirmButton";
 import { Loaded } from "../components/Loaded";
 import { Check, ErrorMessage, Message, PageHeader, Panel } from "../components/Parts";
 import { useAction } from "../components/useAction";
@@ -68,12 +69,16 @@ export function ClosePage() {
             <ErrorMessage error={error} />
             {!closed && (
               <div className="flex flex-wrap items-center gap-4">
-                <Button disabled={busy || !ready} onClick={() => run(() => closeCase(id).then(() => {
+                <ConfirmButton
+                  label="Close case and download"
+                  question="Nobody can add evidence or notes to a closed case. The case manager can reopen it later, but only with a reason that stays in the custody record."
+                  yes="Yes, close the case"
+                  disabled={busy || !ready}
+                  onConfirm={() => run(() => closeCase(id).then(() => {
                     window.location.assign(exportAddress(id));
                     state.reload();
-                  }))}>
-                  Close case and download
-                </Button>
+                  }))}
+                />
                 <span className="text-[15px] text-soft">A closed case can be reopened only with a reason.</span>
               </div>
             )}

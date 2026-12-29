@@ -2,7 +2,8 @@ import type { FormEvent } from "react";
 import { useNavigate } from "react-router";
 import { getPeople, openCase } from "../api";
 import { Button, LinkButton } from "../components/Button";
-import { CheckField, TextField } from "../components/Fields";
+import { CheckField, SelectField, TextArea, TextField } from "../components/Fields";
+import { CATEGORIES, PRIORITIES } from "../components/format";
 import { useMe } from "../components/Layout";
 import { Loaded } from "../components/Loaded";
 import { ErrorMessage, PageHeader, Panel } from "../components/Parts";
@@ -31,7 +32,15 @@ export function NewCasePage() {
   function submit(event: FormEvent<HTMLFormElement>) {
     const form = readForm(event);
     void run(async () => {
-      const id = await openCase(text(form, "title"), text(form, "authority"), texts(form, "investigators"), texts(form, "reviewers"));
+      const id = await openCase({
+        title: text(form, "title"),
+        authority: text(form, "authority"),
+        description: text(form, "description"),
+        category: text(form, "category"),
+        priority: text(form, "priority"),
+        investigators: texts(form, "investigators"),
+        analysts: texts(form, "analysts"),
+      });
       navigate(`/cases/${id}`);
     });
   }
@@ -49,9 +58,18 @@ export function NewCasePage() {
               <Panel className="flex flex-col gap-5">
                 <TextField name="title" label="Title" error={fields.title} />
                 <TextField name="authority" label="Authority for this case" placeholder="For example, a request letter number" error={fields.authority} />
+                <TextArea name="description" label="Description" error={fields.description} />
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <SelectField name="category" label="Category" defaultValue="OTHER" error={fields.category}>
+                    {Object.entries(CATEGORIES).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+                  </SelectField>
+                  <SelectField name="priority" label="Priority" defaultValue="MEDIUM" error={fields.priority}>
+                    {Object.entries(PRIORITIES).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+                  </SelectField>
+                </div>
                 <div className="grid gap-5 sm:grid-cols-2">
                   <PeopleChoice name="investigators" title="Investigators" people={others} />
-                  <PeopleChoice name="reviewers" title="Reviewers" people={others} />
+                  <PeopleChoice name="analysts" title="Forensic analysts" people={others} />
                 </div>
               </Panel>
               <ErrorMessage error={error} />

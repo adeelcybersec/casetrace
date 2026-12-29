@@ -14,7 +14,10 @@ class NewCaseInput(serializers.Serializer):
     title = required_text("Enter a title.")
     authority = required_text("Enter the letter or order that allows this case.")
     investigators = ids(child=serializers.UUIDField(), max_length=50, default=list)
-    reviewers = ids(child=serializers.UUIDField(), max_length=50, default=list)
+    analysts = ids(child=serializers.UUIDField(), max_length=50, default=list)
+    description = serializers.CharField(max_length=5000, allow_blank=True, default="")
+    category = serializers.ChoiceField(choices=Case.Category.choices, default=Case.Category.OTHER)
+    priority = serializers.ChoiceField(choices=Case.Priority.choices, default=Case.Priority.MEDIUM)
 
 
 class MemberInput(serializers.Serializer):
@@ -53,20 +56,39 @@ def case_data(case: Case) -> dict:
         "title": case.title,
         "authority": case.authority,
         "state": case.state,
+        "description": case.description,
+        "category": case.category,
+        "priority": case.priority,
+        "created_at": case.created_at,
         "people": [member_data(member) for member in people],
         "my_role": case.my_role,
     }
 
 
-def case_summary(case: Case, user) -> dict:
-    lead = next(member for member in case.members.all() if member.role == Role.LEAD)
-    held = [one for one in case.exhibits.all() if one.holder_id == user.pk and not one.outcome]
-    return {
-        "id": case.pk,
-        "number": case.number,
-        "title": case.title,
-        "state": case.state,
-        "lead": lead.user.name,
-        "exhibit_count": len(case.exhibits.all()),
-        "held_by_me": len(held),
-    }
+class CaseSummarySerializer(serializers.ModelSerializer):
+    """One row of the case list. Needs the request in the context, for what the person holds."""
+
+    manager = serializers.SerializerMethodField()
+    exhibit_count = serializers.SerializerMethodField()
+    held_by_me = serializers.SerializerMethodField()
+    my_role = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Case
+        fields = ["id", "number", "title", "state", "category", "priority", "created_at"]
+        fields += ["manager", "exhibit_count", "held_by_me", "my_role"]
+
+    # Members and items are prefetched, so these read memory, not the database.
+    def get_manager(self, case) -> str:
+        return next(one.user.name for one in case.members.all() if one.role == Role.MANAGER)
+
+    def get_exhibit_count(self, case) -> int:
+        return len(case.exhibits.all())
+
+    def get_held_by_me(self, case) -> int:
+        user = self.context["request"].user
+        return sum(1 for one in case.exhibits.all() if one.holder_id == user.pk and not one.outcome)
+
+    def get_my_role(self, case) -> str:
+        user = self.context["request"].user
+        return next(one.role for one in case.members.all() if one.user_id == user.pk)

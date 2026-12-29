@@ -1,56 +1,56 @@
 """Every address of a case, for every role and for an outsider."""
 
 import re
+from datetime import date
 
 import pytest
 
 from config import urls
 from custody.handovers import send_handover
 from reports.services import start_version
+from tasks.services import create_task
 
 from .conftest import Browser, make_user
 
-L, I, R = "sana", "ali", "hina"  # lead, investigator and reviewer
+M, I, A = "sana", "ali", "hina"  # manager, investigator and analyst
 
 # Method, address, and who gets past the role check. The input is empty on purpose, so an allowed
 # person gets 200, 400 or 409, and nobody changes anything.
 ADDRESSES = [
-    ("GET", "cases/{case}", {L, I, R}),
-    ("POST", "cases/{case}/members", {L}),
-    ("POST", "cases/{case}/reopen", {L}),
-    ("GET", "cases/{case}/custody", {L, I, R}),
-    ("GET", "cases/{case}/exhibits", {L, I, R}),
-    ("POST", "cases/{case}/exhibits", {L, I}),
-    ("GET", "exhibits/{exhibit}", {L, I, R}),
-    ("POST", "exhibits/{exhibit}/files", {L, I}),
-    ("POST", "exhibits/{exhibit}/outside-files", {L, I}),
-    ("POST", "files/{file}/hash-checks", {L, I, R}),
-    ("GET", "files/{file}/link", {L, I, R}),
-    ("GET", "files/{file}/examination", {L, I, R}),
-    ("POST", "files/{file}/examination", {L, I}),
-    ("POST", "files/{file}/recoveries", {L, I}),
+    ("GET", "cases/{case}", {M, I, A}),
+    ("POST", "cases/{case}/members", {M}),
+    ("POST", "cases/{case}/reopen", {M}),
+    ("GET", "cases/{case}/custody", {M, I, A}),
+    ("GET", "cases/{case}/exhibits", {M, I, A}),
+    ("POST", "cases/{case}/exhibits", {M, I}),
+    ("GET", "exhibits/{exhibit}", {M, I, A}),
+    ("POST", "exhibits/{exhibit}/files", {M, I, A}),
+    ("POST", "exhibits/{exhibit}/outside-files", {M, I, A}),
+    ("POST", "files/{file}/hash-checks", {M, I, A}),
+    ("GET", "files/{file}/link", {M, I, A}),
     # Being the holder, sender or receiver is a rule about one item, not about a role.
-    ("POST", "exhibits/{exhibit}/outcome", {L, I, R}),
-    ("POST", "exhibits/{exhibit}/handovers", {L, I, R}),
-    ("POST", "handovers/{handover}/reject", {L, I, R}),
-    ("POST", "handovers/{handover}/accept", {R}),
+    ("POST", "exhibits/{exhibit}/outcome", {M, I, A}),
+    ("POST", "exhibits/{exhibit}/handovers", {M, I, A}),
+    ("POST", "handovers/{handover}/reject", {M, I, A}),
+    ("POST", "handovers/{handover}/accept", {A}),
     ("POST", "handovers/{handover}/cancel", {I}),
-    ("GET", "cases/{case}/timeline", {L, I, R}),
-    ("GET", "cases/{case}/indicators", {L, I, R}),
-    ("POST", "files/{file}/search", {L, I, R}),
-    ("GET", "cases/{case}/notes", {L, I, R}),
-    ("POST", "cases/{case}/notes", {L, I}),
-    ("GET", "cases/{case}/reports", {L, I, R}),
-    ("POST", "cases/{case}/reports", {L, I}),
-    ("GET", "reports/{report}", {L, I, R}),
-    ("PUT", "reports/{report}", {L, I}),
+    ("GET", "cases/{case}/notes", {M, I, A}),
+    ("POST", "cases/{case}/notes", {M, I, A}),
+    ("GET", "cases/{case}/tasks", {M, I, A}),
+    ("POST", "cases/{case}/tasks", {M, I}),
+    # Being the assignee is a rule about one task, so every role passes the role check.
+    ("POST", "tasks/{task}", {M, I, A}),
+    ("GET", "cases/{case}/reports", {M, I, A}),
+    ("POST", "cases/{case}/reports", {I, A}),
+    ("GET", "reports/{report}", {M, I, A}),
+    ("PUT", "reports/{report}", {I, A}),
     ("POST", "reports/{report}/send", {I}),  # Ali wrote it, and only the author can send it
-    ("POST", "reports/{report}/approve", {R}),
-    ("POST", "reports/{report}/return", {R}),
-    ("GET", "reports/{report}/pdf", {L, I, R}),
-    ("GET", "cases/{case}/closing", {L}),
-    ("POST", "cases/{case}/close", {L}),
-    ("GET", "cases/{case}/export", {L}),
+    ("POST", "reports/{report}/approve", {M}),
+    ("POST", "reports/{report}/return", {M}),
+    ("GET", "reports/{report}/pdf", {M, I, A}),
+    ("GET", "cases/{case}/closing", {M}),
+    ("POST", "cases/{case}/close", {M}),
+    ("GET", "cases/{case}/export", {M}),
 ]
 NOT_ABOUT_ONE_CASE = {
     "me",
@@ -58,12 +58,23 @@ NOT_ABOUT_ONE_CASE = {
     "users",
     "users/{user}",
     "dashboard",
+    "audit",
+    "organization",
+    "organization/members/{user}",
+    "organizations",
+    "organizations/{organization}/join",
+    "join-requests/{request}/accept",
+    "join-requests/{request}/refuse",
+    "organization/invitations",
+    "invitations/{invitation}/accept",
+    "invitations/{invitation}/decline",
+    "me/settings",
+    "notifications",
+    "notifications/read",
+    "notifications/{notice}/read",
     "cases",
+    "evidence",
     "handovers",
-    "examinations",
-    "demo",
-    "quick-checks",
-    "samples/<str:name>",
     "local-files/<str:token>",
 }
 
@@ -78,6 +89,9 @@ def ids(team, phone):
         "file": file.pk,
         "handover": handover.pk,
         "report": start_version(team.case.pk, team.ali).pk,
+        "task": create_task(
+            team.case.pk, team.sana, assignee=team.hina.pk, title="Copy", deadline=date(2027, 1, 1)
+        ).pk,
     }
 
 
@@ -89,7 +103,7 @@ def request_as(user, method, address):
 
 @pytest.mark.parametrize(("method", "address", "allowed"), ADDRESSES)
 def test_every_address_for_every_role(team, ids, method, address, allowed):
-    for name in (L, I, R):
+    for name in (M, I, A):
         status = request_as(getattr(team, name), method, address.format(**ids)).status_code
         assert (status != 403) == (name in allowed), f"{name} got {status}"
         assert status in {200, 201, 400, 403, 409}, f"{name} got {status}"

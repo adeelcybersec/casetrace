@@ -10,18 +10,39 @@ class Case(models.Model):
         APPROVED = "APPROVED"
         CLOSED = "CLOSED"
 
+    class Category(models.TextChoices):
+        FRAUD = "FRAUD"
+        INTRUSION = "INTRUSION"
+        DATA_THEFT = "DATA_THEFT"
+        HARASSMENT = "HARASSMENT"
+        MALWARE = "MALWARE"
+        INTERNAL = "INTERNAL"
+        OTHER = "OTHER"
+
+    class Priority(models.TextChoices):
+        LOW = "LOW"
+        MEDIUM = "MEDIUM"
+        HIGH = "HIGH"
+        CRITICAL = "CRITICAL"
+
     # Empty only for a moment: the number is made from the row's ID, which the database gives.
     number = models.CharField(max_length=20, unique=True, null=True)
+    organization = models.ForeignKey(
+        "organizations.Organization", models.PROTECT, related_name="cases"
+    )
     title = models.CharField(max_length=200)
     authority = models.CharField(max_length=200)
     state = models.CharField(max_length=10, choices=State, default=State.DRAFT)
+    description = models.TextField(blank=True)
+    category = models.CharField(max_length=12, choices=Category, default=Category.OTHER)
+    priority = models.CharField(max_length=10, choices=Priority, default=Priority.MEDIUM)
     created_at = models.DateTimeField(auto_now_add=True)
 
 
 class Role(models.TextChoices):
-    LEAD = "LEAD"
+    MANAGER = "MANAGER"
     INVESTIGATOR = "INVESTIGATOR"
-    REVIEWER = "REVIEWER"
+    ANALYST = "ANALYST"
 
 
 class CaseMember(models.Model):

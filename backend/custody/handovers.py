@@ -14,6 +14,7 @@ from cases.permissions import ACTIVE_STATES, lock_case, require_state
 from config.errors import Conflict
 from evidence.models import Exhibit
 from evidence.services import require_free, require_holder, set_holder
+from notifications.services import notify
 
 from .models import CustodyEntry, Handover
 from .services import append_entry, person
@@ -39,9 +40,12 @@ def send_handover(exhibit_id, sender, *, receiver, purpose) -> Handover:
     member = others.filter(user=receiver).first()
     if member is None:
         raise ValidationError({"receiver": "Choose another active member of this case."})
-    return Handover.objects.create(
+    handover = Handover.objects.create(
         exhibit=exhibit, sender=sender, receiver=member.user, purpose=purpose
     )
+    text = f"{sender.name} is handing you item {exhibit.number} of {case.number}"
+    notify(member.user, "HANDOVER_SENT", text, "/handovers")
+    return handover
 
 
 def lock_pending(handover_id, user, who: str) -> Handover:
@@ -115,6 +119,8 @@ def send_reminders() -> int:
         sent_at__lte=late,
         reminded_at=None,
         receiver__is_active=True,
+        # The person turned email notices off in their profile.
+        receiver__email_notifications=True,
     )
     count = 0
     for handover in waiting.select_related("exhibit__case", "receiver"):

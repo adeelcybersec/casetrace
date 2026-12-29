@@ -4,7 +4,10 @@ import json
 from django.db import transaction
 from django.utils import timezone
 
+from audit.services import record
+
 from .models import Case, CustodyEntry
+from .summaries import summary
 
 GENESIS = "0" * 64
 
@@ -49,6 +52,7 @@ def append_entry(*, case_id, action, actor, details=None) -> CustodyEntry:
     )
     entry.entry_hash = hashlib.sha256(canonical(entry_payload(entry))).hexdigest()
     entry.save(force_insert=True)
+    record(actor, action, summary(entry), case_id)
     return entry
 
 
