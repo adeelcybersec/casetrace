@@ -1,1 +1,8 @@
-# ZAP rule id	IGNORE, WARN or FAIL	Why
+# ZAP rule id	IGNORE, WARN or FAIL	Why it is accepted
+10010	IGNORE	The csrftoken cookie must be readable by the screens so they can send it back; Django documents this. The session cookie is HttpOnly.
+10049	IGNORE	Information only: the built files have hashed names and may be cached.
+10094	IGNORE	Information only: the Base64 text is in the built CSS and JavaScript, not data.
+10109	IGNORE	Information only: the screens are a single-page application.
+10112	IGNORE	Information only: ZAP noticed the session cookie.
+90004	IGNORE	Cross-origin isolation is not needed, and require-corp would block evidence photos from the file store's signed links.
+90005	IGNORE	Information only: this is about the scanner's own requests.
