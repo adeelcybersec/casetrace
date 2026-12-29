@@ -1,6 +1,5 @@
 """Add an invented team and three invented cases, for a demonstration on your own computer."""
 
-import io
 import secrets
 
 from allauth.account.models import EmailAddress
@@ -9,7 +8,6 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.test.utils import override_settings
-from PIL import Image
 
 from accounts.models import User
 from cases.services import add_note, open_case
@@ -18,6 +16,7 @@ from evidence.services import add_file, record_outcome, register_exhibit
 from export.services import close_case
 from organizations.models import Membership, Organization, OrgRole
 
+from .demo_pictures import item_photo
 from .many_cases import make_many_cases
 from reports.services import (
     approve_report,
@@ -34,23 +33,17 @@ TEXT = {
 }
 
 
-def photo() -> SimpleUploadedFile:
-    picture = io.BytesIO()
-    Image.new("RGB", (640, 480), "#5B7C85").save(picture, "PNG")
-    return SimpleUploadedFile("item.png", picture.getvalue())
+LAB = "Lakeside Training Laboratory"
 
 
-LAB = "Invented Forensics Lab"
-
-
-def make_person(name: str, password: str, role=OrgRole.MEMBER, **extra) -> User:
+def make_person(name: str, password: str, role=OrgRole.MEMBER, lab=None, **extra) -> User:
     """A person in the demo organization. A site administrator (is_staff) stays outside it."""
     user = User.objects.create_user(
         f"{name.lower()}@example.com", password, first_name=name, **extra
     )
     EmailAddress.objects.create(user=user, email=user.email, verified=True, primary=True)
     if not user.is_staff:
-        lab = Organization.objects.filter(name=LAB).first()
+        lab = lab or Organization.objects.filter(name=LAB).first()
         lab = lab or Organization.objects.create(name=LAB, created_by=user)
         Membership.objects.create(user=user, organization=lab, role=role)
     return user
@@ -66,19 +59,19 @@ def put_in_lab_of(sana: User, person: User) -> None:
         Membership.objects.create(user=person, organization=lab, role=OrgRole.MEMBER)
 
 
-def make_case(team: dict, title: str, item: str, seal: str):
+def make_case(team: dict, title: str, kind: str, item: str, seal: str):
     case = open_case(
         team["Sana"],
         title=title,
-        authority="Request letter 12 (invented)",
+        authority="Request letter 12/2026",
         investigators=[team["Ali"].pk, team["Bilal"].pk],
         analysts=[team["Hina"].pk],
     )
     exhibit = register_exhibit(
         case.pk,
         team["Ali"],
-        photo=photo(),
-        kind="Other",
+        photo=item_photo(kind, seal),
+        kind=kind,
         make_model=item,
         serial_number=f"SAMPLE-{seal}",
         received_from="Hostel office",
@@ -97,12 +90,12 @@ def write_report(team: dict, case, exhibit):
     return report
 
 
-def more_people(password: str) -> dict:
+def more_people(password: str, lab) -> dict:
     """Two more investigators and one more analyst for the many cases. Reused if they exist."""
     team = {}
     for name in ("Usman", "Ayesha", "Fatima"):
         found = User.objects.filter(email=f"{name.lower()}@example.com").first()
-        team[name] = found or make_person(name, password)
+        team[name] = found or make_person(name, password, lab=lab)
     return team
 
 
@@ -113,6 +106,9 @@ class Command(BaseCommand):
         parser.add_argument("--many", action="store_true", help="Also add 29 cases over a year")
         parser.add_argument("--for", dest="person", help="Email of a person to put in those cases")
 
+    # Outside the transaction, because notices are emailed when it commits. Invented people
+    # must never be written to.
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.dummy.EmailBackend")
     @transaction.atomic
     def handle(self, *args, **options):
         if not settings.DEBUG:
@@ -131,7 +127,7 @@ class Command(BaseCommand):
         team = {
             user.first_name: user for user in User.objects.filter(email__endswith="@example.com")
         }
-        team |= more_people(password)
+        team |= more_people(password, team["Sana"].membership.organization)
         team["investigators"] = [team["Ali"], team["Bilal"], team["Usman"], team["Ayesha"]]
         team["analysts"] = [team["Hina"], team["Fatima"]]
         if person:
@@ -139,9 +135,7 @@ class Command(BaseCommand):
             if not team["you"]:
                 raise CommandError("Nobody with that email can log in. Sign up first.")
             put_in_lab_of(team["Sana"], team["you"])
-        # Handover emails would only fill the terminal, so they stay in memory.
-        with override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend"):
-            made = make_many_cases(team, photo)
+        made = make_many_cases(team)
         self.stdout.write(f"Added {made} cases. Usman, Ayesha and Fatima can log in too.")
 
     def first_cases(self, password):
@@ -154,19 +148,23 @@ class Command(BaseCommand):
         self.stdout.write("Log in as sana, ali, bilal, hina or omar, followed by @example.com.")
 
     def waiting_handover(self, team):
-        case, phone = make_case(team, "Stolen phone", "Samsung Galaxy A14", "S-1042")
+        case, phone = make_case(
+            team, "Stolen phone", "Mobile device", "Samsung Galaxy A14", "S-1042"
+        )
         send_handover(
             phone.pk, team["Ali"], receiver=team["Hina"].pk, purpose="Make a copy of the phone"
         )
 
     def waiting_review(self, team):
-        case, disk = make_case(team, "Changed marks file", "Seagate external disk", "S-1043")
+        case, disk = make_case(
+            team, "Changed marks file", "Hard drive", "Seagate external disk", "S-1043"
+        )
         add_file(disk, team["Ali"], SimpleUploadedFile("marks.csv", b"roll,marks\n1,71\n"))
         add_note(case.pk, team["Bilal"], text="The marks file is newer.", exhibit=disk.pk)
         write_report(team, case, disk)
 
     def closed_case(self, team):
-        case, laptop = make_case(team, "Lost laptop", "Dell Latitude 5400", "S-1044")
+        case, laptop = make_case(team, "Lost laptop", "Laptop", "Dell Latitude 5400", "S-1044")
         handover = send_handover(
             laptop.pk, team["Ali"], receiver=team["Bilal"].pk, purpose="Examination"
         )

@@ -2,6 +2,8 @@
 
 CaseTrace records forensic cases, evidence, custody and reports. It keeps the custody record tamper-evident and exports a signed file that an outsider can check on their own computer.
 
+Each organization sees only its own cases. It also has case roles, investigation tasks, notifications, an audit log and a dashboard.
+
 It is a course project in software engineering.
 
 > **Use invented case data only.** No real case data was ever allowed before the upgrade to Django 5.2 (`docs/changes/CR-02.md`). It is still not allowed until the team has checked Google login, file storage and the server settings with real accounts.
@@ -47,7 +49,8 @@ Open http://localhost:5173.
 
 | Question | File |
 |---|---|
-| How do I use it? | `docs/USER_MANUAL.md` |
+| How do I use it? | `docs/USER_MANUAL.md`, and `docs/HOW_TO_USE.md` for a demonstration |
+| How is it installed or hosted? | `docs/INSTALLATION.md`, `docs/DEPLOY_RAILWAY.md` |
 | What must it do? | `docs/01_SRS.md` |
 | How is it built? | `docs/02_DESIGN.md` |
 | How is it protected? | `docs/05_SECURITY.md` |

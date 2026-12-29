@@ -6,6 +6,8 @@ Points compare size, not hours: 2 is small, 3 is medium, 5 is large, 8 is very l
 
 A story is finished only when it meets section 13 of `BUILD_SPEC.md`.
 
+**Note, 2026-12-29.** CR-09 renamed two roles: "case lead" is now the case manager, and "reviewer" is now the forensic analyst. The case manager approves or returns reports. The older stories below keep their first words.
+
 ## Release 1.0
 
 ### Stage 2: prototype
@@ -147,6 +149,8 @@ A story is finished only when it meets section 13 of `BUILD_SPEC.md`.
 
 ## Release 1.2
 
+*Removed by CR-08 on 2026-12-29 (release 1.6). Kept here as history; this screen and code no longer exist.*
+
 **US-29 Examine a disk image** (Should, 8). As an investigator, I want to look inside a disk image, so that I find deleted and disguised files. Added by CR-04.
 - Deleted files are listed and marked.
 - A program with the name of a photo gives an alert.
@@ -154,6 +158,8 @@ A story is finished only when it meets section 13 of `BUILD_SPEC.md`.
 - A changed result is noticed.
 
 ## Release 1.3
+
+*Removed by CR-08 on 2026-12-29 (release 1.6). Kept here as history; this screen and code no longer exist.*
 
 **US-30 Understand what files tell** (Should, 8). As an investigator, I want known tools to read emails, histories, logs and macros, so that I see signs of an attack quickly. Added by CR-05.
 - A phishing email shows each sign in a sentence.
@@ -167,6 +173,8 @@ A story is finished only when it meets section 13 of `BUILD_SPEC.md`.
 
 ## Release 1.4
 
+*Removed by CR-08 on 2026-12-29 (release 1.6). Kept here as history; this screen and code no longer exist.*
+
 **US-32 Find the examination quickly** (Should, 3). As an investigator, I want one place for all examinations, so that I do not search for a button. Added by CR-06.
 - The menu has "Examine".
 - One step adds a file and examines it.
@@ -174,15 +182,55 @@ A story is finished only when it meets section 13 of `BUILD_SPEC.md`.
 
 ## Release 1.5
 
+*Removed by CR-08 on 2026-12-29 (release 1.6). Kept here as history; this screen and code no longer exist.*
+
 **US-33 Check a file at once** (Must, 5). As an investigator, I want to check a file before I open a case, so that I know whether a case is needed. Added by CR-07.
 - The first screen takes a file and shows its findings.
 - Nothing is saved until I choose an item.
 - If I have no case or item, the page leads me to the form, and my file waits.
 
+## Release 1.6
+
+CR-08 removed US-29 to US-33, so that CaseTrace does case management only. It is a change of scope, so it has no story.
+
+## Release 2.0
+
+Added by CR-09 (`changes/CR-09.md`). Points and priority for these stories: `TO BE FILLED BY THE TEAM`.
+
+**US-34 Work by role.** As a case manager, I want investigators and forensic analysts, so that each person does their own part.
+- A forensic analyst cannot register evidence.
+- The case manager approves or returns the report, and does not write it.
+
+**US-35 Describe and find cases.** As a team member, I want a category and a priority on each case, so that I find the urgent ones.
+- The case list filters by state, category and priority.
+- An unknown filter value is refused.
+
+**US-36 Plan the work.** As a case manager or investigator, I want to give tasks with a deadline, so that the work is shared.
+- A task goes only to an investigator or analyst of the case.
+- Only that person or the case manager can change it.
+- A task of a case that is not open cannot change.
+
+**US-37 See what happened.** As an administrator, I want an audit log, so that I see who did what.
+- Custody entries, tasks, logins and logouts are in the log.
+- Only an administrator reads all of it. A member sees recent entries of their own cases on the dashboard. Also, no address changes it.
+
+**US-38 See my work at a glance.** As a team member, I want a dashboard with figures, so that I know what waits for me.
+- Every number comes from the cases I belong to.
+
+**US-39 Find evidence.** As a team member, I want one list of items, so that I need not open each case.
+- The list holds only items of my cases, with search and a type filter.
+
+**US-40 Keep teams apart.** As an organization owner, I want my own organization, so that no other team sees our cases.
+- A person belongs to one organization only.
+- A person joins by asking or by an invitation.
+- Only the owner answers requests, changes roles and sees members' emails.
+
+**US-41 Be told.** As a team member, I want notices, so that I do not miss a task, a handover or a review.
+- A notice is shown under the bell and on the notifications page.
+- I can turn the emails off in my profile.
+
 Not planned in detail:
 
-- Plots of case activity
-- Custom settings
 - Importing from other tools
 - Moving an item whose holder's account was disabled
 

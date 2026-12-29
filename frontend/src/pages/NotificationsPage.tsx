@@ -69,13 +69,13 @@ export function NotificationsPage() {
                     aria-label="Choose every notice on this page"
                     checked={answer.results.every((one) => chosen.has(one.id))}
                     onChange={(event) => setChosen(event.target.checked ? new Set(answer.results.map((one) => one.id)) : new Set())}
-                    className="size-4 cursor-pointer"
+                    className="size-6 cursor-pointer"
                   />
                   Choose all on this page
                 </li>
                 {answer.results.map((notice) => (
                   <li key={notice.id} className={`flex items-start gap-3 border-b border-row px-4 py-3 last:border-b-0 ${notice.read ? "" : "bg-teal/5"}`}>
-                    <input type="checkbox" aria-label={`Choose: ${notice.text}`} checked={chosen.has(notice.id)} onChange={() => toggle(notice.id)} className="mt-1.5 size-4 cursor-pointer" />
+                    <input type="checkbox" aria-label={`Choose: ${notice.text}`} checked={chosen.has(notice.id)} onChange={() => toggle(notice.id)} className="mt-1.5 size-6 cursor-pointer" />
                     <button type="button" onClick={() => open(notice)} className={`flex-1 cursor-pointer text-left ${notice.read ? "text-soft" : "font-semibold"}`}>
                       {notice.text}
                       {!notice.read && <span className="sr-only"> (unread)</span>}

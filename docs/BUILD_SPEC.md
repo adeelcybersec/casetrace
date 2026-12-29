@@ -105,7 +105,7 @@ Each app has a `services.py` holding its rules. Views only check permission, che
 | Action | Administrator | Case manager | Investigator | Forensic analyst |
 |---|---|---|---|---|
 | Manage accounts | Yes | No | No | No |
-| Open a case | If allowed by an administrator | Same | Same | Same |
+| Open a case | Depends on the role in the organization, not in a case: its owner and its case managers may (D-85) | Same | Same | Same |
 | See a case | Only as a member | Yes | Yes | Yes |
 | Add people, close, reopen or export | No | Yes | No | No |
 | Register a new item of evidence | No | Yes | Yes | No |

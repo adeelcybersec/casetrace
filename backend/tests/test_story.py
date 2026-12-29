@@ -4,12 +4,14 @@ import subprocess
 import sys
 
 import pytest
+from django.core import mail
 from django.core.management import CommandError, call_command
 from django.utils import timezone
 
 from cases.models import Case
 from custody.models import CustodyEntry
 from export.checkpoints import check_record
+from notifications.models import Notification
 
 from .conftest import PHONE, PNG, TEXT, Browser, make_user, upload
 from .test_verifier import CHECKER
@@ -83,6 +85,16 @@ def test_seed_demo_makes_three_correct_cases(settings, capsys):
         call_command("seed_demo")
 
 
+# transaction=True, because notices are emailed only when the command's transaction really commits.
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.parametrize("options", [[], ["--many"]])
+def test_seed_demo_emails_nobody(settings, options):
+    settings.DEBUG = True
+    call_command("seed_demo", *options)
+    assert Notification.objects.exists()
+    assert mail.outbox == []
+
+
 @pytest.mark.django_db
 def test_seed_demo_many_spreads_valid_cases_over_a_year(settings):
     settings.DEBUG = True
@@ -100,7 +112,7 @@ def test_seed_demo_many_puts_a_named_person_in_cases(settings):
     settings.DEBUG = True
     person = make_user("Asma", organization=None)
     call_command("seed_demo", "--many", "--for", person.email)
-    assert person.membership.organization.name == "Invented Forensics Lab"
+    assert person.membership.organization.name == "Lakeside Training Laboratory"
     roles = set(person.memberships.values_list("role", flat=True))
     assert roles == {"INVESTIGATOR", "ANALYST"}
     with pytest.raises(CommandError):

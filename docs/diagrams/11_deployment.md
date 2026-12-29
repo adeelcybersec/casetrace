@@ -1,6 +1,6 @@
 # Deployment diagram
 
-Where each part runs in production. The hosting company is not chosen yet.
+Where each part runs in production. The demonstration copy runs on Railway, with files on its disk (D-94). R2, Google login and email are optional there.
 
 ```mermaid
 flowchart LR
@@ -31,7 +31,7 @@ flowchart LR
     django --> r2
     django --> google
     django --> mail
-    browser -.->|"ZIP file, sent by the lead"| verify
+    browser -.->|"ZIP file, sent by the case manager"| verify
 ```
 
 **Parts, for redrawing in StarUML**

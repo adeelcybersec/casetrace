@@ -114,7 +114,7 @@ Tick a box only when the work meets section 13 of `BUILD_SPEC.md`. After an inte
 ## Release 1.6
 
 - [x] CR-08 Remove the examination tools and keep case management
-- [ ] Bring the documents listed in CR-08 "Still to do" in line with the code
+- [x] Bring the documents listed in CR-08 "Still to do" in line with the code
 
 ## Release 2.0 (CR-09: case management)
 
@@ -125,4 +125,6 @@ Tick a box only when the work meets section 13 of `BUILD_SPEC.md`. After an inte
 - [x] Dashboard counts, toasts, confirmations, profile page
 - [x] Invented data: `seed_demo --many`
 - [x] Two full organizations with every role: `seed_organizations`, and the files for hosting on Railway
-- [ ] Tasks and findings in the PDF, `seed_demo`, `DEMO_GUIDE.md`, all documents in line
+- [x] Phone, tablet and desktop layouts: menu button, tables as cards, readable chart
+- [x] Findings in the PDF; documents and diagrams in line with the code
+- [ ] Tasks in the PDF and in `seed_demo`

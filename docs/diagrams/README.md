@@ -14,7 +14,7 @@ Each file holds one diagram and one sentence about it.
 | `08_state_case.md` | State diagram: case | The states of a case and the events that change them. |
 | `09_state_handover.md` | State diagram: handover | The states of one handover. The holder changes only on the way to Accepted. |
 | `10_component.md` | Component diagram | The parts of the software and what each one uses. |
-| `11_deployment.md` | Deployment diagram | Where each part runs in production. The hosting company is not chosen yet. |
+| `11_deployment.md` | Deployment diagram | Where each part runs in production. The demonstration copy runs on Railway. |
 | `12_package.md` | Package diagram | Which service files call which. No path makes a circle. |
 | `13_database.md` | Database diagram | The tables and how they are linked. All columns are in `02_DESIGN.md` section 9. |
 

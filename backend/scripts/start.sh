@@ -5,6 +5,8 @@ set -e
 # A hosted disk belongs to root. Give it to casetrace, then go on without root's rights.
 if [ "$(id -u)" = 0 ]; then
     chown -R casetrace:casetrace /data
+    # gunicorn keeps a small file in the home folder, and root's home is closed to casetrace.
+    export HOME=/home/casetrace
     exec setpriv --reuid=casetrace --regid=casetrace --init-groups sh "$0"
 fi
 

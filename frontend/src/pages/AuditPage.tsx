@@ -1,5 +1,4 @@
 import { useCallback, useState } from "react";
-import { Link } from "react-router";
 import { getAuditLog } from "../api";
 import { Button } from "../components/Button";
 import { formatExactTime } from "../components/format";
@@ -29,7 +28,7 @@ export function AuditPage() {
                   formatExactTime(entry.at),
                   entry.actor,
                   entry.summary,
-                  entry.case_id ? <Link to={`/cases/${entry.case_id}`} className="font-mono">{entry.case_number}</Link> : "",
+                  entry.case_id ? <span className="font-mono">{entry.case_number}</span> : "",
                 ],
               }))}
               empty="Nothing has been recorded yet."

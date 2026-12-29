@@ -26,7 +26,7 @@ export function SignUpPage() {
     return (
       <AuthFrame title="Check your email">
         <Message look="good">We sent a link to {sentTo}. Open it to finish.</Message>
-        <Link to="/login">Back to log in</Link>
+        <Link to="/login" className="inline-block py-1">Back to log in</Link>
       </AuthFrame>
     );
   }
@@ -41,7 +41,7 @@ export function SignUpPage() {
         </Button>
       </form>
       <p className="text-[15px] text-muted">
-        Already have an account? <Link to="/login">Log in</Link>
+        Already have an account? <Link to="/login" className="inline-block py-1">Log in</Link>
       </p>
     </AuthFrame>
   );

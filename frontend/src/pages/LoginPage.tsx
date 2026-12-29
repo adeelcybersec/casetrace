@@ -45,10 +45,10 @@ export function LoginPage() {
         </Button>
       </form>
       <p className="text-[15px] text-muted">
-        <Link to="/password/reset">Forgot password?</Link>
+        <Link to="/password/reset" className="inline-block py-1">Forgot password?</Link>
       </p>
       <p className="text-[15px] text-muted">
-        New here? <Link to="/signup">Create an account</Link>
+        New here? <Link to="/signup" className="inline-block py-1">Create an account</Link>
       </p>
     </AuthFrame>
   );

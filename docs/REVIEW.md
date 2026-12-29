@@ -2,6 +2,8 @@
 
 Three AI reviews by reviewers that had not written the code looked at the project as strict examiners. A person has not reviewed it yet: TO BE FILLED BY THE TEAM.
 
+**Note, 2026-12-29.** This is a record of past reviews. Later, CR-08 removed the code of the third and fourth reviews, and CR-09 renamed the case lead to case manager. No review of CR-08 or CR-09 is recorded here.
+
 "Ran" means that the reviewer made the fault happen. "Read" means that it was found by reading only.
 
 ## First review: the code
@@ -52,6 +54,8 @@ It also found 13 mistakes in the documents, such as three wrong arrows in the pa
 
 ## Third review: CR-04 and CR-05
 
+*2026-12-29: CR-08 removed this code and `test_hostile_files.py`. The table is history.*
+
 A separate AI reviewer read the examination code before the merge and asked for changes. It found four high, five medium and two low problems. The tests are in `backend/tests/test_hostile_files.py`. Nearly all of them failed on the old code, some only because they use new function names.
 
 | No. | Severity | File | Problem | Repair | Found |
@@ -71,6 +75,8 @@ A separate AI reviewer read the examination code before the merge and asked for 
 The same reviewer then checked the repairs and asked for three small changes: one time limit for all files of an image together, a more careful sentence in number 35, and the recovery of a file whose name has only dots and spaces. They are done and tested, but nobody has read these last changes again.
 
 ## Fourth review: CR-06 and CR-07
+
+*2026-12-29: CR-08 removed the screens and examination code named below. Some files, such as `CasePage.tsx`, remain.*
 
 A separate AI agent read the changes of releases 1.4 and 1.5 on 2026-12-28, before release 1.5. It asked for changes. "Ran" means that a test proves the repair.
 

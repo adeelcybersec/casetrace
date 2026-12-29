@@ -7,12 +7,30 @@ classDiagram
     class User {
         email
         is_active
-        can_create_cases
+        email_notifications
+    }
+    class Organization {
+        name
+    }
+    class Membership {
+        role
+    }
+    class Task {
+        title
+        priority
+        deadline
+        status
+    }
+    class Finding {
+        position
+        text
     }
     class Case {
         number
         title
         state
+        category
+        priority
     }
     class CaseMember {
         role
@@ -60,6 +78,12 @@ classDiagram
     Case "1" o-- "0..*" EvidenceItem
     Case "1" -- "1..*" CaseMember
     User "1" -- "0..*" CaseMember
+    Organization "1" -- "1..*" Membership
+    User "1" -- "0..1" Membership
+    Organization "1" -- "0..*" Case
+    Case "1" -- "0..*" Task
+    Task "0..*" --> "1" User : assigned to
+    Report "1" -- "0..*" Finding
     Exhibit "1" -- "1..*" DigitalFile
     Exhibit "0..*" --> "1" User : held by
     Exhibit "1" -- "0..*" Handover
@@ -71,4 +95,4 @@ classDiagram
 
 - **Generalization** (hollow triangle): an `Exhibit` *is a* kind of `EvidenceItem`, and so is a `DigitalFile`.
 - **Aggregation** (hollow diamond): a `Case` *has* evidence items.
-- `Note`, `HashCheck`, `Examination` and `Finding` are left out to keep the diagram small. They are in the database diagram.
+- `Note`, `HashCheck`, `JoinRequest`, `AuditEntry` and `Notification` are left out to keep the diagram small. They are in the database diagram.

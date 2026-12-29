@@ -66,6 +66,10 @@ def test_the_owner_can_refuse():
         "my_requests": [],
         "invitations": [],
     }
+    # Both notices open the page where the person can act.
+    page = "/organization"
+    assert list(owner.notifications.values_list("kind", "link")) == [("JOIN_ASKED", page)]
+    assert list(person.notifications.values_list("kind", "link")) == [("JOIN_REFUSED", page)]
 
 
 def test_only_the_owner_answers_requests_and_changes_roles():
