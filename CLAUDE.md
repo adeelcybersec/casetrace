@@ -17,12 +17,12 @@ CaseTrace records forensic cases, evidence, custody and reports, and exports a s
 - `next` means start the next stage. `continue to the end` means do the remaining stages without stopping. The stop after stage 1 always stays.
 - Commit after each story, on a branch, with a clear message. Do not push, deploy or create cloud resources.
 - Choose small details yourself and note them in `docs/DECISIONS.md`. Ask only when the answer changes the design.
-- Follow the layout, words and colours of `reference/screens`. Do not copy their file format.
+- Follow the dark dashboard design chosen on 2026-12-29 (`docs/DECISIONS.md` D-79). Use CaseTrace's own name and colours, never another product's.
 
 ## Simplicity
 
 - Build only what the build specification lists. No extra features, layers, patterns or packages.
-- Prefer plain functions and standard Django. Most functions should fit in about 30 lines.
+- Use standard Django and DRF: `generics` list views with the page class in `config/pagination.py`, `django-filter` `FilterSet` classes and `ModelSerializer` output (D-90). Most functions should fit in about 30 lines.
 - Add a comment only to explain why, not what.
 - If a student could not explain the code after one reading, simplify it.
 
@@ -77,4 +77,7 @@ All of these commands work.
 | Stage 3 | `backend` | `python scripts/check_migration_conflicts.py`, `python manage.py makemigrations --check --dry-run` | Check migrations |
 | Stage 3 | root | `bandit -ll -r backend -x backend/tests` | Check security |
 | Stage 7 | `backend` | `python manage.py seed_demo` | Add invented data |
+| CR-09 | `backend` | `python manage.py seed_demo --many` | Add 29 more invented cases over a year, for the charts |
+| CR-09 | `backend` | `python manage.py seed_demo --many --for <email>` | The same, with that person in the cases, so their own dashboard is full |
+| CR-09 | browser | http://localhost:8000/api/docs/ | The Swagger page, for a logged-in administrator while developing |
 | Stage 7 | `verifier` | `python verify.py case.zip --fingerprint <key fingerprint>` | Check an exported file |

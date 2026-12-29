@@ -110,3 +110,18 @@ Tick a box only when the work meets section 13 of `BUILD_SPEC.md`. After an inte
 ## Release 1.5
 
 - [x] CR-07 Check a file first, choose the case later
+
+## Release 1.6
+
+- [x] CR-08 Remove the examination tools and keep case management
+- [ ] Bring the documents listed in CR-08 "Still to do" in line with the code
+
+## Release 2.0 (CR-09: case management)
+
+- [x] Roles: case manager, investigator, forensic analyst
+- [x] Case description, category, priority, search and filter; evidence categories
+- [x] Investigation tasks
+- [x] Audit log and its screen
+- [x] Dashboard counts, toasts, confirmations, profile page
+- [x] Invented data: `seed_demo --many`
+- [ ] Tasks and findings in the PDF, `seed_demo`, `DEMO_GUIDE.md`, all documents in line
