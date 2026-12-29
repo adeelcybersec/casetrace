@@ -16,11 +16,13 @@ You need Python 3.12, Node.js 22 and Docker Desktop.
    | `python manage.py make_signing_key` | Makes the key that signs records. Write down the fingerprint. |
    | `python manage.py createsuperuser` | Makes an administrator |
    | `python manage.py seed_demo` | Optional. Adds invented people and cases, and prints their password. |
+   | `python manage.py seed_demo --many` | Optional. Adds 29 more cases over a year, for the charts. `--for <email>` puts that person in them. |
+   | `python manage.py seed_organizations` | Optional. Adds two invented organizations with every role. |
 
 5. Run `python manage.py runserver`.
 6. In `frontend`, run `npm ci` and then `npm run dev`. Open http://localhost:5173.
 
-Emails are printed in the window of the server while `EMAIL_HOST` is empty. Copy the link from there.
+Emails are printed in the window of the server while `EMAIL_HOST` is empty. Copy the link from there. To send real emails, see section 6 of `docs/HOW_TO_USE.md`. While developing, `EMAIL_VERIFICATION=off` in `.env` skips the email link.
 
 ## 2. As one Docker image
 
@@ -33,7 +35,7 @@ docker exec casetrace python manage.py make_signing_key
 docker exec -it casetrace python manage.py createsuperuser
 ```
 
-Open http://localhost:8001. While `EMAIL_HOST` is empty, `docker logs casetrace` shows the emails with their links. `seed_demo` does not work here, because it is only for development. The volume `casetrace-data` holds the files and the signing key.
+Open http://localhost:8001. While `EMAIL_HOST` is empty, `docker logs casetrace` shows the emails with their links. `seed_demo` does not work here, because it is only for development. On a demonstration copy, `docker exec -e ALLOW_DEMO_DATA=1 casetrace python manage.py seed_organizations` adds invented data. The volume `casetrace-data` holds the files and the signing key.
 
 ### With the Windows installer
 
@@ -50,6 +52,8 @@ Uninstalling keeps the cases, the files, the signing key and `.env`. To delete t
 To build the setup file, install Inno Setup 6, commit your work, and run `installer\build.ps1`.
 
 ## 3. Before other people use it
+
+For hosting on Railway, follow `docs/DEPLOY_RAILWAY.md`.
 
 - **HTTPS.** Without `DJANGO_DEBUG`, login cookies are sent only over HTTPS. Put a server such as Caddy or nginx in front, let it send `X-Forwarded-Proto`, and set `DJANGO_BEHIND_PROXY=1`. Do not set this without such a server, because a visitor could then lie about their address.
 - **Addresses.** Set `DJANGO_ALLOWED_HOSTS` and `FRONTEND_URL` to the real address.

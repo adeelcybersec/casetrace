@@ -296,7 +296,7 @@ def print_result(right: list[str], wrong: list[str], fingerprint: str | None) ->
     if fingerprint is None:
         print("WARNING No fingerprint was given, so the key itself was not checked.")
         print("        Someone could have replaced both the record and the key.")
-        print("        Ask the case lead for the fingerprint, for example by phone.")
+        print("        Ask the case manager for the fingerprint, for example by phone.")
     print()
     if wrong:
         print("RESULT: Do not rely on this file. It was changed.")
@@ -308,7 +308,7 @@ def print_result(right: list[str], wrong: list[str], fingerprint: str | None) ->
 def main() -> int:
     parser = argparse.ArgumentParser(description="Check a file exported by CaseTrace.")
     parser.add_argument("file", help="the ZIP file")
-    parser.add_argument("--fingerprint", help="the key fingerprint that the case lead gave you")
+    parser.add_argument("--fingerprint", help="the key fingerprint that the case manager gave you")
     options = parser.parse_args()
     try:
         files = read_zip(options.file)

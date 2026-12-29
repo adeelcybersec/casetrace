@@ -2,7 +2,7 @@
 
 **Marks:** *Used* means it is part of the project's work. *Compared* means we explain it but did not choose it. *Team* means the team must do it themselves.
 
-**Stage** is when it happens. Stage 1 is done. Stage 2 is built but still needs its test with people. Every row with a later stage is a plan, even where the explanation uses the present tense, and its file may not exist yet. File names without a folder are in `docs/`.
+**Stage** is when it happens. The stages are built, but stage 2 still needs its test with people, and the *Team* rows still wait for the team. `PROGRESS.md` shows what is done. File names without a folder are in `docs/`.
 
 ## Chapter 2: software processes
 
@@ -112,17 +112,17 @@
 
 | Topic | Mark | Stage | File to open | Explanation |
 |---|---|---|---|---|
-| Development and evolution spiral | Used | 8 | `BACKLOG.md` | Specification, building, testing and use repeat for each release. Release 1.0 is the first turn and 1.1 is the next. |
+| Development and evolution spiral | Used | 8 | `BACKLOG.md` | Specification, building, testing and use repeat for each release. Release 1.0 is the first turn, and 2.0, with CR-09, is the latest. |
 | Development, evolution, servicing and retirement | Compared | 8 | `COURSE_MAP.md` | After development, new features are added in evolution, only needed fixes are made in servicing, and in retirement the software is still used but no longer changed. CaseTrace is in development now and reaches evolution in stage 8. |
-| Change identification | Used | 8 | `changes/CR-01.md` | Change ideas come from users, faults and new platforms. Each becomes a written change request. |
+| Change identification | Used | 8 | `changes/CR-01.md` | Change ideas come from users, faults and new platforms. Each becomes a written change request. CR-08 shows that a change can also remove features. |
 | Impact analysis | Used | 8 | `changes/CR-01.md` | It finds what a change touches before we begin. The traceability table and package diagram help. |
-| Release planning | Used | 8 | `BACKLOG.md` | It decides which changes go in which release. Plots, settings and imports are listed for 1.1. |
+| Release planning | Used | 8 | `BACKLOG.md` | It decides which changes go in which release. CR-01 is in 1.1, CR-08 in 1.6 and CR-09 in 2.0. Imports are still not planned in detail. |
 | Emergency repair | Used | 8 | `changes/CR-03.md` | An urgent fault is fixed first and fully reviewed afterwards. We practise this on a branch, and the fault we add there is never merged. |
 | Six legacy system elements | Compared | 8 | `LEGACY_SYSTEM.md` | They are hardware, support software, application software, data, business processes, and policies and rules. We describe the old paper and Excel system with them, as an assumption. |
 | Business value and quality | Compared | 8 | `LEGACY_SYSTEM.md` | A legacy system is judged by its value and its quality. High value with low quality, as we assume here, suggests replacing or reengineering it. |
 | Fault repair | Used | 8 | `changes/CR-03.md` | Repair makes the software do what it already should. CR-03 repairs an access fault that we add on purpose. |
 | Platform adaptation | Used | 8 | `changes/CR-02.md` | The software is changed to suit a new platform. CR-02 moves from Django 5.1 to 5.2. |
-| Enhancement | Used | 8 | `changes/CR-01.md` | A new feature is added. CR-01 reminds a receiver after 24 hours. |
+| Enhancement | Used | 8 | `changes/CR-01.md` | A new feature is added. CR-01 reminds a receiver after 24 hours, and CR-09 adds organizations, tasks, an audit log and notifications. |
 | Maintenance effort | Team | 8 | `changes/` | Changes after release usually cost more than changes during development. The team must record the real time each change took. |
 | Reengineering and its cost | Compared | 8 | `LEGACY_SYSTEM.md` | An old system is rebuilt to be easier to change, without new features. The cost depends on its quality, tools, data and skilled people. |
 

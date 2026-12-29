@@ -6,35 +6,35 @@ Which service files call which. No path makes a circle. The apps as a whole do d
 flowchart TD
     es["export.services"] --> cs["cases.services"]
     es --> ck["export.checkpoints"]
+    es --> cp["export.comparison"]
+    es --> sg["export.signing"]
     es --> st["evidence.storage"]
     es --> cu["custody.services"]
     rs["reports.services"] --> cs
     rs --> ck
     rs --> cu
     rs --> ev["evidence.services"]
+    rs --> au["audit.services"]
+    rs --> no["notifications.services"]
     ck --> cu
-    ck --> cp["export.comparison"]
+    ck --> cp
+    ck --> sg
     cp --> cu
     cp --> ev
-    cp --> ex["evidence.examination"]
-    in["evidence.indicators"] --> ti["evidence.timeline"]
-    de["evidence.demo"] --> cs
-    de --> ev
-    de --> ex
-    qc["evidence.quick_check"] --> ex
-    qc --> ev
-    de --> qc
-    ex --> ev
-    ex --> cu
-    ex --> st
-    ck --> sg["export.signing"]
-    es --> cp
-    es --> sg
     ch["custody.handovers"] --> ev
     ch --> cu
+    ch --> no
     ev --> cu
     ev --> st
     cs --> cu
+    cs --> no
+    cs --> og["organizations.services"]
+    og --> au
+    og --> no
+    ts["tasks.services"] --> au
+    ts --> no
+    as["accounts.services"] --> au
+    cu --> au
 ```
 
-The name before the dot is the package, which is a Django app. `accounts.services` calls no other app, and `verifier` is fully separate, so they are not drawn.
+The name before the dot is the package, which is a Django app. `verifier` is fully separate, so it is not drawn. Views, models, serializers and `cases/dashboard.py` are not service files.

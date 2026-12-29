@@ -1,5 +1,12 @@
 # Defence 1: the design
 
+**Note, 2026-12-29.** This is the design as first defended. Since then:
+
+- CR-08 removed the file examination that releases 1.2 to 1.5 had added. This talk never depended on it.
+- CR-09 renamed the roles. The case manager now approves or returns reports, and Hina's part as reviewer is the manager's.
+- CR-09 added organizations, tasks, an audit log and notifications, so there are now more than six apps.
+- The project now runs Django 5.2 (CR-02).
+
 ## The five-minute explanation
 
 **The problem (25 seconds).** A forensics team must be able to say who held each item at every moment. On paper or in Excel, someone can change a line later and nobody notices. An outsider can only trust the team's word. CaseTrace is a small web application that makes such a change visible.

@@ -1,6 +1,6 @@
 # CaseTrace: security
 
-Every defence below is built, and every test named here exists and passes.
+Every defence below is built, and every test named here exists in `backend/tests` or the front end. Test results are in `06_TEST_REPORT.md`.
 
 ## 1. What we protect
 
@@ -9,12 +9,13 @@ Every defence below is built, and every test named here exists and passes.
 | Custody chain | If it can be changed quietly, the product has no purpose |
 | Evidence files and reports | They are private and may name people |
 | Accounts | A stolen account can act in another person's name |
+| Each team's data | Another organization must not learn about its people or cases |
 | Signing key | Whoever has it can sign a false record |
 
 ## 2. Who might attack
 
 - **A stranger** on the internet, without an account.
-- **A team member** outside the case, or inside it with the wrong role.
+- **A team member** outside the case or the organization, or inside it with the wrong role.
 - **A person with access to the database**, such as a technician.
 - **Someone who receives the exported file** and changes it before passing it on.
 
@@ -34,9 +35,14 @@ S is spoofing, T is tampering, R is repudiation, I is information disclosure, D 
 | T-08 | I | A download link is forwarded | The link lasts 60 seconds | `test_link_expires_after_60_seconds` | SEC-07 |
 | T-09 | D | Someone uploads very large files | Size limits, reading in pieces, members only | `test_file_size_limits` | SR-13 |
 | T-10 | E | An investigator approves their own report | The service checks every version's author | `test_author_cannot_approve_own_report` | SEC-04 |
-| T-11 | E | A suspect builds a disk image that attacks the program that reads it | The examiner runs as a separate program without our secrets, on a copy, with a time limit | `test_examiner_gets_no_secret`, `test_slow_examination_is_stopped`, `test_damaged_image_does_not_break_the_server` | SR-32 |
-| T-12 | I | A person learns from the linked indicators that a case of others has the same address | Only cases of which the person is a member are compared | `test_indicator_links_only_cases_of_this_person` | SR-37, SEC-02 |
-| T-13 | D | A suspect's file uses all time or memory, or hides other files from the examination | Limits for time, memory, events and parallel examinations; an error stays with its own file | `test_endless_query_is_stopped`, `test_only_two_examinations_run_at_the_same_time`, `test_any_error_in_one_file_does_not_stop_the_others` | SR-32 |
+| T-11 | | Removed by CR-08 (program that read disk images) | | | |
+| T-12 | | Removed by CR-08 (linked indicators) | | | |
+| T-13 | | Removed by CR-08 (limits of the examination) | | | |
+| T-14 | I | A member of one organization reaches another one's people, cases or evidence | People, cases and evidence are limited to the person's organization and cases | `test_no_organization_sees_another_ones_people_or_cases` | SEC-11 |
+| T-15 | E | A team member accepts their own request or gives themselves a higher role | Only the owner answers requests and changes roles | `test_only_the_owner_answers_requests_and_changes_roles` | SR-45 |
+| T-16 | R | A person denies that they logged in or gave a task | Audit log that no address changes | `test_login_and_logout_are_recorded`, `test_nobody_can_change_the_log` | SR-49, SEC-12 |
+| T-17 | I | A person reads the audit log or another person's notices | The log is for administrators; notices are filtered by recipient | `test_only_an_administrator_reads_the_log`, `test_reading_marks_only_my_own_notices` | SR-49, SR-50 |
+| T-18 | I | An outsider reads the list of all addresses of the server | The API pages exist only while developing, for an administrator | `test_only_an_administrator_sees_the_api_pages` | SEC-01 |
 
 **Risks we accept in version 1.0**
 
@@ -44,7 +50,7 @@ S is spoofing, T is tampering, R is repudiation, I is information disclosure, D 
 - Someone who can write to the database can add a false entry with a correct hash after the last checkpoint. The next checkpoint then signs it. A checkpoint protects only the entries before it.
 - Someone who can edit the database can also delete checkpoints, and then rebuild entries before the next checkpoint is signed. Only a copy kept somewhere else, such as an earlier export, would show it.
 - Someone who controls the running server can use the signing key.
-- The separate examiner is not a full sandbox. It runs as the same system user as the server, so a successful attack on it could still read files of that user, also the signing key.
+- The audit log is a normal table. It has no hash chain and no database trigger, so someone who can edit the database can change it. It is not evidence.
 - Pillow has one known weakness without a repaired version. It needs a part that we never use. `changes/CR-02.md` explains it. No real case data is allowed before the team has checked Google login, R2 and the server settings with real accounts.
 
 ## 4. Misuse cases
@@ -58,13 +64,13 @@ S is spoofing, T is tampering, R is repudiation, I is information disclosure, D 
 
 ## 5. Security requirements
 
-SEC-01 to SEC-10 are listed in `01_SRS.md` section 2.3 and traced to stories, code and tests in section 8.
+SEC-01 to SEC-12 are listed in `01_SRS.md` section 2.3 and traced to stories, code and tests in section 8.
 
 ## 6. Design principles
 
 | Principle | Example in our design |
 |---|---|
-| Least privilege | An administrator cannot see a case unless added to it |
+| Least privilege | An administrator stays outside organizations, so cannot be added to a case |
 | Separation of duties | The author of a report cannot approve it |
 | Defence in depth | Four defences protect the custody chain (`02_DESIGN.md` section 5) |
 | Deny by default | Every address needs login unless we say otherwise, and every role is refused unless listed |

@@ -4,7 +4,13 @@ Every result here comes from a real run on one Windows 11 computer, on 2026-12-2
 
 **Run again by, and date:** TO BE FILLED BY THE TEAM
 
+**Read the dates.** The results of 2026-12-27 and 2026-12-28 are history. They were measured on releases that still had the file examination, which CR-08 removed on 2026-12-29. Their counts include examination tests that no longer exist. The checks run after CR-08 and CR-09 are recorded in `changes/CR-08.md` and `changes/CR-09.md`.
+
+**Totals for the present code:** TO BE FILLED BY THE TEAM
+
 ## 1. Automatic checks
+
+History, before CR-08:
 
 | Check | Command | Result |
 |---|---|---|
@@ -67,20 +73,21 @@ WRONG   E01: 'seal_number' does not match the custody record.
 
 ## 5. In the browser
 
-One script in headless Chrome used the real server, with four people logged in at once. It opened a case, registered an item with a photo and a file, checked the hash, handed the item over, returned a report, approved version 2, recorded the outcome, closed the case and downloaded the export. No page error and no server error happened.
+History, before CR-08. One script in headless Chrome used the real server, with four people logged in at once. It opened a case, registered an item with a photo and a file, checked the hash, handed the item over, returned a report, approved version 2, recorded the outcome, closed the case and downloaded the export. No page error and no server error happened.
 
 | Check | Result |
 |---|---|
 | Twelve addresses at 375 and 1280 pixels wide | No sideways scrolling, and no button lower than 44 pixels |
 | Keyboard only, seven main screens | Every control was reached, and each one showed its focus |
-| Examination (CR-04), desktop Chrome | A disk image was added and examined, the filters worked, and a deleted file was recovered. At 375 pixels the page does not scroll sideways. |
-| Findings (CR-05), desktop Chrome against the Docker image | The invented laptop was examined. Hayabusa found the new administrator, the search found a word, the timeline was in order, and an address was linked to a second case. At 375 pixels neither page scrolls sideways. |
-| Examine page (CR-06), desktop Chrome against the Docker image | The demo cases were made with one click and were linked, all files were listed with their alerts, and a new file was added and examined in one step. At 375 pixels the page does not scroll sideways. |
+| Examination (CR-04) | Removed by CR-08 |
+| Findings (CR-05) | Removed by CR-08 |
+| Examine page (CR-06) | Removed by CR-08 |
 | Edge, Firefox, Android (SC-02) | TO BE FILLED BY THE TEAM |
+| The screens after CR-08 and CR-09 | TO BE FILLED BY THE TEAM |
 
 ## 6. Speed (SC-01)
 
-`backend/scripts/measure_speed.py`, with 20 people at once and 1,200 ordinary requests, against the Docker image on the same computer:
+History, before CR-08 and CR-09. `backend/scripts/measure_speed.py`, with 20 people at once and 1,200 ordinary requests, against the Docker image on the same computer:
 
 | | Required | Measured |
 |---|---|---|
@@ -104,7 +111,7 @@ One full test run also failed once: `test_fifty_parallel_writers_make_one_chain`
 
 ## 8. Not tested
 
-- Large real Windows logs and real browser histories. Our log sample is small, and the history is invented.
+- Speed (SC-01) since CR-09 added organizations, tasks and the dashboard figures.
 - Real Google login and real Cloudflare R2. Stand-ins were used.
 - Real email sending.
 - Uploading a real 500 MB file.

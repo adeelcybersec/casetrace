@@ -15,7 +15,7 @@ One request, from the button to the database and back. Open the files beside thi
 | 9 | the same file | `lock_pending` locks the case, reads the handover again, and checks three things: Bilal is the receiver (403), the state of the case allows it (409), and nobody has answered (409). |
 | 10 | the same file | `finish` saves the state Accepted. |
 | 11 | `backend/evidence/services.py` | `set_holder` makes Bilal the holder. The custody app does not write to the evidence table itself. |
-| 12 | `backend/custody/services.py` | `append_entry` takes the last entry, puts its hash into the new one, and calculates the new hash. |
+| 12 | `backend/custody/services.py` | `append_entry` takes the last entry, puts its hash into the new one, and calculates the new hash. It also writes the event to the audit log with `audit.services.record`. |
 | 13 | PostgreSQL | The transaction ends. The lock opens, and every change becomes visible together. |
 | 14 | `backend/custody/views.py` | The view answers with the handover and the number of the entry. |
 | 15 | `frontend/src/pages/HandoversPage.tsx` | The screen says "saved as custody entry 4". |

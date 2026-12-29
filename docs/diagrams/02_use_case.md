@@ -6,9 +6,10 @@ What each actor can do, with one include and one extend.
 flowchart LR
     member(["Team member"])
     admin(["Administrator"])
-    lead(["Case lead"])
+    manager(["Case manager"])
+    owner(["Organization owner"])
     inv(["Investigator"])
-    rev(["Reviewer"])
+    analyst(["Forensic analyst"])
     out(["Outsider"])
     google(["Google"])
     subgraph boundary["CaseTrace and its checker"]
@@ -23,18 +24,28 @@ flowchart LR
         uc9(("UC-09 Check an exported file"))
         uc10(("UC-10 Check the custody chain"))
         uc11(("UC-11 Lock password login"))
+        uc12(("UC-12 Manage an organization"))
+        uc13(("UC-13 Plan and do tasks"))
+        uc14(("UC-14 Read the audit log"))
     end
     member --- uc1
-    member --- uc3
     member --- uc5
     google --- uc1
+    member --- uc12
     admin --- uc2
-    lead --- uc4
-    lead --- uc6
-    lead --- uc8
+    admin --- uc14
+    owner --- uc3
+    owner --- uc12
+    manager --- uc3
+    manager --- uc4
+    manager --- uc7
+    manager --- uc8
+    manager --- uc13
     inv --- uc4
     inv --- uc6
-    rev --- uc7
+    inv --- uc13
+    analyst --- uc6
+    analyst --- uc13
     out --- uc9
     uc7 -.->|"include"| uc10
     uc8 -.->|"include"| uc10
@@ -44,8 +55,8 @@ flowchart LR
 **Parts, for redrawing in StarUML**
 
 - **Boundary:** CaseTrace and its checker
-- **Actors:** Team member, Administrator, Case lead, Investigator, Reviewer, Outsider, Google
-- **Actor generalization:** Administrator, Case lead, Investigator and Reviewer are kinds of Team member (Mermaid cannot show this clearly, so draw it in StarUML)
-- **Use cases:** UC-01 to UC-11, as named above
+- **Actors:** Team member, Administrator, Organization owner, Case manager, Investigator, Forensic analyst, Outsider, Google
+- **Actor generalization:** Administrator, Organization owner, Case manager, Investigator and Forensic analyst are kinds of Team member (Mermaid cannot show this clearly, so draw it in StarUML)
+- **Use cases:** UC-01 to UC-14, as named above
 - **Include:** UC-07 to UC-10, UC-08 to UC-10. The arrow points to the included use case.
 - **Extend:** UC-11 to UC-01. The arrow points to the use case being extended. Condition: three wrong passwords within 15 minutes.

@@ -1,4 +1,4 @@
-# Fifty viva questions
+# Viva questions
 
 Say the answers in your own words. An answer that you only remember will not survive the next question.
 
@@ -42,14 +42,14 @@ Say the answers in your own words. An answer that you only remember will not sur
 24. **Can tests prove that there are no faults?** No. They can show faults, but not that none are left.
 25. **What are partitions and boundaries?** Groups of input that should behave alike, and the edges of these groups. For a file we test 0 bytes, the limit, and one byte more. The test sets a small limit, so that it stays fast.
 26. **How do you test two people at the same moment?** Two threads accept the same handover against a real PostgreSQL. Exactly one succeeds, and there is one new entry.
-27. **What does 99% coverage mean?** That tests ran 99% of the lines. It does not mean that every result was checked.
+27. **What does a coverage number mean?** The share of lines that the tests ran. It does not mean that every result was checked.
 28. **What is the access table test?** It calls every address with every role and compares the code. It also fails when a new address is missing from the table.
 29. **What is a regression test?** An old test that is run again after a change. For CR-02 the whole suite was the regression test.
 30. **Who does release testing?** Someone who did not build the version. The users then do acceptance testing, and nobody may invent that result.
 
 ## Chapter 9: evolution
 
-31. **Which three kinds of maintenance did you show?** An enhancement in CR-01, a platform adaptation in CR-02, and a repair in CR-03.
+31. **Which three kinds of maintenance did you show?** Enhancements in CR-01 and CR-09, a platform adaptation in CR-02, and a repair in CR-03. CR-08 removed features (`changes/CR-08.md`).
 32. **What is impact analysis?** Finding what a change touches before it is made. Each change request has a table for it.
 33. **Why upgrade when everything worked?** Django 5.1 gets no security repairs. A tool found known weaknesses in it, and 5.2 is a long-term version.
 34. **What is an emergency repair?** An urgent fault is repaired first and reviewed fully afterwards. Without the review, quick repairs slowly spoil the code.
@@ -62,8 +62,8 @@ Say the answers in your own words. An answer that you only remember will not sur
 38. **What is CSRF?** Another website makes the browser send a request with the user's cookie. A secret token that the other site cannot read stops it.
 39. **What stops SQL injection?** Values are sent separately from the command. `docs/demos/` shows the weak form and the safe form.
 40. **What stops cross-site scripting?** React shows text as text, and files are sent as downloads. A front end test puts an `<img>` tag into a note.
-41. **How can a stranger use Google login against you?** By signing up first with the victim's email. When Google later proves the email, the unverified password is removed.
-42. **Why three wrong passwords and not one?** One mistake is normal. The lock can also be misused to keep a person out, so Google login and a password reset still work.
+41. **How can a stranger use Google login against you?** The Google button is off in the screens now, but the rule is in the server. The attacker signs up first with the victim's email. When Google later proves the email, the unverified password is removed.
+42. **Why three wrong passwords and not one?** One mistake is normal. The lock can also be misused to keep a person out, so a password reset still works. The Google button is switched off for now.
 
 ## The record
 
@@ -76,23 +76,26 @@ Say the answers in your own words. An answer that you only remember will not sur
 49. **Why lock the case, and not only the handover?** Every entry belongs to the chain of the case. If two people added entry 5 at the same time, the chain would fork.
 50. **Will a court accept your file?** We do not know. A court decides that, not a program. We say tamper-evident, because a change can be seen.
 
-## The examination
+## Organizations and roles
 
-51. **How can a deleted file come back?** Deleting usually removes only the entry in the list of files. The content stays until the disk uses the space again. The Sleuth Kit reads the old entry and the content.
-52. **How do you find a program that is named `holiday.jpg`?** Each kind of file starts with known bytes. A Windows program starts with `MZ`, a JPEG picture with `FF D8 FF`. We compare the start with the ending of the name.
-53. **What is YARA?** A format for rules that describe text or bytes in suspicious files. Our three rules are in `rules.yar`. A match is only a hint.
-54. **Why is the examiner a separate program?** A suspect's file may attack the program that reads it. The examiner gets no password or key in its settings, and is stopped after 200 seconds. It is not a full sandbox.
-55. **How do you know that the examination did not change the evidence?** We copy the file, compare the hash of the copy with the first custody entry, and examine only the copy.
-56. **Did you write the disk reader yourselves?** No. The Sleuth Kit reads the disk. Our part is the safe start, the alerts, the custody entries and the check that a result was not changed.
+51. **What is an organization for?** It keeps teams apart. A case belongs to one organization, and only its people can be added to it (`organizations/services.py`, `cases/services.py` `people_to_add`).
+52. **Can a person be in two organizations?** No. `Membership` is one to one with the person, so the database itself refuses it.
+53. **How do you know that one team cannot see another's cases?** A test tries it: `test_no_organization_sees_another_ones_people_or_cases` in `test_organizations.py`.
+54. **What is the difference between an organization role and a case role?** The owner gives Case manager or Team member for the organization. It decides who may open cases. A case role, manager, investigator or forensic analyst, holds in one case only.
+55. **How does a new person join?** By asking an organization, or by an invitation from its owner. The list of organizations shows names only.
+56. **Who may register evidence, and who may write the report?** The manager and investigators register. Investigators and analysts write, and the manager reviews. The lists are in `cases/permissions.py`.
 
-## The open-source tools and the findings
+## Tasks, audit log and notifications
 
-57. **What did you make, and what did others make?** Others made The Sleuth Kit, YARA, Hayabusa and olevba. We start them safely, turn their output into one form, and join it with custody, a timeline and links between cases. We also wrote the readers for emails and browser histories.
-58. **What is Sigma?** A common format for rules that find attacks in logs. Hayabusa compares each event with its rules. One rule says, for example, that a user was added to the local administrators.
-59. **How do you see that an email is phishing?** We compare the sender with the answer address, the shown name and the real links. We also read the SPF, DKIM and DMARC results and look for attachments that can run. These are signs, not proof.
-60. **Why is a second case shown beside an address?** The same address was found there too, so the cases may be connected. We compare only cases of which you are a member.
-61. **What happens if Hayabusa fails?** The page says that it could not read the log, and our own summary of the log stays.
-62. **What if a suspect builds a file that breaks your reader?** The error stays with that file, and the page says that it could not be read. There are limits for time, memory and events, and only two examinations run at once.
-63. **Why not use Autopsy?** Autopsy examines much more. But custody, handovers, review and a signed export are not its purpose. CaseTrace joins a small examination with that record.
-64. **Why can a person check a file without a case?** First they must know whether the file matters. Nothing is saved, so the result is not evidence and the custody record stays clean.
-65. **Why is the file examined again when it is saved?** The custody record may hold only a result of the stored copy, whose hash we have checked. The browser could send a false result.
+57. **Why are tasks not in the custody record?** Custody is about evidence and must never change. A task is a plan, and it changes often.
+58. **Who can change a task?** The person who has it, or the case manager, and only in an open case (`tasks/services.py`).
+59. **How is the audit log different from the custody record?** The log also holds logins and task changes. It is not a hash chain, so do not call it tamper-evident. No address changes or deletes an entry.
+60. **Who writes and who reads the audit log?** Only `audit.services.record` writes it. Only a site administrator reads all of it, and a team member sees recent entries of their own cases on the dashboard.
+61. **Where are notices made?** Only in `notifications.services.notify`. The email goes after the change is saved, and a failed email does not lose the notice.
+62. **What stops a notice from leaking case content?** It holds names, numbers and titles, never note, report or evidence content.
+
+## Screens and scope
+
+63. **Where do the dashboard numbers come from?** From `cases/dashboard.py`, and only from the cases of the person who is logged in.
+64. **How do long lists work?** They are DRF list views with `StandardPagination` and `django-filter` (`config/pagination.py`, `cases/filters.py`). An unknown filter value is refused.
+65. **Why did you remove the file examination?** It was the work of tools such as Autopsy. It made the project large and hard to explain, and moved it away from managing cases, evidence, custody and reports.
