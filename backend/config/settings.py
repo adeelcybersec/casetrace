@@ -31,6 +31,10 @@ INSTALLED_APPS = [
     "custody",
     "evidence",
     "reports",
+    "tasks",
+    "audit",
+    "organizations",
+    "notifications",
     "export",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -43,7 +47,13 @@ INSTALLED_APPS = [
     "allauth.usersessions",
     "allauth.headless",
     "rest_framework",
+    "django_filters",
 ]
+
+# The API pages (Swagger) are for developing only, so a real server does not have them.
+API_DOCS = DEBUG
+if API_DOCS:
+    INSTALLED_APPS += ["django.contrib.staticfiles", "drf_spectacular", "drf_spectacular_sidecar"]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -122,8 +132,11 @@ AUTH_PASSWORD_VALIDATORS = [
 ACCOUNT_USER_MODEL_USERNAME_FIELD = None
 ACCOUNT_LOGIN_METHODS = {"email"}
 ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*"]
-ACCOUNT_EMAIL_VERIFICATION = "mandatory"
+# EMAIL_VERIFICATION=off skips the email link, only while developing. A real server always asks.
+EMAIL_CHECK_OFF = DEBUG and os.environ.get("EMAIL_VERIFICATION") == "off"
+ACCOUNT_EMAIL_VERIFICATION = "none" if EMAIL_CHECK_OFF else "mandatory"
 ACCOUNT_EMAIL_SUBJECT_PREFIX = "CaseTrace: "
+ACCOUNT_ADAPTER = "accounts.adapter.AccountAdapter"
 ACCOUNT_RATE_LIMITS = {"login_failed": "3/15m/key"}
 SOCIALACCOUNT_EMAIL_AUTHENTICATION = True
 SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
@@ -156,9 +169,16 @@ HEADLESS_FRONTEND_URLS = {
 EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
 EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
 EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
-EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
-EMAIL_USE_TLS = True
-DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "casetrace@localhost")
+# Gmail shows an app password in groups of four letters. The spaces are not part of it.
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "").replace(" ", "")
+# Port 465 starts with SSL; 587 starts plain and then switches to TLS.
+EMAIL_USE_SSL = EMAIL_PORT == 465
+EMAIL_USE_TLS = not EMAIL_USE_SSL
+# A server that does not answer must not hold a page for minutes.
+EMAIL_TIMEOUT = 15
+DEFAULT_FROM_EMAIL = (
+    os.environ.get("DEFAULT_FROM_EMAIL") or EMAIL_HOST_USER or "casetrace@localhost"
+)
 EMAIL_BACKEND = "django.core.mail.backends.{}.EmailBackend".format(
     "smtp" if EMAIL_HOST else "console"
 )
@@ -180,6 +200,19 @@ REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_PARSER_CLASSES": ["rest_framework.parsers.JSONParser"],
     "EXCEPTION_HANDLER": "config.errors.answer_error",
+}
+if API_DOCS:
+    REST_FRAMEWORK["DEFAULT_SCHEMA_CLASS"] = "drf_spectacular.openapi.AutoSchema"
+SPECTACULAR_SETTINGS = {
+    "TITLE": "CaseTrace API",
+    "DESCRIPTION": "The addresses the CaseTrace screens use. Log in on the screens first.",
+    "VERSION": "2.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    # Only an administrator who is logged in sees the API pages. Everyone else gets 403.
+    "SERVE_PERMISSIONS": ["rest_framework.permissions.IsAdminUser"],
+    # The Swagger files come from this server, not from an outside site.
+    "SWAGGER_UI_DIST": "SIDECAR",
+    "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
 }
 
 # Files. "local" keeps them in a folder, and "r2" in a private Cloudflare R2 bucket.
