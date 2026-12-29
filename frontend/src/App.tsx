@@ -1,21 +1,23 @@
-import { Navigate, Route, Routes } from "react-router";
+import { Route, Routes } from "react-router";
 import { Layout } from "./components/Layout";
+import { AuditPage } from "./pages/AuditPage";
 import { CasePage } from "./pages/CasePage";
 import { CasesPage } from "./pages/CasesPage";
 import { ClosePage } from "./pages/ClosePage";
 import { DashboardPage } from "./pages/DashboardPage";
+import { EvidenceListPage } from "./pages/EvidenceListPage";
 import { EvidencePage } from "./pages/EvidencePage";
-import { ExaminationPage } from "./pages/ExaminationPage";
 import { HandoversPage } from "./pages/HandoversPage";
-import { FindingsPage } from "./pages/FindingsPage";
 import { LoginPage } from "./pages/LoginPage";
 import { NamePage, PasswordForgottenPage, PasswordResetPage, VerifyEmailPage } from "./pages/AccountPages";
 import { NewCasePage } from "./pages/NewCasePage";
 import { NotFoundPage } from "./pages/NotFoundPage";
+import { NotificationsPage } from "./pages/NotificationsPage";
+import { OrganizationPage } from "./pages/OrganizationPage";
+import { ProfilePage } from "./pages/ProfilePage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { ReviewReportPage } from "./pages/ReviewReportPage";
 import { SignUpPage } from "./pages/SignUpPage";
-import { StartPage } from "./pages/StartPage";
 import { UsersPage } from "./pages/UsersPage";
 import { WriteReportPage } from "./pages/WriteReportPage";
 
@@ -29,21 +31,22 @@ export function App() {
       <Route path="/password/reset" element={<PasswordForgottenPage />} />
       <Route path="/password/reset/:key" element={<PasswordResetPage />} />
       <Route element={<Layout />}>
-        <Route path="/" element={<StartPage />} />
-        <Route path="/examine" element={<Navigate to="/" replace />} />
-        <Route path="/tasks" element={<DashboardPage />} />
+        <Route path="/" element={<DashboardPage />} />
         <Route path="/cases" element={<CasesPage />} />
         <Route path="/cases/new" element={<NewCasePage />} />
         <Route path="/cases/:id" element={<CasePage />} />
-        <Route path="/cases/:id/findings" element={<FindingsPage />} />
         <Route path="/cases/:id/register" element={<RegisterPage />} />
         <Route path="/cases/:id/report" element={<WriteReportPage />} />
         <Route path="/cases/:id/close" element={<ClosePage />} />
+        <Route path="/evidence" element={<EvidenceListPage />} />
         <Route path="/exhibits/:id" element={<EvidencePage />} />
-        <Route path="/files/:id/examination" element={<ExaminationPage />} />
         <Route path="/handovers" element={<HandoversPage />} />
         <Route path="/reports/:id/review" element={<ReviewReportPage />} />
         <Route path="/users" element={<UsersPage />} />
+        <Route path="/audit" element={<AuditPage />} />
+        <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/organization" element={<OrganizationPage />} />
+        <Route path="/notifications" element={<NotificationsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
