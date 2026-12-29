@@ -113,6 +113,9 @@ class Command(BaseCommand):
         parser.add_argument("--many", action="store_true", help="Also add 29 cases over a year")
         parser.add_argument("--for", dest="person", help="Email of a person to put in those cases")
 
+    # Outside the transaction, because notices are emailed when it commits. Invented people
+    # must never be written to.
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.dummy.EmailBackend")
     @transaction.atomic
     def handle(self, *args, **options):
         if not settings.DEBUG:
@@ -139,9 +142,7 @@ class Command(BaseCommand):
             if not team["you"]:
                 raise CommandError("Nobody with that email can log in. Sign up first.")
             put_in_lab_of(team["Sana"], team["you"])
-        # Handover emails would only fill the terminal, so they stay in memory.
-        with override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend"):
-            made = make_many_cases(team, photo)
+        made = make_many_cases(team, photo)
         self.stdout.write(f"Added {made} cases. Usman, Ayesha and Fatima can log in too.")
 
     def first_cases(self, password):

@@ -4,12 +4,14 @@ import subprocess
 import sys
 
 import pytest
+from django.core import mail
 from django.core.management import CommandError, call_command
 from django.utils import timezone
 
 from cases.models import Case
 from custody.models import CustodyEntry
 from export.checkpoints import check_record
+from notifications.models import Notification
 
 from .conftest import PHONE, PNG, TEXT, Browser, make_user, upload
 from .test_verifier import CHECKER
@@ -81,6 +83,16 @@ def test_seed_demo_makes_three_correct_cases(settings, capsys):
     assert all(check_record(case.pk)["valid"] for case in Case.objects.all())
     with pytest.raises(CommandError):
         call_command("seed_demo")
+
+
+# transaction=True, because notices are emailed only when the command's transaction really commits.
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.parametrize("options", [[], ["--many"]])
+def test_seed_demo_emails_nobody(settings, options):
+    settings.DEBUG = True
+    call_command("seed_demo", *options)
+    assert Notification.objects.exists()
+    assert mail.outbox == []
 
 
 @pytest.mark.django_db
