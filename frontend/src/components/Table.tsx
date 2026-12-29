@@ -12,12 +12,12 @@ const CELL = "px-4 py-3.5 text-left align-top leading-snug border-row";
 
 export function Table({ label, columns, rows, empty }: TableProps) {
   if (!rows.length) {
-    return <p className="rounded-[10px] border border-line bg-white p-6 text-soft">{empty}</p>;
+    return <p className="rounded-[10px] border border-line bg-card p-6 text-soft">{empty}</p>;
   }
   return (
     // A table wider than a phone scrolls inside this box. tabIndex lets the keyboard scroll it,
     // and "relative" keeps the hidden heading for screen readers inside it.
-    <div className="relative overflow-x-auto rounded-[10px] border border-line bg-white" role="region" aria-label={label} tabIndex={0}>
+    <div className="relative overflow-x-auto rounded-[10px] border border-line bg-card" role="region" aria-label={label} tabIndex={0}>
       <table className="w-full min-w-[620px] border-collapse">
         <thead>
           <tr className="border-b border-line bg-head text-sm text-soft">

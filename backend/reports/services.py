@@ -6,13 +6,15 @@ from django.db import transaction
 from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
-from cases.models import Case
+from cases.models import Case, Role
 from cases.permissions import lock_case, require_state
 from cases.services import move_case
 from config.errors import Conflict
+from audit.services import record
 from custody.services import append_entry
 from evidence.models import Exhibit
 from evidence.services import stored_copy
+from notifications.services import notify, notify_all
 from export.checkpoints import check_record, make_checkpoint, what_changed
 
 from .models import Finding, Report, Review
@@ -86,6 +88,10 @@ def send_for_review(report_id, user) -> None:
     report.state, report.sent_at = Report.State.IN_REVIEW, timezone.now()
     report.save()
     move_case(report.case, Case.State.IN_REVIEW)
+    record(user, "REPORT_SENT", f"Report version {report.version} sent for review", report.case_id)
+    managers = [one.user for one in report.case.members.filter(role=Role.MANAGER)]
+    text = f"{user.name} sent the report of {report.case.number} for your review"
+    notify_all(managers, user, "REPORT_SENT", text, f"/reports/{report.pk}/review")
 
 
 def wrote_any_version(user, case_id) -> bool:
@@ -114,6 +120,10 @@ def return_report(report_id, reviewer, comment: str) -> None:
     report = lock_reviewable(report_id, reviewer)
     decide(report, reviewer, Report.State.RETURNED, comment)
     move_case(report.case, Case.State.OPEN)
+    summary = f"Report version {report.version} returned to its author"
+    record(reviewer, "REPORT_RETURNED", summary, report.case_id)
+    text = f"{reviewer.name} returned your report of {report.case.number}"
+    notify(report.author, "REPORT_RETURNED", text, f"/cases/{report.case_id}/report")
 
 
 @transaction.atomic
@@ -135,3 +145,5 @@ def approve_report(report_id, reviewer) -> None:
             details={"version": report.version, "sha256": copy.sha256},
         )
         make_checkpoint(entry)
+    text = f"{reviewer.name} approved your report of {report.case.number}"
+    notify(report.author, "REPORT_APPROVED", text, f"/cases/{report.case_id}")

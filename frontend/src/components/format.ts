@@ -1,4 +1,4 @@
-import type { CaseState, ReportState, Role } from "../types";
+import type { CaseState, Category, OrgRole, Priority, ReportState, Role, TaskStatus } from "../types";
 
 export const CASE_STATES: Record<CaseState, string> = {
   DRAFT: "Draft",
@@ -15,10 +15,38 @@ export const REPORT_STATES: Record<ReportState, string> = {
   RETURNED: "Returned",
 };
 
+export const CATEGORIES: Record<Category, string> = {
+  FRAUD: "Fraud",
+  INTRUSION: "Network intrusion",
+  DATA_THEFT: "Data theft",
+  HARASSMENT: "Online harassment",
+  MALWARE: "Malware",
+  INTERNAL: "Internal misconduct",
+  OTHER: "Other",
+};
+
+export const PRIORITIES: Record<Priority, string> = {
+  LOW: "Low",
+  MEDIUM: "Medium",
+  HIGH: "High",
+  CRITICAL: "Critical",
+};
+
+export const TASK_STATUSES: Record<TaskStatus, string> = {
+  TO_DO: "To do",
+  IN_PROGRESS: "In progress",
+  DONE: "Done",
+};
+
+/** A date without a time, such as a deadline. */
+export function formatDate(iso: string): string {
+  return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+}
+
 export const ROLES: Record<Role, string> = {
-  LEAD: "Case lead",
+  MANAGER: "Case manager",
   INVESTIGATOR: "Investigator",
-  REVIEWER: "Reviewer",
+  ANALYST: "Forensic analyst",
 };
 
 export function formatTime(iso: string): string {
@@ -55,3 +83,12 @@ export function formatSize(bytes: number): string {
 export function count(number: number, word: string): string {
   return `${number} ${word}${number === 1 ? "" : "s"}`;
 }
+
+/** The types a new item can have. The server keeps the same list. */
+export const KINDS = ["Computer", "Laptop", "Mobile device", "Hard drive", "USB storage", "Memory card", "Network data", "Digital document", "Image", "Other"];
+
+export const ORG_ROLES: Record<OrgRole, string> = {
+  OWNER: "Owner",
+  MANAGER: "Case manager",
+  MEMBER: "Team member",
+};

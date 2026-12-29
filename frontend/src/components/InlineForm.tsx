@@ -2,6 +2,7 @@ import type { FormEvent, ReactNode } from "react";
 import { readForm } from "./formText";
 import { Button } from "./Button";
 import { ErrorMessage, Panel } from "./Parts";
+import { useToast } from "./Toast";
 import { useAction } from "./useAction";
 
 interface InlineFormProps {
@@ -10,16 +11,24 @@ interface InlineFormProps {
   save: (form: FormData) => Promise<void>;
   /** Called with true after saving, and with false after Cancel. */
   close: (saved: boolean) => void;
+  /** The short message shown after saving. */
+  done?: string;
   children: (fields: Record<string, string>) => ReactNode;
 }
 
 /** A form that opens inside a screen, with a save button and Cancel. */
-export function InlineForm({ title, button, save, close, children }: InlineFormProps) {
+export function InlineForm({ title, button, save, close, done = "Saved.", children }: InlineFormProps) {
   const { run, busy, error, fields } = useAction();
+  const toast = useToast();
 
   function submit(event: FormEvent<HTMLFormElement>) {
     const form = readForm(event);
-    void run(() => save(form).then(() => close(true)));
+    void run(() =>
+      save(form).then(() => {
+        toast(done);
+        close(true);
+      }),
+    );
   }
 
   return (

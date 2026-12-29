@@ -63,7 +63,7 @@ export function WriteReportPage() {
             <ReturnedComment report={draft ? reports.at(-2) : last} />
             {draft && draft.author.id === me.id && <ReportForm key={draft.id} report={draft} exhibits={exhibits} />}
             {draft && draft.author.id !== me.id && <Panel>{draft.author.name} is writing this version. Only the author can change it.</Panel>}
-            {last?.state === "IN_REVIEW" && <Panel>This version is waiting for a reviewer.</Panel>}
+            {last?.state === "IN_REVIEW" && <Panel>This version is waiting for the case manager's review.</Panel>}
             {!draft && detail.state === "OPEN" && <StartVersion caseId={id} last={last} reload={state.reload} />}
           </>
         );

@@ -8,6 +8,9 @@ import { useAction } from "../components/useAction";
 import { AuthFrame } from "./AuthFrame";
 import { readForm, text } from "../components/formText";
 
+// Off until the team has set up a Google client (docs/GOOGLE_SETUP.md). Set to true to show it again.
+const GOOGLE_LOGIN_ENABLED = false;
+
 export function LoginPage() {
   const navigate = useNavigate();
   const { run, busy, error } = useAction();
@@ -24,12 +27,16 @@ export function LoginPage() {
   return (
     <AuthFrame title="Log in">
       {googleFailed && <Message look="wait">Google login did not work. Try again, or use your email.</Message>}
-      <Button look="plain" disabled={busy} onClick={() => run(loginWithGoogle)}>
-        Continue with Google
-      </Button>
-      <div className="flex items-center gap-3 text-sm text-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
-        or use your email
-      </div>
+      {GOOGLE_LOGIN_ENABLED && (
+        <>
+          <Button look="plain" disabled={busy} onClick={() => run(loginWithGoogle)}>
+            Continue with Google
+          </Button>
+          <div className="flex items-center gap-3 text-sm text-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
+            or use your email
+          </div>
+        </>
+      )}
       <form onSubmit={submit} className="flex flex-col gap-5" noValidate>
         <TextField name="email" label="Email" type="email" autoComplete="email" />
         <TextField name="password" label="Password" type="password" autoComplete="current-password" error={error?.message} />

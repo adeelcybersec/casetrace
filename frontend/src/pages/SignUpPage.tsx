@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { signUp } from "../api";
 import { Button } from "../components/Button";
 import { TextField } from "../components/Fields";
@@ -11,12 +11,14 @@ import { readForm, text } from "../components/formText";
 export function SignUpPage() {
   const { run, busy, error, fields } = useAction();
   const [sentTo, setSentTo] = useState("");
+  const navigate = useNavigate();
 
   function submit(event: FormEvent<HTMLFormElement>) {
     const form = readForm(event);
     void run(async () => {
-      await signUp(text(form, "email"), text(form, "password"));
-      setSentTo(text(form, "email"));
+      const loggedIn = await signUp(text(form, "email"), text(form, "password"));
+      if (loggedIn) navigate("/");
+      else setSentTo(text(form, "email"));
     });
   }
 
