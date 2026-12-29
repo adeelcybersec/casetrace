@@ -24,7 +24,7 @@ function Card({ toast, close }: { toast: Toast; close: () => void }) {
       ) : (
         <span className="font-semibold">{toast.text}</span>
       )}
-      <button type="button" aria-label="Close" onClick={close} className="cursor-pointer text-muted hover:text-ink">
+      <button type="button" aria-label="Close" onClick={close} className="grid size-6 flex-none cursor-pointer place-items-center text-muted hover:text-ink">
         ×
       </button>
     </div>
@@ -56,7 +56,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <div className="absolute inset-x-2 top-1 h-3 rounded-t-lg border border-line bg-card" />
             <div className="relative flex items-center justify-between rounded-lg border border-line bg-card px-4 py-2 text-sm text-soft shadow-lg">
               +{hidden.length} more
-              <button type="button" className="cursor-pointer font-semibold text-teal" onClick={() => setToasts(shown)}>
+              <button type="button" className="cursor-pointer py-0.5 font-semibold text-teal" onClick={() => setToasts(shown)}>
                 Clear
               </button>
             </div>

@@ -4,6 +4,7 @@ import { Button } from "../components/Button";
 import { SelectField, TextField } from "../components/Fields";
 import { formatTime, ORG_ROLES } from "../components/format";
 import { readForm, text } from "../components/formText";
+import { useMe } from "../components/Layout";
 import { Loaded } from "../components/Loaded";
 import { ErrorMessage, PageHeader, Panel, Section } from "../components/Parts";
 import { Table } from "../components/Table";
@@ -62,14 +63,17 @@ export function RequestRow({ request, reload }: { request: JoinItem; reload: () 
   const accept = () => run(() => acceptRequest(request.id, role).then(() => (toast(`${request.name} joined.`), reload())));
   const refuse = () => run(() => refuseRequest(request.id).then(() => (toast("Request refused."), reload())));
   return (
-    <div className="flex flex-wrap items-end justify-between gap-3 rounded-lg border border-line bg-page/40 p-4">
-      <span>
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-page/40 p-4">
+      <span className="min-w-0 flex-1 basis-60">
         <strong>{request.name}</strong> ({request.email}) asks to join.
         {request.message && <span className="block text-soft">"{request.message}"</span>}
         <span className="block text-sm text-muted">{formatTime(request.created_at)}</span>
       </span>
-      <span className="flex flex-wrap items-end gap-2">
-        <RoleChoice name={`role-${request.id}`} label="Role" value={role} choose={setRole} />
+      <span className="flex flex-wrap items-center gap-2">
+        {/* The label is for screen readers only, so that the box lines up with the buttons. */}
+        <span className="w-full sm:w-44 [&_label]:sr-only">
+          <RoleChoice name={`role-${request.id}`} label="Role" value={role} choose={setRole} />
+        </span>
         <Button disabled={busy} onClick={accept}>Accept</Button>
         <Button look="plain" disabled={busy} onClick={refuse}>Refuse</Button>
       </span>
@@ -169,7 +173,9 @@ function MemberRole({ userId, role, reload }: { userId: string; role: OrgRole; r
   const toast = useToast();
   return (
     <>
-      <RoleChoice name={`member-${userId}`} label="Role" value={role} choose={(next) => run(() => changeOrgRole(userId, next).then(() => (toast("Role changed."), reload())))} />
+      <div className="max-w-60 [&_label]:sr-only">
+        <RoleChoice name={`member-${userId}`} label="Role" value={role} choose={(next) => run(() => changeOrgRole(userId, next).then(() => (toast("Role changed."), reload())))} />
+      </div>
       <ErrorMessage error={error} />
     </>
   );
@@ -210,6 +216,15 @@ function OwnOrganization({ organization, reload }: { organization: Organization;
 }
 
 export function OrganizationPage() {
+  const me = useMe();
+  // The server refuses a site administrator who asks to join or makes an organization.
+  if (me.is_administrator && !me.organization) {
+    return <PageHeader title="Organization">Administrators look after accounts and stay outside every organization.</PageHeader>;
+  }
+  return <Membership />;
+}
+
+function Membership() {
   const state = useLoad(getMyOrganization);
   return (
     <Loaded state={state}>

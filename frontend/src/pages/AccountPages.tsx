@@ -43,7 +43,7 @@ function OneStepPage({ title, button, done, work, children }: OneStepProps) {
           </Button>
         </form>
       )}
-      <Link to="/login">Go to log in</Link>
+      <Link to="/login" className="inline-block py-1">Go to log in</Link>
     </AuthFrame>
   );
 }

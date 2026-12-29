@@ -89,7 +89,7 @@ export function TaskSection({ detail, tasks, reload }: { detail: CaseDetail; tas
       {editing && <UpdateTaskForm task={editing} close={close} />}
       <Table
         label="Tasks"
-        columns={[["CaseTask", 34], ["Person", 14], ["Priority", 12], ["Deadline", 14], ["Status", 14], ["", 12]]}
+        columns={[["Task", 34], ["Person", 14], ["Priority", 12], ["Deadline", 14], ["Status", 14], ["", 12]]}
         rows={tasks.map((task) => ({
           key: task.id,
           cells: [

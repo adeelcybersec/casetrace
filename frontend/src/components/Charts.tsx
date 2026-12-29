@@ -49,7 +49,7 @@ export function DonutChart({ title, slices }: { title: string; slices: Slice[] }
           {shown ? shown.label : "cases"}
         </text>
         {shown && (
-          <text x="80" y="107" textAnchor="middle" className="pointer-events-none fill-muted text-[10px]">
+          <text x="80" y="107" textAnchor="middle" className="pointer-events-none fill-muted text-[11px]">
             {share}% of {total}
           </text>
         )}
@@ -86,28 +86,32 @@ export interface Series {
 
 const WIDTH = 600;
 const HEIGHT = 220;
-const LEFT = 32;
-const BOTTOM = 24;
+const LEFT = 36;
+// Room for half of the last month label, which is centred on the last dot.
+const RIGHT = 36;
+const BOTTOM = 30;
+// The drawing shrinks with its box, so a narrow box needs larger text to stay readable.
+const AXIS_TEXT = "fill-muted text-[11px] @max-[600px]:text-[14px] @max-lg:text-[23px]";
 
 /** Lines over the months, with dots on each value. */
 export function LineChart({ title, labels, series }: { title: string; labels: string[]; series: Series[] }) {
   const top = Math.max(4, ...series.flatMap((one) => one.values));
-  const x = (index: number) => LEFT + (index * (WIDTH - LEFT - 8)) / Math.max(1, labels.length - 1);
+  const x = (index: number) => LEFT + (index * (WIDTH - LEFT - RIGHT)) / Math.max(1, labels.length - 1);
   const y = (value: number) => 8 + (1 - value / top) * (HEIGHT - BOTTOM - 8);
   const steps = [0, Math.round(top / 2), top];
   return (
-    <div className="flex flex-col gap-3">
+    <div className="@container flex flex-col gap-3">
       <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="w-full" role="img" aria-label={`${title}, ${labels[0]} to ${labels.at(-1)}`}>
         {steps.map((step) => (
           <g key={step}>
             <line x1={LEFT} x2={WIDTH} y1={y(step)} y2={y(step)} stroke="var(--color-line)" />
-            <text x={LEFT - 6} y={y(step) + 4} textAnchor="end" className="fill-muted text-[11px]">
+            <text x={LEFT - 6} y={y(step)} textAnchor="end" dominantBaseline="central" className={AXIS_TEXT}>
               {step}
             </text>
           </g>
         ))}
         {labels.map((label, index) => (
-          <text key={label} x={x(index)} y={HEIGHT - 6} textAnchor="middle" className="fill-muted text-[11px]">
+          <text key={label} x={x(index)} y={HEIGHT - 6} textAnchor="middle" className={(labels.length - 1 - index) % 2 ? `${AXIS_TEXT} @max-lg:hidden` : AXIS_TEXT}>
             {label}
           </text>
         ))}

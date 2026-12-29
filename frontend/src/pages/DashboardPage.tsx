@@ -103,7 +103,7 @@ function Lists({ data }: { data: Dashboard }) {
                 </span>
                 <span className="flex flex-none items-center gap-2">
                   <PriorityTag priority={task.priority} />
-                  <Link to={`/cases/${task.case_id}`} className="font-mono text-sm">{task.case_number}</Link>
+                  <Link to={`/cases/${task.case_id}`} className="inline-block py-1 font-mono text-sm">{task.case_number}</Link>
                 </span>
               </li>
             ))}
@@ -123,7 +123,7 @@ function Lists({ data }: { data: Dashboard }) {
                     {entry.actor}, {formatTime(entry.at)}
                   </span>
                 </span>
-                {entry.case_id && <Link to={`/cases/${entry.case_id}`} className="flex-none font-mono text-sm">{entry.case_number}</Link>}
+                {entry.case_id && <Link to={`/cases/${entry.case_id}`} className="flex-none py-0.5 font-mono text-sm">{entry.case_number}</Link>}
               </li>
             ))}
           </ul>
@@ -171,7 +171,7 @@ export function DashboardPage() {
                 return {
                   key: `${task.kind}-${task.case_id}-${task.exhibit_number}`,
                   cells: [
-                    // On a phone the last column is off the screen, so the task itself is a link too.
+                    // The task itself is a link too, so there is a large place to click or touch.
                     <Link to={to}>
                       {task.text} {task.exhibit_number && <EvidenceTag number={task.exhibit_number} />}
                     </Link>,

@@ -16,7 +16,7 @@ export function PageHeader(props: { title: ReactNode; focus?: boolean; back?: { 
           {props.back.map((step, index) => (
             <span key={step.to}>
               {index > 0 && " / "}
-              <Link to={step.to} className="font-semibold">
+              <Link to={step.to} className="inline-block py-1 font-semibold">
                 {step.text}
               </Link>
             </span>

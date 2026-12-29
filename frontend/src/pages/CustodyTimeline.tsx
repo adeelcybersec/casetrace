@@ -39,7 +39,7 @@ function Entry({ entry, broken }: { entry: CustodyEntry; broken: boolean }) {
   const [word, look] = KINDS[entry.action] ?? ["Entry", "bg-off text-soft"];
   return (
     <li className="relative pl-10">
-      <span className={`absolute top-4 left-0 grid size-[26px] place-items-center rounded-full border-4 border-page text-[11px] font-bold ${broken ? "bg-bad text-page" : "bg-teal text-page"}`}>{entry.sequence}</span>
+      <span className={`absolute top-4 left-0 grid size-[26px] place-items-center rounded-full border-2 border-page text-xs font-bold ${broken ? "bg-bad text-page" : "bg-teal text-page"}`}>{entry.sequence}</span>
       <div className={`flex flex-col gap-2 rounded-lg border bg-card p-4 ${broken ? "border-bad" : "border-line"}`}>
         <div className="flex flex-wrap items-center gap-3">
           <span className={`rounded-md px-2 py-0.5 text-xs font-semibold ${look}`}>{word}</span>

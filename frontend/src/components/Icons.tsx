@@ -9,6 +9,7 @@ const PATHS = {
   audit: "M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7",
   profile: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6",
   bell: "M6 9a6 6 0 1 1 12 0c0 6 2 8 2 8H4s2-2 2-8M10 20a2 2 0 0 0 4 0",
+  menu: "M4 6h16M4 12h16M4 18h16",
   logout: "M10 4H5v16h5M15 8l4 4-4 4M19 12H9",
   shield: "M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5zM9 12l2 2 4-4",
 };

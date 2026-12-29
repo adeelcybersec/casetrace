@@ -58,13 +58,13 @@ export function NotificationBell() {
   }
 
   return (
-    <div className="relative">
+    <div className="sm:relative">
       <button type="button" aria-expanded={open} aria-label={`Notifications, ${unread} unread`} onClick={() => setOpen(!open)} className="relative grid size-10 cursor-pointer place-items-center rounded-md text-soft hover:bg-off hover:text-ink">
         <Icon name="bell" />
         {unread > 0 && <span className="absolute -top-0.5 -right-0.5 grid min-w-5 place-items-center rounded-full bg-bad px-1 text-xs font-bold text-page">{unread > 99 ? "99+" : unread}</span>}
       </button>
       {open && (
-        <div role="dialog" aria-label="Notifications" className="absolute right-0 z-40 mt-2 flex max-h-[70vh] w-[380px] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-xl border border-line bg-card shadow-2xl">
+        <div role="dialog" aria-label="Notifications" className="absolute inset-x-4 top-full z-40 mt-2 flex max-h-[70vh] sm:left-auto sm:right-0 sm:w-[380px] flex-col overflow-hidden rounded-xl border border-line bg-card shadow-2xl">
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
             <strong>Notifications</strong>
             {unread > 0 && (
