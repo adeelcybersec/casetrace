@@ -8,7 +8,7 @@ STORIES = [
     (
         "FRAUD",
         "Supplier invoices paid twice",
-        "Finance found eleven invoices of one supplier that were paid two times between March and May. The second payment went to a different account.",
+        "Finance found eleven invoices of one supplier that were paid two times within three months. The second payment went to a different account.",
         [("Computer", "HP EliteDesk 800 G6"), ("Digital document", "Invoice set, 11 PDF files")],
         "The second set of invoices was edited on this computer. The account number is the only change.",
     ),
@@ -50,7 +50,7 @@ STORIES = [
     (
         "INTRUSION",
         "VPN account used by a former employee",
-        "The account of a person who left in January was used on four evenings in March.",
+        "The account of a person who had left two months earlier was used on four evenings.",
         [("Network data", "VPN log export, 30 days")],
         "All four sessions came from one home connection and opened the shared project folder.",
     ),

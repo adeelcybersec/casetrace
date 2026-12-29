@@ -50,4 +50,4 @@ On 2026-12-29 Claude also added, at the team's request: organizations with join 
 
 On 2026-12-29 the AI also wrote `seed_organizations`, its tests, `scripts/start.sh`, `railway.json` and `DEPLOY_RAILWAY.md` at the project owner's request, and tried the image locally with production settings.
 
-On 2026-12-29 the AI also reviewed the screens at seven sizes in headless Chrome (375 to 1920 px wide), wrote tickets #25 to #37, made the changes, and brought the course documents and diagrams in line with the code. A real iPhone was not used. The team should read `docs/VIVA.md` and `docs/DEFENCE_FINAL.md` again, because many answers and steps changed.
+On 2026-12-29 the AI also reviewed the screens at seven sizes in headless Chrome (375 to 1920 px wide), wrote tickets #25 to #38, made the changes, wrote the demonstration stories, drew their photos with code, and brought the course documents and diagrams in line with the code. A real iPhone was not used. The team should read `docs/VIVA.md` and `docs/DEFENCE_FINAL.md` again, because many answers and steps changed.

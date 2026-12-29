@@ -41,7 +41,7 @@ S is spoofing, T is tampering, R is repudiation, I is information disclosure, D 
 | T-14 | I | A member of one organization reaches another one's people, cases or evidence | People, cases and evidence are limited to the person's organization and cases | `test_no_organization_sees_another_ones_people_or_cases` | SEC-11 |
 | T-15 | E | A team member accepts their own request or gives themselves a higher role | Only the owner answers requests and changes roles | `test_only_the_owner_answers_requests_and_changes_roles` | SR-45 |
 | T-16 | R | A person denies that they logged in or gave a task | Audit log that no address changes | `test_login_and_logout_are_recorded`, `test_nobody_can_change_the_log` | SR-49, SEC-12 |
-| T-17 | I | A person reads the audit log or another person's notices | The log is for administrators; notices are filtered by recipient | `test_only_an_administrator_reads_the_log`, `test_reading_marks_only_my_own_notices` | SR-49, SR-50 |
+| T-17 | I | A person reads the audit log or another person's notices | The whole log is for administrators, and a member sees only entries of their own cases; notices are filtered by recipient | `test_only_an_administrator_reads_the_log`, `test_reading_marks_only_my_own_notices` | SR-49, SR-50 |
 | T-18 | I | An outsider reads the list of all addresses of the server | The API pages exist only while developing, for an administrator | `test_only_an_administrator_sees_the_api_pages` | SEC-01 |
 
 **Risks we accept in version 1.0**

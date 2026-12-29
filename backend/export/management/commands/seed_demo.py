@@ -36,14 +36,14 @@ TEXT = {
 LAB = "Lakeside Training Laboratory"
 
 
-def make_person(name: str, password: str, role=OrgRole.MEMBER, **extra) -> User:
+def make_person(name: str, password: str, role=OrgRole.MEMBER, lab=None, **extra) -> User:
     """A person in the demo organization. A site administrator (is_staff) stays outside it."""
     user = User.objects.create_user(
         f"{name.lower()}@example.com", password, first_name=name, **extra
     )
     EmailAddress.objects.create(user=user, email=user.email, verified=True, primary=True)
     if not user.is_staff:
-        lab = Organization.objects.filter(name=LAB).first()
+        lab = lab or Organization.objects.filter(name=LAB).first()
         lab = lab or Organization.objects.create(name=LAB, created_by=user)
         Membership.objects.create(user=user, organization=lab, role=role)
     return user
@@ -90,12 +90,12 @@ def write_report(team: dict, case, exhibit):
     return report
 
 
-def more_people(password: str) -> dict:
+def more_people(password: str, lab) -> dict:
     """Two more investigators and one more analyst for the many cases. Reused if they exist."""
     team = {}
     for name in ("Usman", "Ayesha", "Fatima"):
         found = User.objects.filter(email=f"{name.lower()}@example.com").first()
-        team[name] = found or make_person(name, password)
+        team[name] = found or make_person(name, password, lab=lab)
     return team
 
 
@@ -127,7 +127,7 @@ class Command(BaseCommand):
         team = {
             user.first_name: user for user in User.objects.filter(email__endswith="@example.com")
         }
-        team |= more_people(password)
+        team |= more_people(password, team["Sana"].membership.organization)
         team["investigators"] = [team["Ali"], team["Bilal"], team["Usman"], team["Ayesha"]]
         team["analysts"] = [team["Hina"], team["Fatima"]]
         if person:

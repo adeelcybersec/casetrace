@@ -212,7 +212,7 @@ Added by CR-09 (`changes/CR-09.md`). Points and priority for these stories: `TO 
 
 **US-37 See what happened.** As an administrator, I want an audit log, so that I see who did what.
 - Custody entries, tasks, logins and logouts are in the log.
-- Only an administrator reads it, and no address changes it.
+- Only an administrator reads all of it. A member sees recent entries of their own cases on the dashboard. Also, no address changes it.
 
 **US-38 See my work at a glance.** As a team member, I want a dashboard with figures, so that I know what waits for me.
 - Every number comes from the cases I belong to.

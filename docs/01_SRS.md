@@ -113,7 +113,7 @@ A **service requirement** says what the system provides. A **constraint requirem
 | SR-46 | keep a description, category and priority for each case, and filter the case list by state, category and priority, refusing an unknown value. Added by CR-09. | UR-03 |
 | SR-47 | list the evidence of all of a person's cases, with search and a type filter. Added by CR-09. | UR-05 |
 | SR-48 | let the case manager or an investigator give a task, with a priority and a deadline, to an investigator or analyst of an open case. Only the assignee or the case manager shall change its status, method and tool. Added by CR-09. | UR-15 |
-| SR-49 | record custody entries, task changes, report steps, account and organization changes, logins and logouts in an audit log that only an administrator can read. Added by CR-09. | UR-16 |
+| SR-49 | record custody entries, task changes, report steps, account and organization changes, logins and logouts in an audit log. Only an administrator can read all of it; a member sees recent entries of their own cases on the dashboard. Added by CR-09. | UR-16 |
 | SR-50 | make a notice when a person gets a task, a handover, a report to review or an answer on one, is added to a case, or has an organization request or invitation. It shall show unread notices and email them unless the person turned email off. Added by CR-09. | UR-17 |
 | SR-51 | show on the dashboard figures, charts, tasks and recent activity taken only from the person's own cases. Added by CR-09. | UR-13 |
 
