@@ -1,4 +1,4 @@
-import type { Account, Me, Person } from "../types";
+import type { Account, AuditEntry, Me, Paged, Person } from "../types";
 import { ApiError, get, patch, post, send } from "./http";
 
 const AUTH = "/_allauth/browser/v1/auth";
@@ -63,9 +63,10 @@ function requireLongPassword(password: string): void {
   throw new ApiError(400, { message: "Please correct the marked fields.", fields: { password: text } });
 }
 
-export async function signUp(email: string, password: string): Promise<void> {
+/** True when the person is logged in at once, because the server does not ask for the email link. */
+export async function signUp(email: string, password: string): Promise<boolean> {
   requireLongPassword(password);
-  await auth("POST", "signup", { email, password });
+  return (await auth("POST", "signup", { email, password })) === 200;
 }
 
 export async function verifyEmail(key: string): Promise<void> {
@@ -84,7 +85,8 @@ export async function resetPassword(key: string, password: string): Promise<void
 export const giveName = (name: string) => patch<Me>("me", { name }).then(() => undefined);
 export const getPeople = () => get<Person[]>("people");
 export const getUsers = () => get<Account[]>("users");
-export const addUser = (name: string, email: string, can_create_cases: boolean) =>
-  post<Account>("users", { name, email, can_create_cases });
-export const updateUser = (id: string, changes: Pick<Account, "name" | "can_create_cases" | "is_active">) =>
+export const addUser = (name: string, email: string) => post<Account>("users", { name, email });
+export const updateUser = (id: string, changes: Pick<Account, "name" | "is_active">) =>
   patch<Account>(`users/${id}`, changes);
+
+export const getAuditLog = (page: number) => get<Paged<AuditEntry>>(`audit?page=${page}`);

@@ -30,7 +30,8 @@ class User(AbstractUser):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     username = None
     email = models.EmailField("email address", unique=True)
-    can_create_cases = models.BooleanField(default=False)
+    # The person's own choice in their profile. Screens show every notice either way.
+    email_notifications = models.BooleanField(default=True)
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []
@@ -48,6 +49,13 @@ class User(AbstractUser):
     @property
     def name(self) -> str:
         return self.get_full_name()
+
+    @property
+    def can_create_cases(self) -> bool:
+        """The owner and the case managers of an organization may open cases."""
+        from organizations.services import can_open_cases
+
+        return can_open_cases(self)
 
     @property
     def is_administrator(self) -> bool:

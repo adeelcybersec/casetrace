@@ -17,10 +17,9 @@ function AccountForm({ account, close }: { account: Account | null; close: (save
   function submit(event: FormEvent<HTMLFormElement>) {
     const form = readForm(event);
     const name = text(form, "name");
-    const can_create_cases = form.has("can_create_cases");
     void run(async () => {
-      if (account) await updateUser(account.id, { name, can_create_cases, is_active: form.has("is_active") });
-      else await addUser(name, text(form, "email"), can_create_cases);
+      if (account) await updateUser(account.id, { name, is_active: form.has("is_active") });
+      else await addUser(name, text(form, "email"));
       close(true);
     });
   }
@@ -31,7 +30,6 @@ function AccountForm({ account, close }: { account: Account | null; close: (save
         <h2 className="text-xl font-bold">{account ? `Edit ${account.name || account.email}` : "Add user"}</h2>
         <TextField name="name" label="Name" defaultValue={account?.name} error={fields.name} autoFocus />
         {!account && <TextField name="email" label="Email" type="email" error={fields.email} />}
-        <CheckField name="can_create_cases" label="Can open cases" defaultChecked={account?.can_create_cases} />
         {account && <CheckField name="is_active" label="Account is active" defaultChecked={account.is_active} />}
         <ErrorMessage error={error} />
         <div className="flex flex-wrap gap-3">

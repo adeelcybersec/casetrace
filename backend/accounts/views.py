@@ -7,8 +7,9 @@ from rest_framework.decorators import api_view
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 
-from cases.permissions import leads_a_case
+from cases.permissions import manages_a_case
 from config.inputs import checked, search_text
+from organizations.services import organization_id_of
 
 from . import services
 from .models import User
@@ -16,6 +17,7 @@ from .serializers import (
     ChangeUserInput,
     NameInput,
     NewUserInput,
+    SettingsInput,
     account_data,
     me_data,
     person_data,
@@ -36,13 +38,26 @@ def me(request):
     return Response(me_data(user))
 
 
+@api_view(["PATCH"])
+def my_settings(request):
+    """The person's own choices. Only email notifications for now."""
+    allowed = checked(SettingsInput, request)["email_notifications"]
+    return Response(me_data(services.set_email_notifications(request.user, allowed)))
+
+
 @api_view(["GET"])
 def people(request):
     """People who can be added to a case."""
-    if not (request.user.can_create_cases or leads_a_case(request.user)):
-        raise PermissionDenied("Only a person who can open or lead a case can see this list.")
+    if not (request.user.can_create_cases or manages_a_case(request.user)):
+        raise PermissionDenied("Only a person who can open or manage a case can see this list.")
     search = search_text(request)
-    found = User.objects.filter(is_active=True).exclude(first_name="", last_name="")
+    # Only my own organization: another organization's people are never shown.
+    mine = organization_id_of(request.user)
+    if mine is None:
+        # Filtering on None would find everyone who has no organization.
+        return Response([])
+    found = User.objects.filter(is_active=True, membership__organization_id=mine)
+    found = found.exclude(first_name="", last_name="")
     matches = Q(first_name__icontains=search) | Q(last_name__icontains=search)
     found = found.filter(matches | Q(email__icontains=search))
     return Response([person_data(user) for user in found.order_by("first_name", "email")])
