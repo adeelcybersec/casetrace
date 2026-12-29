@@ -1,6 +1,5 @@
 """Add an invented team and three invented cases, for a demonstration on your own computer."""
 
-import io
 import secrets
 
 from allauth.account.models import EmailAddress
@@ -9,7 +8,6 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.test.utils import override_settings
-from PIL import Image
 
 from accounts.models import User
 from cases.services import add_note, open_case
@@ -18,6 +16,7 @@ from evidence.services import add_file, record_outcome, register_exhibit
 from export.services import close_case
 from organizations.models import Membership, Organization, OrgRole
 
+from .demo_pictures import item_photo
 from .many_cases import make_many_cases
 from reports.services import (
     approve_report,
@@ -34,13 +33,7 @@ TEXT = {
 }
 
 
-def photo() -> SimpleUploadedFile:
-    picture = io.BytesIO()
-    Image.new("RGB", (640, 480), "#5B7C85").save(picture, "PNG")
-    return SimpleUploadedFile("item.png", picture.getvalue())
-
-
-LAB = "Invented Forensics Lab"
+LAB = "Lakeside Training Laboratory"
 
 
 def make_person(name: str, password: str, role=OrgRole.MEMBER, **extra) -> User:
@@ -66,19 +59,19 @@ def put_in_lab_of(sana: User, person: User) -> None:
         Membership.objects.create(user=person, organization=lab, role=OrgRole.MEMBER)
 
 
-def make_case(team: dict, title: str, item: str, seal: str):
+def make_case(team: dict, title: str, kind: str, item: str, seal: str):
     case = open_case(
         team["Sana"],
         title=title,
-        authority="Request letter 12 (invented)",
+        authority="Request letter 12/2026",
         investigators=[team["Ali"].pk, team["Bilal"].pk],
         analysts=[team["Hina"].pk],
     )
     exhibit = register_exhibit(
         case.pk,
         team["Ali"],
-        photo=photo(),
-        kind="Other",
+        photo=item_photo(kind, seal),
+        kind=kind,
         make_model=item,
         serial_number=f"SAMPLE-{seal}",
         received_from="Hostel office",
@@ -142,7 +135,7 @@ class Command(BaseCommand):
             if not team["you"]:
                 raise CommandError("Nobody with that email can log in. Sign up first.")
             put_in_lab_of(team["Sana"], team["you"])
-        made = make_many_cases(team, photo)
+        made = make_many_cases(team)
         self.stdout.write(f"Added {made} cases. Usman, Ayesha and Fatima can log in too.")
 
     def first_cases(self, password):
@@ -155,19 +148,23 @@ class Command(BaseCommand):
         self.stdout.write("Log in as sana, ali, bilal, hina or omar, followed by @example.com.")
 
     def waiting_handover(self, team):
-        case, phone = make_case(team, "Stolen phone", "Samsung Galaxy A14", "S-1042")
+        case, phone = make_case(
+            team, "Stolen phone", "Mobile device", "Samsung Galaxy A14", "S-1042"
+        )
         send_handover(
             phone.pk, team["Ali"], receiver=team["Hina"].pk, purpose="Make a copy of the phone"
         )
 
     def waiting_review(self, team):
-        case, disk = make_case(team, "Changed marks file", "Seagate external disk", "S-1043")
+        case, disk = make_case(
+            team, "Changed marks file", "Hard drive", "Seagate external disk", "S-1043"
+        )
         add_file(disk, team["Ali"], SimpleUploadedFile("marks.csv", b"roll,marks\n1,71\n"))
         add_note(case.pk, team["Bilal"], text="The marks file is newer.", exhibit=disk.pk)
         write_report(team, case, disk)
 
     def closed_case(self, team):
-        case, laptop = make_case(team, "Lost laptop", "Dell Latitude 5400", "S-1044")
+        case, laptop = make_case(team, "Lost laptop", "Laptop", "Dell Latitude 5400", "S-1044")
         handover = send_handover(
             laptop.pk, team["Ali"], receiver=team["Bilal"].pk, purpose="Examination"
         )

@@ -112,7 +112,7 @@ def test_seed_demo_many_puts_a_named_person_in_cases(settings):
     settings.DEBUG = True
     person = make_user("Asma", organization=None)
     call_command("seed_demo", "--many", "--for", person.email)
-    assert person.membership.organization.name == "Invented Forensics Lab"
+    assert person.membership.organization.name == "Lakeside Training Laboratory"
     roles = set(person.memberships.values_list("role", flat=True))
     assert roles == {"INVESTIGATOR", "ANALYST"}
     with pytest.raises(CommandError):

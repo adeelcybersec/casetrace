@@ -2,3 +2,6 @@
 max-line-length = 100
 extend-ignore = E203
 exclude = .venv,media,*/migrations/0001_initial.py
+# Long sentences are easier to read and change on one line.
+per-file-ignores =
+    export/management/commands/demo_stories.py: E501
