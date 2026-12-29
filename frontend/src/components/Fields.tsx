@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 
-const BOX = "w-full rounded-lg border bg-white px-3.5 text-ink";
+const BOX = "w-full rounded-lg border bg-card px-3.5 text-ink";
 const edge = (error?: string) => (error ? "border-bad" : "border-edge");
 
 interface FieldProps {

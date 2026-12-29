@@ -49,7 +49,7 @@ function ReturnForm({ report, back }: { report: Report; back: () => void }) {
 
   function submit(event: FormEvent<HTMLFormElement>) {
     const form = readForm(event);
-    void run(() => returnReport(report.id, text(form, "comment")).then(() => navigate("/tasks")));
+    void run(() => returnReport(report.id, text(form, "comment")).then(() => navigate("/")));
   }
 
   return (
@@ -111,12 +111,12 @@ function Checks({ checks }: { checks: ReportChecks }) {
 
 function Result({ report, detail }: { report: Report; detail: CaseDetail }) {
   const { run, busy, error } = useAction();
-  const lead = detail.people.find((one) => one.role === "LEAD");
+  const manager = detail.people.find((one) => one.role === "MANAGER");
   if (report.state !== "APPROVED") return <p>This version was returned.</p>;
   return (
     <div className="flex flex-col gap-3">
       <strong className="text-good-ink">Version {report.version} is approved.</strong>
-      <span>{lead?.name} can now close the case.</span>
+      <span>{manager?.name} can now close the case.</span>
       <Button look="plain" disabled={busy} onClick={() => run(() => getPdfLink(report.id).then((link) => window.location.assign(link)))}>
         Download the PDF
       </Button>
@@ -138,7 +138,7 @@ export function ReviewReportPage() {
   return (
     <Loaded state={state}>
       {({ report, detail, exhibits }) => {
-        const canDecide = report.state === "IN_REVIEW" && detail.my_role === "REVIEWER" && report.checks.not_author;
+        const canDecide = report.state === "IN_REVIEW" && detail.my_role === "MANAGER" && report.checks.not_author;
         const decided = report.state === "APPROVED" || report.state === "RETURNED";
         return (
           <>

@@ -2,9 +2,9 @@ import type { ButtonHTMLAttributes } from "react";
 import { Link, type LinkProps } from "react-router";
 
 const LOOKS = {
-  main: "bg-teal text-white border-teal",
-  plain: "bg-white text-ink border-edge",
-  danger: "bg-white text-bad border-bad",
+  main: "bg-teal text-page border-teal",
+  plain: "bg-card text-ink border-edge",
+  danger: "bg-card text-bad border-bad",
 };
 const SHAPE =
   "inline-flex min-h-[46px] cursor-pointer items-center justify-center rounded-lg border px-5 font-semibold no-underline disabled:cursor-wait disabled:opacity-60";

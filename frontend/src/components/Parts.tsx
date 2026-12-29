@@ -2,6 +2,8 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import type { ApiError } from "../api";
+import type { Priority } from "../types";
+import { PRIORITIES } from "./format";
 
 /** Moves the keyboard and the screen reader to a heading that replaced another screen. */
 const focusOnce = (heading: HTMLElement | null) => heading?.focus();
@@ -43,15 +45,15 @@ export function Section({ title, action, children }: { title: string; action?: R
 }
 
 export function Panel({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-[10px] border border-line bg-white p-6 ${className}`}>{children}</div>;
+  return <div className={`rounded-[10px] border border-line bg-card p-6 ${className}`}>{children}</div>;
 }
 
 export function EvidenceTag({ number, large = false }: { number: string; large?: boolean }) {
   return (
     <span
-      className={`inline-flex items-center gap-2 whitespace-nowrap rounded-md bg-label px-2.5 py-1 font-mono font-semibold text-ink ${large ? "text-[22px]" : "text-base"}`}
+      className={`inline-flex items-center gap-2 whitespace-nowrap rounded-md bg-label px-2.5 py-1 font-mono font-semibold text-page ${large ? "text-[22px]" : "text-base"}`}
     >
-      <span className="size-2 rounded-full bg-navy" />
+      <span className="size-2 rounded-full bg-page" />
       {number}
     </span>
   );
@@ -68,6 +70,18 @@ const TAG_LOOKS: Record<string, string> = {
 export function StatusTag({ children }: { children: string }) {
   const look = TAG_LOOKS[children] ?? "bg-off text-soft";
   return <span className={`inline-block whitespace-nowrap rounded-md px-2.5 py-1 text-sm font-semibold ${look}`}>{children}</span>;
+}
+
+const PRIORITY_LOOKS: Record<Priority, string> = {
+  LOW: "bg-off text-soft",
+  MEDIUM: "bg-info text-info-ink",
+  HIGH: "bg-wait text-wait-ink",
+  CRITICAL: "bg-bad text-page",
+};
+
+/** The word is always shown, so the priority never depends on colour alone. */
+export function PriorityTag({ priority }: { priority: Priority }) {
+  return <span className={`inline-block whitespace-nowrap rounded-md px-2.5 py-1 text-sm font-semibold ${PRIORITY_LOOKS[priority]}`}>{PRIORITIES[priority]}</span>;
 }
 
 /** A tick or a cross with words, so that the meaning never depends on colour alone. */
@@ -94,7 +108,7 @@ export function Message({ look, children }: { look: "good" | "wait"; children: R
 export function ErrorMessage({ error }: { error: ApiError | null }) {
   if (!error) return null;
   return (
-    <div role="alert" className="rounded-lg border border-bad bg-white p-4 text-bad">
+    <div role="alert" className="rounded-lg border border-bad bg-card p-4 text-bad">
       <strong>{error.message}</strong>
       <div className="mt-1 text-sm">Reference: {error.reference}</div>
     </div>
@@ -117,7 +131,7 @@ export function Facts({ items }: { items: [string, ReactNode][] }) {
 /** The row of steps on the case and register screens. */
 export function Steps({ label, steps, current }: { label: string; steps: string[]; current: number }) {
   const look = (index: number) =>
-    index === current ? "bg-navy text-white" : index < current ? "bg-info text-info-ink" : "bg-off text-muted";
+    index === current ? "bg-teal text-page" : index < current ? "bg-info text-info-ink" : "bg-off text-muted";
   return (
     <ol aria-label={label} className="flex flex-wrap gap-2">
       {steps.map((step, index) => (

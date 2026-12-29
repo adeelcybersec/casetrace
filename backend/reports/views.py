@@ -4,7 +4,7 @@ from django.shortcuts import get_object_or_404
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
-from cases.permissions import EVERYONE, REVIEWER_ONLY, WORKERS, get_case_for
+from cases.permissions import EVERYONE, MANAGER_ONLY, WRITERS, get_case_for
 from config.errors import Conflict
 from config.inputs import checked
 from evidence import storage
@@ -25,7 +25,7 @@ def report_for(user, report_id, roles) -> Report:
 @api_view(["GET", "POST"])
 def reports(request, case_id):
     if request.method == "POST":
-        get_case_for(request.user, case_id, WORKERS)
+        get_case_for(request.user, case_id, WRITERS)
         return Response(report_data(services.start_version(case_id, request.user)), status=201)
     case = get_case_for(request.user, case_id, EVERYONE)
     return Response([report_data(one) for one in case.reports.order_by("version")])
@@ -35,7 +35,7 @@ def reports(request, case_id):
 def report_detail(request, report_id):
     report = report_for(request.user, report_id, EVERYONE)
     if request.method == "PUT":
-        get_case_for(request.user, report.case_id, WORKERS)
+        get_case_for(request.user, report.case_id, WRITERS)
         services.save_draft(report_id, request.user, **checked(DraftInput, request))
         return Response(report_data(report_for(request.user, report_id, EVERYONE)))
     checks = {
@@ -48,21 +48,21 @@ def report_detail(request, report_id):
 
 @api_view(["POST"])
 def send(request, report_id):
-    report_for(request.user, report_id, WORKERS)
+    report_for(request.user, report_id, WRITERS)
     services.send_for_review(report_id, request.user)
     return Response(report_data(report_for(request.user, report_id, EVERYONE)))
 
 
 @api_view(["POST"])
 def approve(request, report_id):
-    report_for(request.user, report_id, REVIEWER_ONLY)
+    report_for(request.user, report_id, MANAGER_ONLY)
     services.approve_report(report_id, request.user)
     return Response(report_data(report_for(request.user, report_id, EVERYONE)))
 
 
 @api_view(["POST"])
 def return_to_author(request, report_id):
-    report_for(request.user, report_id, REVIEWER_ONLY)
+    report_for(request.user, report_id, MANAGER_ONLY)
     comment = checked(CommentInput, request)["comment"]
     services.return_report(report_id, request.user, comment)
     return Response(report_data(report_for(request.user, report_id, EVERYONE)))

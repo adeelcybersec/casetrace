@@ -28,43 +28,43 @@ def state_of(case) -> str:
 def test_author_cannot_approve_own_report(team, sent_report):
     assert act(team.bilal, sent_report, "approve").status_code == 403
     assert act(team.bilal, sent_report, "return", comment="Fine").status_code == 403
-    # Even if the database gives the author the reviewer's role, the author's name still counts.
-    CaseMember.objects.filter(user=team.bilal).update(role="REVIEWER")
+    # Even if the database gives the author the manager's role, the author's name still counts.
+    CaseMember.objects.filter(user=team.bilal).update(role="MANAGER")
     reply = act(team.bilal, sent_report, "approve")
     assert reply.status_code == 403
     assert "wrote" in reply.json()["message"]
     assert state_of(team.case) == "IN_REVIEW"
 
 
-def test_only_reviewer_approves(team, sent_report):
-    for person in (team.sana, team.ali):
+def test_only_manager_approves(team, sent_report):
+    for person in (team.hina, team.ali):
         assert act(person, sent_report, "approve").status_code == 403
-    assert act(team.hina, sent_report, "approve").json()["state"] == "APPROVED"
+    assert act(team.sana, sent_report, "approve").json()["state"] == "APPROVED"
     assert state_of(team.case) == "APPROVED"
-    assert act(team.hina, sent_report, "approve").status_code == 409
+    assert act(team.sana, sent_report, "approve").status_code == 409
 
 
 def test_return_needs_a_comment(team, sent_report):
-    assert act(team.hina, sent_report, "return", comment=" ").status_code == 400
+    assert act(team.sana, sent_report, "return", comment=" ").status_code == 400
     assert state_of(team.case) == "IN_REVIEW"
 
 
 def test_returned_report_reopens_the_case(team, sent_report):
-    reply = act(team.hina, sent_report, "return", comment="Explain the method").json()
+    reply = act(team.sana, sent_report, "return", comment="Explain the method").json()
     assert reply["review"]["comment"] == "Explain the method"
     assert state_of(team.case) == "OPEN"
     [task] = Browser(team.bilal).get("/api/dashboard").json()["tasks"]
     assert task["kind"] == "RETURNED_REPORT"
 
 
-def test_reviewer_sees_a_task(team, sent_report):
-    [task] = Browser(team.hina).get("/api/dashboard").json()["tasks"]
+def test_manager_sees_a_review_task(team, sent_report):
+    [task] = Browser(team.sana).get("/api/dashboard").json()["tasks"]
     assert (task["kind"], task["report_id"]) == ("REVIEW", sent_report.pk)
     assert Browser(team.ali).get("/api/dashboard").json()["tasks"] == []
 
 
 def test_pdf_hash_is_in_custody_entry(team, sent_report):
-    act(team.hina, sent_report, "approve")
+    act(team.sana, sent_report, "approve")
     report = Report.objects.get()
     entry = CustodyEntry.objects.last()
     assert (entry.action, entry.details["version"]) == ("REPORT_APPROVED", 1)
@@ -83,7 +83,7 @@ def test_changed_record_stops_approval(team, sent_report):
         .get(f"/api/reports/{sent_report.pk}")
         .json()["checks"]["custody_unchanged"]
     )
-    assert act(team.hina, sent_report, "approve").status_code == 409
+    assert act(team.sana, sent_report, "approve").status_code == 409
     assert state_of(team.case) == "IN_REVIEW"
 
 
@@ -108,7 +108,7 @@ def test_case_has_one_unfinished_version(team, draft):
 
 
 def test_approved_report_cannot_change(team, sent_report):
-    act(team.hina, sent_report, "approve")
+    act(team.sana, sent_report, "approve")
     assert Browser(team.bilal).send("PUT", f"reports/{sent_report.pk}", TEXT).status_code == 409
     Browser(team.sana).send("POST", f"cases/{team.case.pk}/reopen", {"reason": "New phone"})
     assert Browser(team.bilal).send("PUT", f"reports/{sent_report.pk}", TEXT).status_code == 409
@@ -126,12 +126,12 @@ def test_finding_uses_only_evidence_of_this_case(team, draft):
 def test_pdf_accepts_text_that_looks_like_code(team, draft):
     Browser(team.bilal).send("PUT", f"reports/{draft.pk}", TEXT | {"summary": "<b>a</i> & <x"})
     act(team.bilal, draft, "send")
-    assert act(team.hina, draft, "approve").status_code == 200
+    assert act(team.sana, draft, "approve").status_code == 200
 
 
 def test_pdf_link_exists_only_after_approval(team, sent_report):
     address = f"/api/reports/{sent_report.pk}/pdf"
     assert Browser(team.ali).get(address).status_code == 409
-    act(team.hina, sent_report, "approve")
+    act(team.sana, sent_report, "approve")
     answer = Browser(team.ali).get(Browser(team.ali).get(address).json()["link"])
     assert b"".join(answer.streaming_content).startswith(b"%PDF")

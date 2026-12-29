@@ -1,28 +1,35 @@
 @import "tailwindcss";
 
-/* The colours of the approved screens in reference/screens. */
+/* A dark theme for long work at a desk. Each text colour keeps a contrast of at least 4.5 to 1
+   with the card and page colours below it (WCAG AA). */
 @theme {
   --font-sans: "IBM Plex Sans", sans-serif;
   --font-mono: "IBM Plex Mono", monospace;
-  --color-ink: #17242b;
-  --color-soft: #3f4f57;
-  --color-muted: #52636b;
-  --color-navy: #12343b;
-  --color-teal: #0b5a66;
+  --color-ink: #e6edf2;
+  --color-soft: #b9c4cc;
+  --color-muted: #94a3ad;
+  --color-navy: #11171b;
+  --color-teal: #5aa8f5;
   --color-label: #f2b705;
-  --color-page: #f3f6f7;
-  --color-head: #edf1f2;
-  --color-line: #cfd8dc;
-  --color-row: #e1e7e9;
-  --color-edge: #7c8b92;
-  --color-off: #e6ebed;
-  --color-info: #dceef1;
-  --color-info-ink: #0b4a54;
-  --color-good: #ddefe2;
-  --color-good-ink: #1e5631;
-  --color-wait: #fcebb6;
-  --color-wait-ink: #5c4300;
-  --color-bad: #a3211a;
+  --color-page: #0b0f12;
+  --color-card: #171e23;
+  --color-head: #1f272d;
+  --color-line: #2b353c;
+  --color-row: #232c32;
+  --color-edge: #4d5a63;
+  --color-off: #2a343b;
+  --color-info: #15304a;
+  --color-info-ink: #9ccfff;
+  --color-good: #12352a;
+  --color-good-ink: #74e0a8;
+  --color-wait: #3b3013;
+  --color-wait-ink: #f5d27a;
+  --color-bad: #ff8178;
+  --color-chart-1: #5aa8f5;
+  --color-chart-2: #34d399;
+  --color-chart-3: #f5b041;
+  --color-chart-4: #a78bfa;
+  --color-chart-5: #f472b6;
 }
 
 @layer base {
@@ -35,7 +42,12 @@
   :focus-visible {
     outline: 3px solid var(--color-label);
     outline-offset: 2px;
-    /* Yellow alone is hard to see on white, so a dark ring lies around it. */
-    box-shadow: 0 0 0 7px var(--color-navy);
+    /* A dark ring keeps the yellow outline visible on light tags too. */
+    box-shadow: 0 0 0 7px var(--color-page);
   }
+}
+
+/* The date field's calendar button follows the dark theme. */
+:root {
+  color-scheme: dark;
 }
