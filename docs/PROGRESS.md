@@ -124,4 +124,5 @@ Tick a box only when the work meets section 13 of `BUILD_SPEC.md`. After an inte
 - [x] Audit log and its screen
 - [x] Dashboard counts, toasts, confirmations, profile page
 - [x] Invented data: `seed_demo --many`
+- [x] Two full organizations with every role: `seed_organizations`, and the files for hosting on Railway
 - [ ] Tasks and findings in the PDF, `seed_demo`, `DEMO_GUIDE.md`, all documents in line

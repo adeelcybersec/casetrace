@@ -175,8 +175,8 @@ def make_case(people: tuple, state: str, start, picture) -> None:
             finish_case(case, state, manager, investigator, analyst, items)
 
 
-def make_many_cases(team: dict, picture) -> int:
-    random.seed(7)
+def make_many_cases(team: dict, picture, seed=7) -> int:
+    random.seed(seed)
     states = random.sample(STATES, len(STATES))
     now = timezone.now()
     starts = sorted(now - timedelta(days=random.randint(2, 360)) for _ in states)

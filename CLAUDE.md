@@ -79,5 +79,6 @@ All of these commands work.
 | Stage 7 | `backend` | `python manage.py seed_demo` | Add invented data |
 | CR-09 | `backend` | `python manage.py seed_demo --many` | Add 29 more invented cases over a year, for the charts |
 | CR-09 | `backend` | `python manage.py seed_demo --many --for <email>` | The same, with that person in the cases, so their own dashboard is full |
+| CR-09 | `backend` | `python manage.py seed_organizations` | Add two invented organizations with every role, and a row in every table |
 | CR-09 | browser | http://localhost:8000/api/docs/ | The Swagger page, for a logged-in administrator while developing |
 | Stage 7 | `verifier` | `python verify.py case.zip --fingerprint <key fingerprint>` | Check an exported file |
