@@ -5,6 +5,7 @@ import sys
 
 import pytest
 from django.core.management import CommandError, call_command
+from django.utils import timezone
 
 from cases.models import Case
 from custody.models import CustodyEntry
@@ -25,29 +26,29 @@ def test_stolen_phone_story(tmp_path):
         return answer.json()
 
     # Sana opens a case for a stolen phone.
-    data = {"title": "Stolen phone", "authority": "Letter 12", "reviewers": [str(hina_user.pk)]}
+    data = {"title": "Stolen phone", "authority": "Letter 12", "analysts": [str(hina_user.pk)]}
     data["investigators"] = [str(ali_user.pk), str(bilal_user.pk)]
     case = ok(sana.send("POST", "cases", data))["id"]
 
-    # Ali registers the phone with a photo and hands it to Bilal, who accepts.
+    # Ali registers the phone with a photo and hands it to Hina, the analyst, who accepts.
     form = PHONE | {"photo": upload(PNG, "phone.png")}
     phone = ok(ali.post(f"/api/cases/{case}/exhibits", form))["id"]
-    data = {"receiver": str(bilal_user.pk), "purpose": "Make a copy"}
+    data = {"receiver": str(hina_user.pk), "purpose": "Make a copy"}
     ok(ali.send("POST", f"exhibits/{phone}/handovers", data))
-    [handover] = bilal.get("/api/handovers").json()
-    assert ok(bilal.send("POST", f"handovers/{handover['id']}/accept"))["entry"] == 4
+    [handover] = hina.get("/api/handovers").json()
+    assert ok(hina.send("POST", f"handovers/{handover['id']}/accept"))["entry"] == 4
 
-    # Bilal records findings and writes a report. Hina returns it once, then approves it.
-    ok(bilal.send("POST", f"cases/{case}/notes", {"text": "One photo is new", "exhibit": phone}))
+    # Hina records findings and writes a report. Sana returns it once, then approves it.
+    ok(hina.send("POST", f"cases/{case}/notes", {"text": "One photo is new", "exhibit": phone}))
     for decision in ("return", "approve"):
-        report = ok(bilal.send("POST", f"cases/{case}/reports"))["id"]
-        ok(bilal.send("PUT", f"reports/{report}", TEXT))
-        ok(bilal.send("POST", f"reports/{report}/send"))
-        ok(hina.send("POST", f"reports/{report}/{decision}", {"comment": "Explain the method"}))
+        report = ok(hina.send("POST", f"cases/{case}/reports"))["id"]
+        ok(hina.send("PUT", f"reports/{report}", TEXT))
+        ok(hina.send("POST", f"reports/{report}/send"))
+        ok(sana.send("POST", f"reports/{report}/{decision}", {"comment": "Explain the method"}))
 
-    # Bilal records the outcome, and Sana closes the case.
+    # Hina records the outcome, and Sana closes the case.
     data = {"outcome": "RETURNED", "note": "the hostel office"}
-    ok(bilal.send("POST", f"exhibits/{phone}/outcome", data))
+    ok(hina.send("POST", f"exhibits/{phone}/outcome", data))
     ok(sana.send("POST", f"cases/{case}/close"))
     assert list(CustodyEntry.objects.order_by("sequence").values_list("action", flat=True)) == [
         "CASE_OPENED",
@@ -80,3 +81,30 @@ def test_seed_demo_makes_three_correct_cases(settings, capsys):
     assert all(check_record(case.pk)["valid"] for case in Case.objects.all())
     with pytest.raises(CommandError):
         call_command("seed_demo")
+
+
+@pytest.mark.django_db
+def test_seed_demo_many_spreads_valid_cases_over_a_year(settings):
+    settings.DEBUG = True
+    call_command("seed_demo", "--many")
+    cases = Case.objects.all()
+    assert cases.count() == 32
+    assert all(check_record(case.pk)["valid"] for case in cases)
+    months = {case.created_at.strftime("%Y-%m") for case in cases}
+    assert len(months) >= 6
+    assert max(case.created_at for case in cases) <= timezone.now()
+
+
+@pytest.mark.django_db
+def test_seed_demo_many_puts_a_named_person_in_cases(settings):
+    settings.DEBUG = True
+    person = make_user("Asma", organization=None)
+    call_command("seed_demo", "--many", "--for", person.email)
+    assert person.membership.organization.name == "Invented Forensics Lab"
+    roles = set(person.memberships.values_list("role", flat=True))
+    assert roles == {"INVESTIGATOR", "ANALYST"}
+    with pytest.raises(CommandError):
+        call_command("seed_demo", "--many", "--for", "nobody@example.com")
+    # Someone of another organization is never put into these cases.
+    with pytest.raises(CommandError):
+        call_command("seed_demo", "--many", "--for", make_user("Zoya").email)
