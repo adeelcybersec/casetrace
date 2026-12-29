@@ -40,7 +40,7 @@ def test_22_changed_case_details_stop_the_export(team, closed, field):  # noqa: 
 
 def test_22_changed_title_stops_approval(team, sent_report):
     change_in_database("UPDATE cases_case SET title = %s", ["Other"])
-    answer = Browser(team.hina).send("POST", f"reports/{sent_report.pk}/approve")
+    answer = Browser(team.sana).send("POST", f"reports/{sent_report.pk}/approve")
     assert answer.status_code == 409
 
 

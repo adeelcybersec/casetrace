@@ -82,7 +82,7 @@ export function EvidencePage() {
       {({ exhibit, detail }) => {
         const free = !exhibit.outcome && !exhibit.pending_handover && !["DRAFT", "CLOSED"].includes(detail.state);
         const canMove = free && exhibit.holder.id === me.id && !form;
-        const canAdd = detail.state === "OPEN" && detail.my_role !== "REVIEWER" && !form;
+        const canAdd = detail.state === "OPEN" && !form;
         const files = exhibit.files.filter((file) => file.kind !== "PHOTO");
         return (
           <>
@@ -123,7 +123,7 @@ export function EvidencePage() {
               {form === "outside" && <OutsideFileForm exhibitId={id} close={close} />}
               {files.length ? (
                 files.map((file) => (
-                  <FileCard key={file.id} file={file} canCheck={!["DRAFT", "CLOSED"].includes(detail.state)} canType={detail.my_role !== "REVIEWER"} canExamine={detail.state === "OPEN" && detail.my_role !== "REVIEWER"} reload={state.reload} />
+                  <FileCard key={file.id} file={file} canCheck={!["DRAFT", "CLOSED"].includes(detail.state)} reload={state.reload} />
                 ))
               ) : (
                 <Panel>No files yet.</Panel>
