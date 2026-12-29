@@ -87,8 +87,9 @@ def request_to_join(user, organization_id, message: str = "") -> JoinRequest:
     record(user, "JOIN_REQUESTED", f"{user.name} asked to join {organization.name}")
     notify(
         owner_of(organization),
-        "someone asks to join",
+        "JOIN_ASKED",
         f"{user.name} asks to join {organization.name}.",
+        "/organization",
     )
     return request
 
@@ -129,7 +130,10 @@ def refuse_request(request_id, owner) -> None:
     finish(request, owner, JoinRequest.State.REFUSED)
     record(owner, "JOIN_REFUSED", f"Request of {request.user.name} refused")
     notify(
-        request.user, "your request", f"{request.organization.name} did not accept your request."
+        request.user,
+        "JOIN_REFUSED",
+        f"{request.organization.name} did not accept your request.",
+        "/organization",
     )
 
 
