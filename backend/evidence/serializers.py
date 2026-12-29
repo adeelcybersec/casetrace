@@ -6,7 +6,7 @@ from accounts.serializers import person_data
 from config.inputs import required_text
 from custody.models import Handover
 
-from .models import DigitalFile, Examination, Exhibit, HashCheck
+from .models import DigitalFile, Exhibit, HashCheck
 
 MAX_SIZE = 10**16  # far above any real disk, and still safe for the database
 
@@ -23,8 +23,25 @@ def lower_hash(value: str) -> str:
     return value.lower()
 
 
+# Older items may have other words, because the type was free text before CR-09.
+KINDS = (
+    "Computer",
+    "Laptop",
+    "Mobile device",
+    "Hard drive",
+    "USB storage",
+    "Memory card",
+    "Network data",
+    "Digital document",
+    "Image",
+    "Other",
+)
+
+
 class ExhibitInput(serializers.Serializer):
-    kind = required_text("Choose the type.", max_length=50)
+    kind = serializers.ChoiceField(
+        choices=KINDS, error_messages={"invalid_choice": "Choose the type."}
+    )
     make_model = required_text("Enter the make and model.")
     serial_number = required_text("Enter the serial number.")
     received_from = required_text("Enter who gave the item.")
@@ -65,69 +82,6 @@ class OutcomeInput(serializers.Serializer):
     note = required_text("Say where the item went, or how it was disposed of.")
 
 
-class DemoInput(serializers.Serializer):
-    investigator = serializers.UUIDField(
-        error_messages={"invalid": "Choose a person.", "required": "Choose a person."}
-    )
-
-
-class WordsInput(serializers.Serializer):
-    words = required_text("Enter at least three letters.", max_length=100)
-
-    def validate_words(self, value: str) -> str:
-        if len(value) < 3:
-            raise serializers.ValidationError("Enter at least three letters.")
-        return value
-
-
-class RecoverInput(serializers.Serializer):
-    number = serializers.IntegerField(min_value=0, max_value=MAX_SIZE)
-
-
-def summary_data(examination: Examination) -> dict:
-    summary = {name: examination.summary[name] for name in ("files", "deleted", "alert_count")}
-    return summary | {"examined_at": examination.examined_at}
-
-
-def result_data(result: dict, summary: dict) -> dict:
-    """What a person sees of a result, for evidence and for a quick check."""
-    hidden = ("start", "inode")
-    files = [
-        {"report": None} | {name: value for name, value in one.items() if name not in hidden}
-        for one in result["files"]
-    ]
-    return {
-        "tools": result["tools"],
-        "disk_image": result["disk_image"],
-        "complete": result["complete"],
-        "lost_folders": result.get("lost_folders", 0),
-        "alerts": summary["alerts"],
-        "alert_count": summary["alert_count"],
-        "files": files,
-    }
-
-
-def quick_check_data(check: dict) -> dict:
-    names = {"file_name": check["name"], "file_sha256": check["sha256"]}
-    return names | result_data(check["result"], check["summary"])
-
-
-def examination_data(examination: Examination) -> dict:
-    file = examination.file
-    return result_data(examination.result, examination.summary) | {
-        "file_number": file.number,
-        "file_name": file.name,
-        "file_sha256": file.sha256,
-        "exhibit_id": str(file.exhibit_id),
-        "exhibit_number": file.exhibit.number,
-        "case_id": file.case_id,
-        "examined_by": examination.examined_by.name,
-        "examined_at": examination.examined_at,
-        "result_sha256": examination.summary["result_sha256"],
-        "can_recover": file.case.state == "OPEN" and file.case.my_role != "REVIEWER",
-    }
-
-
 def check_data(check: HashCheck) -> dict:
     return {
         "id": check.pk,
@@ -140,9 +94,7 @@ def check_data(check: HashCheck) -> dict:
 
 
 def file_data(file: DigitalFile) -> dict:
-    examined = list(file.examinations.all())
     return {
-        "examination": summary_data(examined[-1]) if examined else None,
         "id": str(file.pk),
         "number": file.number,
         "kind": file.kind,
@@ -187,3 +139,31 @@ def exhibit_data(exhibit: Exhibit) -> dict:
         "files": [file_data(file) for file in exhibit.files.all()],
         "pending_handover": handover_data(pending) if pending else None,
     }
+
+
+class ListedExhibitSerializer(serializers.ModelSerializer):
+    """One row of the evidence list, which shows items from many cases."""
+
+    holder = serializers.SerializerMethodField()
+    case_number = serializers.CharField(source="case.number")
+    case_title = serializers.CharField(source="case.title")
+    registered_at = serializers.DateTimeField(source="created_at")
+    file_count = serializers.SerializerMethodField()
+    pending_handover = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Exhibit
+        fields = ["id", "case_id", "number", "kind", "make_model", "serial_number"]
+        fields += ["received_from", "condition", "seal_number", "storage_place", "holder"]
+        fields += ["outcome", "outcome_note", "case_number", "case_title", "registered_at"]
+        fields += ["file_count", "pending_handover"]
+
+    def get_holder(self, exhibit) -> dict:
+        return person_data(exhibit.holder)
+
+    def get_file_count(self, exhibit) -> int:
+        return len(exhibit.files.all())
+
+    def get_pending_handover(self, exhibit) -> dict | None:
+        pending = exhibit.handovers.filter(state=Handover.State.PENDING).first()
+        return handover_data(pending) if pending else None

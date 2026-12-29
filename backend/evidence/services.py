@@ -140,7 +140,7 @@ def check_hash(file: DigitalFile, user, *, sha256="", reason="") -> HashCheck:
         try:
             sha256 = storage.stored_hash(file.storage_key)
         except FileNotFoundError as error:
-            raise Conflict("The stored file is missing. Tell the case lead.") from error
+            raise Conflict("The stored file is missing. Tell the case manager.") from error
     with transaction.atomic():
         require_state(lock_case(file.case_id), *ACTIVE_STATES)
         first = first_hash(file)

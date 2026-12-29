@@ -21,7 +21,7 @@ pytestmark = pytest.mark.django_db
 @pytest.fixture
 def approved(team, phone, sent_report):
     """The report is approved, and Ali still holds the phone."""
-    approve_report(sent_report.pk, team.hina)
+    approve_report(sent_report.pk, team.sana)
     return team.case
 
 
@@ -95,7 +95,7 @@ def test_signing_key_is_never_replaced(settings):
 
 def test_missing_key_gives_a_plain_message(team, sent_report, settings, tmp_path):
     settings.SIGNING_KEY_FILE = tmp_path / "missing.pem"
-    reply = Browser(team.hina).send("POST", f"reports/{sent_report.pk}/approve")
+    reply = Browser(team.sana).send("POST", f"reports/{sent_report.pk}/approve")
     assert reply.status_code == 409
     assert "signing key" in reply.json()["message"]
 

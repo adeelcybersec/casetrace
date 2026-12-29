@@ -4,6 +4,7 @@ import { ApiError, getCase, registerExhibit } from "../api";
 import { Button, LinkButton } from "../components/Button";
 import { FileField, SelectField, TextField } from "../components/Fields";
 import { file, readForm, text } from "../components/formText";
+import { KINDS } from "../components/format";
 import { Loaded } from "../components/Loaded";
 import { ErrorMessage, PageHeader, Panel, Steps } from "../components/Parts";
 import { useAction } from "../components/useAction";
@@ -11,7 +12,6 @@ import { useLoad } from "../components/useLoad";
 import type { ExhibitFields } from "../types";
 
 const STEPS = ["1. The item", "2. Condition and seal", "3. Photo"];
-const KINDS = ["Mobile phone", "Computer", "Storage device", "Other"];
 const STEP_FIELDS: Record<string, string>[] = [
   { make_model: "Make and model", serial_number: "Serial number", received_from: "Received from" },
   { condition: "Condition", seal_number: "Seal number", storage_place: "Storage place" },

@@ -67,10 +67,10 @@ def test_2_checker_names_the_case_and_the_export_time(export):  # noqa: F811
 )
 def test_3_changed_table_stops_approval(team, sent_report, sql, values):
     change_in_database(sql, values)
-    answer = Browser(team.hina).send("POST", f"reports/{sent_report.pk}/approve")
+    answer = Browser(team.sana).send("POST", f"reports/{sent_report.pk}/approve")
     assert answer.status_code == 409
     assert "E01" in answer.json()["message"]
-    checks = Browser(team.hina).get(f"/api/reports/{sent_report.pk}").json()["checks"]
+    checks = Browser(team.sana).get(f"/api/reports/{sent_report.pk}").json()["checks"]
     assert not checks["custody_unchanged"]
 
 

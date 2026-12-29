@@ -1,9 +1,8 @@
 import { useState } from "react";
-import { useNavigate } from "react-router";
-import { checkHash, examineFile, getFileLink } from "../api";
-import { Button, LinkButton } from "../components/Button";
+import { checkHash, getFileLink } from "../api";
+import { Button } from "../components/Button";
 import { TextField } from "../components/Fields";
-import { count, formatSize } from "../components/format";
+import { formatSize } from "../components/format";
 import { text } from "../components/formText";
 import { InlineForm } from "../components/InlineForm";
 import { Check, ErrorMessage, Panel, StatusTag } from "../components/Parts";
@@ -22,19 +21,14 @@ function Hash({ label, value }: { label: string; value: string }) {
 interface FileCardProps {
   file: DigitalFile;
   canCheck: boolean;
-  /** A reviewer may check a stored file, but may not type a hash. */
-  canType: boolean;
-  canExamine: boolean;
   reload: () => void;
 }
 
-export function FileCard({ file, canCheck, canType, canExamine, reload }: FileCardProps) {
+export function FileCard({ file, canCheck, reload }: FileCardProps) {
   const [typing, setTyping] = useState(false);
   const { run, busy, error } = useAction();
   const outside = file.kind === "OUTSIDE";
   const last = file.hash_checks.at(-1);
-  const navigate = useNavigate();
-  const examined = file.examination;
 
   function close(saved: boolean) {
     setTyping(false);
@@ -59,11 +53,6 @@ export function FileCard({ file, canCheck, canType, canExamine, reload }: FileCa
           A person typed these values from {file.tool}. CaseTrace did not calculate them.
         </p>
       )}
-      {examined && (
-        <Check ok={!examined.alert_count}>
-          Examined: {count(examined.files, "file")}, {examined.deleted} deleted, {count(examined.alert_count, "alert")}
-        </Check>
-      )}
       <ErrorMessage error={error} />
       {typing && (
         <InlineForm
@@ -75,24 +64,18 @@ export function FileCard({ file, canCheck, canType, canExamine, reload }: FileCa
           {(fields) => (
             <>
               <TextField name="sha256" label="SHA-256 hash from the tool" error={fields.sha256} autoFocus />
-              <TextField name="reason" label="When or why" placeholder="For example, before examination" />
+              <TextField name="reason" label="When or why" placeholder="For example, before handing it over" />
             </>
           )}
         </InlineForm>
       )}
       <div className="flex flex-wrap gap-3">
-        {examined && <LinkButton to={`/files/${file.id}/examination`}>Open the examination</LinkButton>}
-        {canExamine && !outside && (
-          <Button look={examined ? "plain" : "main"} disabled={busy} onClick={() => run(() => examineFile(file.id).then(() => navigate(`/files/${file.id}/examination`)))}>
-            {busy ? "Working…" : examined ? "Examine again" : "Examine"}
-          </Button>
-        )}
         {!outside && (
           <Button look="plain" disabled={busy} onClick={() => run(() => getFileLink(file.id).then((link) => window.location.assign(link)))}>
             Download
           </Button>
         )}
-        {canCheck && !typing && (!outside || canType) && (
+        {canCheck && !typing && (
           <Button look="plain" disabled={busy} onClick={() => (outside ? setTyping(true) : run(() => checkHash(file.id).then(reload)))}>
             {outside ? "Record a new hash" : "Check the file now"}
           </Button>

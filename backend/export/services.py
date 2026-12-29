@@ -54,7 +54,7 @@ def closing_checks(case: Case) -> list[dict]:
 
 
 @transaction.atomic
-def close_case(case_id, lead) -> Case:
+def close_case(case_id, manager) -> Case:
     case = lock_case(case_id)
     require_state(case, Case.State.APPROVED)
     missing = [one["text"] for one in closing_checks(case) if not one["met"]]
@@ -62,7 +62,7 @@ def close_case(case_id, lead) -> Case:
         raise Conflict("The case is not ready to close. " + ". ".join(missing) + ".")
     move_case(case, Case.State.CLOSED)
     details = {"exhibits": case.exhibits.count()}
-    entry = append_entry(case_id=case_id, action="CASE_CLOSED", actor=lead, details=details)
+    entry = append_entry(case_id=case_id, action="CASE_CLOSED", actor=manager, details=details)
     make_checkpoint(entry)
     return case
 

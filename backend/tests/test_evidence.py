@@ -14,7 +14,7 @@ from evidence import storage
 from evidence.models import DigitalFile, Exhibit
 from evidence.services import add_file, add_outside_file
 
-from .conftest import PHONE, PNG, Browser, upload
+from .conftest import PHONE, PNG, Browser, make_user, upload
 
 pytestmark = pytest.mark.django_db
 HASH = "ab" * 32
@@ -56,8 +56,18 @@ def test_person_who_registers_is_first_holder(team, both_storages):
 
 
 def test_search_finds_serial_number(team, phone):
-    found = Browser(team.hina).get("/api/cases", {"search": "r58x00"}).json()
+    found = Browser(team.hina).get("/api/cases", {"search": "r58x00"}).json()["results"]
     assert [one["exhibit_count"] for one in found] == [1]
+
+
+def test_evidence_list_shows_only_my_cases(team, phone):
+    found = Browser(team.hina).get("/api/evidence", {"search": "r58x00"}).json()["results"]
+    assert [(one["number"], one["case_number"]) for one in found] == [
+        (phone.number, phone.case.number)
+    ]
+    assert Browser(make_user("Nobody")).get("/api/evidence").json()["results"] == []
+    assert Browser(team.hina).get("/api/evidence", {"kind": "Laptop"}).json()["results"] == []
+    assert Browser(team.hina).get("/api/evidence", {"kind": "Spaceship"}).status_code == 400
 
 
 def test_photo_type_and_size_are_checked(team, settings):
@@ -145,11 +155,11 @@ def test_missing_stored_file_is_reported(team, phone, both_storages):
     assert "missing" in answer.json()["message"]
 
 
-def test_reviewer_cannot_type_a_hash(team, phone):
+def test_analyst_can_type_a_hash(team, phone):
     values = {"name": "phone.E01", "size": 5, "sha256": HASH, "tool": "FTK Imager"}
     file = add_outside_file(phone, team.ali, **values)
     address = f"files/{file.pk}/hash-checks"
-    assert Browser(team.hina).send("POST", address, {"sha256": HASH}).status_code == 403
+    assert Browser(team.hina).send("POST", address, {"sha256": HASH}).json()["matches"]
     assert Browser(team.ali).send("POST", address, {"sha256": HASH}).json()["matches"]
     assert not Browser(team.ali).send("POST", address, {"sha256": "cd" * 32}).json()["matches"]
 
@@ -188,3 +198,9 @@ def test_only_an_open_case_accepts_evidence(team):
         move_case(team.case, state)
         assert register(team.ali, team.case).status_code == 409
     assert not Exhibit.objects.exists()
+
+
+def test_type_must_come_from_the_list(team):
+    answer = register(team.ali, team.case, kind="Toaster")
+    assert answer.status_code == 400
+    assert answer.json()["fields"]["kind"] == "Choose the type."
