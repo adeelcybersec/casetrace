@@ -1,8 +1,7 @@
 """Rules for accounts. Login itself belongs to django-allauth."""
 
-from allauth.account.forms import default_token_generator
-from allauth.account.internal.flows.password_reset import request_password_reset
-from allauth.account.models import EmailAddress
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as WeakPassword
 from django.db import transaction
 from rest_framework.exceptions import ValidationError
 
@@ -13,15 +12,16 @@ from .models import User
 
 
 @transaction.atomic
-def add_user(request, *, name: str, email: str) -> User:
-    """Make an account without a password, and email a link to set one."""
+def add_user(administrator: User, *, name: str, email: str, password: str) -> User:
+    """Make an account with a first password. The person changes it in their profile."""
     if User.objects.filter(email=email.strip().lower()).exists():
         raise ValidationError({"email": "This email already has an account."})
-    user = User.objects.create_user(email, first_name=name)
-    # Nobody knows a password for this account yet, so marking the email as verified is safe.
-    EmailAddress.objects.create(user=user, email=user.email, verified=True, primary=True)
-    request_password_reset(request, user.email, [user], default_token_generator)
-    record(request.user, "USER_ADDED", f"Account made for {name}")
+    try:
+        validate_password(password, User(email=email, first_name=name))
+    except WeakPassword as error:
+        raise ValidationError({"password": error.messages}) from error
+    user = User.objects.create_user(email, password, first_name=name)
+    record(administrator, "USER_ADDED", f"Account made for {name}")
     return user
 
 
@@ -44,10 +44,4 @@ def give_name(user: User, name: str) -> User:
         raise Conflict("Your name is already saved.")
     user.first_name = name
     user.save()
-    return user
-
-
-def set_email_notifications(user: User, allowed: bool) -> User:
-    user.email_notifications = allowed
-    user.save(update_fields=["email_notifications"])
     return user

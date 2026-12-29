@@ -160,7 +160,7 @@ function InviteForm({ reload }: { reload: () => void }) {
   }
   return (
     <form onSubmit={submit} className="grid items-end gap-4 sm:grid-cols-[2fr_1fr_auto]" noValidate>
-      <TextField name="email" label="Email of a person who has signed up" type="email" error={fields.email} />
+      <TextField name="email" label="Email of a person who has an account" type="email" error={fields.email} />
       <RoleChoice name="role" label="Role" />
       <Button type="submit" disabled={busy}>Invite</Button>
       <div className="sm:col-span-3"><ErrorMessage error={error} /></div>

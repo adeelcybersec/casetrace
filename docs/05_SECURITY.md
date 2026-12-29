@@ -26,7 +26,7 @@ S is spoofing, T is tampering, R is repudiation, I is information disclosure, D 
 | No. | Type | Threat | Defence | Test | Req. |
 |---|---|---|---|---|---|
 | T-01 | S | A stranger guesses a password | Lock after three wrong passwords; Argon2 | `test_three_wrong_passwords_lock_the_account` | SR-04, SEC-10 |
-| T-02 | S | A stranger signs up with a victim's email first, then waits for the victim to use Google | Remove the unverified password when Google is linked | `test_google_wipes_password_set_before_email_was_verified` | SR-02 |
+| T-02 | S | A stranger makes an account in another person's name | Nobody can sign up; only an administrator makes accounts (CR-10) | `test_nobody_can_sign_up_or_ask_for_an_email` | SR-01 |
 | T-03 | T | A technician edits a custody entry | Database trigger and linked hashes | `test_custody_rows_are_append_only`, `test_changed_entry_is_named` | SEC-03, SR-20 |
 | T-04 | T | A technician removes the trigger and rebuilds the whole chain, but leaves the checkpoints | Signed checkpoints, with the key outside the database | `test_checkpoint_finds_rebuilt_chain` | SR-26, SEC-08 |
 | T-05 | T | Someone changes the exported file and replaces its key | Signature, and a fingerprint sent separately | `test_replaced_key_is_found` | SR-28 |
@@ -42,16 +42,18 @@ S is spoofing, T is tampering, R is repudiation, I is information disclosure, D 
 | T-15 | E | A team member accepts their own request or gives themselves a higher role | Only the owner answers requests and changes roles | `test_only_the_owner_answers_requests_and_changes_roles` | SR-45 |
 | T-16 | R | A person denies that they logged in or gave a task | Audit log that no address changes | `test_login_and_logout_are_recorded`, `test_nobody_can_change_the_log` | SR-49, SEC-12 |
 | T-17 | I | A person reads the audit log or another person's notices | The whole log is for administrators, and a member sees only entries of their own cases; notices are filtered by recipient | `test_only_an_administrator_reads_the_log`, `test_reading_marks_only_my_own_notices` | SR-49, SR-50 |
-| T-18 | I | An outsider reads the list of all addresses of the server | The API pages exist only while developing, for an administrator | `test_only_an_administrator_sees_the_api_pages` | SEC-01 |
+| T-18 | | Removed by CR-10 (list of all addresses) | | | |
 
 **Risks we accept in version 1.0**
 
-- A stranger can lock another person's password login on purpose with three wrong tries. That person can still use Google or reset the password.
+- A stranger can lock another person's login on purpose with three wrong tries. That person must wait 15 minutes.
+- The administrator knows a new person's first password until that person changes it. The site cannot send email, so it cannot offer a link instead. Nothing forces the change.
+- A forgotten password can be replaced only on the server, with `python manage.py changepassword <email>`.
 - Someone who can write to the database can add a false entry with a correct hash after the last checkpoint. The next checkpoint then signs it. A checkpoint protects only the entries before it.
 - Someone who can edit the database can also delete checkpoints, and then rebuild entries before the next checkpoint is signed. Only a copy kept somewhere else, such as an earlier export, would show it.
 - Someone who controls the running server can use the signing key.
 - The audit log is a normal table. It has no hash chain and no database trigger, so someone who can edit the database can change it. It is not evidence.
-- Pillow has one known weakness without a repaired version. It needs a part that we never use. `changes/CR-02.md` explains it. No real case data is allowed before the team has checked Google login, R2 and the server settings with real accounts.
+- Pillow has one known weakness without a repaired version. It needs a part that we never use. `changes/CR-02.md` explains it. No real case data is allowed before the team has checked the server settings on the real server.
 
 ## 4. Misuse cases
 

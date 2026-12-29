@@ -1,6 +1,5 @@
 """Every address of the application, in one place."""
 
-from django.conf import settings
 from django.urls import include, path, re_path
 
 from accounts import views as accounts
@@ -38,7 +37,6 @@ api = [
         organizations.answer_invitation,
         {"answer": "decline"},
     ),
-    path("me/settings", accounts.my_settings),
     path("notifications", notifications.NotificationList.as_view()),
     path("notifications/read", notifications.read_many),
     path("notifications/<int:notice_id>/read", notifications.read),
@@ -77,29 +75,18 @@ api = [
     path("local-files/<str:token>", evidence.local_file),
 ]
 
+LOGIN_ADDRESSES = "auth/login|auth/session|account/password/change"
+
 urlpatterns = [
     path("api/", include(api)),
-    path("accounts/", include("allauth.urls")),
-    # We do not use these. One of them sets a password without an emailed link.
-    re_path(r"^_allauth/browser/v1/account/", errors.page_not_found),
+    # CaseTrace uses only these three addresses of django-allauth. The others, such as sign-up
+    # and password reset, do not exist here.
+    re_path(rf"^_allauth/(?!browser/v1/({LOGIN_ADDRESSES})$)", errors.page_not_found),
     path("_allauth/", include("allauth.headless.urls")),
     # A mistyped data address must not receive the React page.
-    re_path(r"^(api|accounts|_allauth|assets)/", errors.page_not_found),
+    re_path(r"^(api|_allauth|assets)/", errors.page_not_found),
     re_path(r"", pages.screens),
 ]
-
-if settings.API_DOCS:
-    from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
-
-    from .api_docs import describe
-
-    describe()
-
-    # Before the rule that refuses unknown api/ addresses.
-    urlpatterns[:0] = [
-        path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
-        path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="api-docs"),
-    ]
 
 handler404 = errors.page_not_found
 handler500 = errors.server_error

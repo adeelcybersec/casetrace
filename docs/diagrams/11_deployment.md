@@ -1,6 +1,6 @@
 # Deployment diagram
 
-Where each part runs in production. The demonstration copy runs on Railway, with files on its disk (D-94). R2, Google login and email are optional there.
+Where each part runs in production. The demonstration copy runs on Railway, with files on its disk (D-94). It uses no outside service (CR-10).
 
 ```mermaid
 flowchart LR
@@ -16,27 +16,18 @@ flowchart LR
     subgraph data["Database server"]
         pg[("PostgreSQL 16")]
     end
-    subgraph cloud["Outside services"]
-        r2["Cloudflare R2"]
-        google["Google login"]
-        mail["Email service"]
-    end
     subgraph outside["Outsider's computer"]
         verify["Python and verify.py"]
     end
     browser -->|"HTTPS"| django
-    browser -->|"60-second link"| r2
     key --> django
     django --> pg
-    django --> r2
-    django --> google
-    django --> mail
     browser -.->|"ZIP file, sent by the case manager"| verify
 ```
 
 **Parts, for redrawing in StarUML**
 
-- **Nodes:** User's computer or phone, Server, Database server, Cloudflare R2, Google, Email service, Outsider's computer
+- **Nodes:** User's computer or phone, Server, Database server, Outsider's computer
 - **Execution environments:** Browser, Docker container, Python
 - **Artifacts:** Docker image (Django and the built React files), signing key, `verify.py`, exported ZIP
-- **Connections:** HTTPS from the browser to the server and to R2; PostgreSQL protocol from the server to the database; HTTPS from the server to R2 and Google; SMTP to the email service
+- **Connections:** HTTPS from the browser to the server; PostgreSQL protocol from the server to the database

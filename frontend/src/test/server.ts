@@ -39,7 +39,6 @@ export const me = (person: Person): Me => ({
   can_create_cases: false,
   organization: { id: 1, name: "Invented lab" },
   org_role: "MEMBER",
-  email_notifications: true,
 });
 
 export const phoneCase = (changes: Partial<CaseDetail> = {}): CaseDetail => ({

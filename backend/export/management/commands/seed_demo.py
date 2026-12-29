@@ -2,12 +2,10 @@
 
 import secrets
 
-from allauth.account.models import EmailAddress
 from django.conf import settings
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
-from django.test.utils import override_settings
 
 from accounts.models import User
 from cases.services import add_note, open_case
@@ -41,7 +39,6 @@ def make_person(name: str, password: str, role=OrgRole.MEMBER, lab=None, **extra
     user = User.objects.create_user(
         f"{name.lower()}@example.com", password, first_name=name, **extra
     )
-    EmailAddress.objects.create(user=user, email=user.email, verified=True, primary=True)
     if not user.is_staff:
         lab = lab or Organization.objects.filter(name=LAB).first()
         lab = lab or Organization.objects.create(name=LAB, created_by=user)
@@ -106,9 +103,6 @@ class Command(BaseCommand):
         parser.add_argument("--many", action="store_true", help="Also add 29 cases over a year")
         parser.add_argument("--for", dest="person", help="Email of a person to put in those cases")
 
-    # Outside the transaction, because notices are emailed when it commits. Invented people
-    # must never be written to.
-    @override_settings(EMAIL_BACKEND="django.core.mail.backends.dummy.EmailBackend")
     @transaction.atomic
     def handle(self, *args, **options):
         if not settings.DEBUG:

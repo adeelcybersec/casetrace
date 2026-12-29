@@ -119,17 +119,13 @@ def test_the_list_of_organizations_holds_only_names():
     assert set(lab) == {"id", "name"}
 
 
-def test_the_owner_invites_and_only_the_invited_person_answers(
-    mailoutbox, django_capture_on_commit_callbacks
-):
+def test_the_owner_invites_and_only_the_invited_person_answers():
     owner = new_lab("Rania", "North Lab")
     person, stranger = make_user("Noor", organization=None), make_user("Kamran", organization=None)
     invite = {"email": "NOOR@example.com", "role": "MANAGER"}
-    with django_capture_on_commit_callbacks(execute=True):
-        sent = Browser(owner).send("POST", "organization/invitations", invite)
+    sent = Browser(owner).send("POST", "organization/invitations", invite)
     assert sent.status_code == 201
-    assert [mail.to for mail in mailoutbox] == [["noor@example.com"]]
-    assert "North Lab" in mailoutbox[0].body
+    assert "North Lab" in person.notifications.get().text
     assert Browser(owner).send("POST", "organization/invitations", invite).status_code == 409
     [waiting] = Browser(person).get("/api/organization").json()["invitations"]
     accept = f"invitations/{waiting['id']}/accept"
@@ -160,20 +156,6 @@ def test_inviting_needs_an_account_and_a_person_without_an_organization():
     busy = {"email": taken.email, "role": "MEMBER"}
     assert Browser(owner).send("POST", "organization/invitations", busy).status_code == 409
     assert Browser(taken).send("POST", "organization/invitations", busy).status_code == 403
-
-
-def test_the_owner_is_emailed_unless_they_turned_it_off(
-    mailoutbox, django_capture_on_commit_callbacks
-):
-    owner = new_lab("Rania", "North Lab")
-    with django_capture_on_commit_callbacks(execute=True):
-        ask(make_user("Noor", organization=None), "North Lab")
-    assert [mail.to for mail in mailoutbox] == [[owner.email]]
-    off = Browser(owner).send("PATCH", "me/settings", {"email_notifications": False})
-    assert off.json()["email_notifications"] is False
-    with django_capture_on_commit_callbacks(execute=True):
-        ask(make_user("Saad", organization=None), "North Lab")
-    assert len(mailoutbox) == 1
 
 
 def test_only_the_owner_sees_the_emails_of_members():

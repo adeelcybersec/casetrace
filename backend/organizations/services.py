@@ -164,7 +164,7 @@ def invite(owner, email: str, role: str) -> JoinRequest:
     person = get_user_model().objects.filter(email__iexact=email, is_active=True).first()
     if not person or not person.name:
         raise ValidationError(
-            {"email": "Nobody with this email can be invited. Ask them to sign up."}
+            {"email": "No account has this email. Ask the site administrator to add one."}
         )
     require_no_organization(person)
     try:

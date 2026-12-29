@@ -30,7 +30,7 @@ Say the answers in your own words. An answer that you only remember will not sur
 
 ## Chapter 5: system models
 
-18. **What does the context diagram show?** What is inside the system and what is outside, such as Google, R2 and the outsider who checks the file.
+18. **What does the context diagram show?** What is inside the system and what is outside, such as the forensic tool and the outsider who checks the file.
 19. **Generalization or aggregation?** Generalization is "is a": an exhibit is an evidence item. Aggregation is "has a": a case has evidence items.
 20. **What does the state diagram of a case tell a programmer?** Which moves are allowed. `require_state` refuses all others with 409.
 21. **When is a sequence diagram better than a class diagram?** When the order of messages matters, as in accepting a handover. A class diagram shows structure, not time.
@@ -62,8 +62,8 @@ Say the answers in your own words. An answer that you only remember will not sur
 38. **What is CSRF?** Another website makes the browser send a request with the user's cookie. A secret token that the other site cannot read stops it.
 39. **What stops SQL injection?** Values are sent separately from the command. `docs/demos/` shows the weak form and the safe form.
 40. **What stops cross-site scripting?** React shows text as text, and files are sent as downloads. A front end test puts an `<img>` tag into a note.
-41. **How can a stranger use Google login against you?** The Google button is off in the screens now, but the rule is in the server. The attacker signs up first with the victim's email. When Google later proves the email, the unverified password is removed.
-42. **Why three wrong passwords and not one?** One mistake is normal. The lock can also be misused to keep a person out, so a password reset still works. The Google button is switched off for now.
+41. **Why can nobody sign up?** Custody records name people, so somebody must check who a person is. The site cannot send email, so it could not check an address either. An administrator makes each account, and the person changes the first password.
+42. **Why three wrong passwords and not one?** One mistake is normal. The lock can also be misused to keep a person out, so it ends by itself after 15 minutes.
 
 ## The record
 

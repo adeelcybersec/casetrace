@@ -1,26 +1,21 @@
 """One test for each fault that the review found. The numbers are those in docs/REVIEW.md."""
 
 import json
-from smtplib import SMTPRecipientsRefused
 
 import pytest
 from django.conf import settings as real_settings
-from django.core import mail
-from django.core.management import call_command
 
-from custody.handovers import send_handover
-from custody.models import CustodyEntry, Handover
+from custody.models import CustodyEntry
 from custody.services import append_entry, person
-from evidence.services import add_outside_file, record_outcome, register_exhibit
+from evidence.services import add_outside_file, record_outcome
 from export.checkpoints import check_record
 from export.services import build_export, make_package
 from reports.models import Report
 from reports.pdf import evidence_lines
 
-from .conftest import PHONE, PNG, Browser, upload
+from .conftest import Browser
 from .test_custody import change_in_database
 from .test_export import approved, closed  # noqa: F401
-from .test_reminders import make_older
 from .test_verifier import Export, export  # noqa: F401
 
 pytestmark = pytest.mark.django_db
@@ -122,14 +117,12 @@ def test_6_many_failed_logins_do_not_push_out_a_lock():
     assert real_settings.CACHES["default"]["OPTIONS"]["MAX_ENTRIES"] >= 100_000
 
 
-@pytest.mark.parametrize("address", ["password/change", "email", "providers"])
+@pytest.mark.parametrize("address", ["email", "providers", "authenticators"])
 def test_7_unused_account_addresses_are_closed(team, address):
     path = f"/_allauth/browser/v1/account/{address}"
     data = {"new_password": "another-long-passphrase", "email": "new@example.com"}
     answer = Browser(team.ali).post(path, data, content_type="application/json")
     assert answer.status_code == 404
-    team.ali.refresh_from_db()
-    assert not team.ali.has_usable_password()
 
 
 @pytest.mark.parametrize("name", ["file_id", "sha256"])
@@ -140,24 +133,6 @@ def test_8_review_page_opens_when_the_record_was_changed(team, sent_report, name
     assert answer.status_code == 200
     checks = answer.json()["checks"]
     assert (checks["custody_unchanged"], checks["hashes_match"]) == (False, False)
-
-
-def test_9_one_failed_email_does_not_stop_the_others(team, phone, monkeypatch):
-    second = register_exhibit(team.case.pk, team.ali, photo=upload(PNG), **PHONE)
-    send_handover(phone.pk, team.ali, receiver=team.bilal.pk, purpose="Copy")
-    send_handover(second.pk, team.ali, receiver=team.hina.pk, purpose="Look")
-    make_older(30)
-    really_send = mail.EmailMessage.send
-
-    def refuse_bilal(message, *args, **kwargs):
-        if message.to == [team.bilal.email]:
-            raise SMTPRecipientsRefused({})
-        return really_send(message, *args, **kwargs)
-
-    monkeypatch.setattr(mail.EmailMessage, "send", refuse_bilal)
-    call_command("send_reminders")
-    assert [one.to for one in mail.outbox] == [[team.hina.email]]
-    assert Handover.objects.get(receiver=team.bilal).reminded_at is None  # tried again later
 
 
 @pytest.mark.parametrize("address", ["cases", "people"])

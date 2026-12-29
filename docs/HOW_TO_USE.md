@@ -11,7 +11,7 @@ This guide covers the screens as they are after CR-09: organizations, roles, cas
 | `backend` | `..\.venv\Scripts\python.exe manage.py runserver` |
 | `frontend` | `npm run dev` |
 
-Open http://localhost:5173. While developing, the Swagger page is at http://localhost:8000/api/docs/ for a logged-in site administrator.
+Open http://localhost:5173.
 
 ## 2. Who is who
 
@@ -23,7 +23,6 @@ Made with `python manage.py createsuperuser`. Runs the site, not a team: belongs
 
 - **Users**: add an account, correct a name, switch an account off.
 - **Audit log**: who did what, and when, on the whole site.
-- **Swagger** at `/api/docs/`.
 
 ### Roles in an organization
 
@@ -49,7 +48,7 @@ One person can be an investigator in one case and an analyst in another. Nobody 
 
 ## 3. Join or make an organization
 
-A new person signs up, confirms the email link and gives their name. Without an organization, the only screens are **Join your team**, **Profile** and **Notifications**. On **Join your team** there are three ways in:
+The site administrator adds each new person on the **Users** page, with a name, an email and a first password. The person logs in and changes that password in **Profile**. Without an organization, the only screens are **Join your team**, **Profile** and **Notifications**. On **Join your team** there are three ways in:
 
 1. **Make your own organization.** You become its owner.
 2. **Ask to join** an organization from the list. The list shows names only. Its owner gets a notice and accepts with a role, or refuses.
@@ -57,7 +56,7 @@ A new person signs up, confirms the email link and gives their name. Without an 
 
 When you join one organization, your other waiting requests are cancelled. A person is in one organization only.
 
-The owner invites people from **Organization**, then **Invite a person**. The person must have signed up first.
+The owner invites people from **Organization**, then **Invite a person**. The person must already have an account.
 
 ## 4. A case from start to end
 
@@ -85,23 +84,7 @@ You get a notice when:
 
 The **bell** shows the number of unread notices and the newest five. Click a notice to open its screen. **Mark all as read** clears them. **View all notifications** opens the notifications page, which has pages, an **Unread** filter, check boxes and **Mark selected as read**. New notices also pop up as toasts at the bottom right. More than five stack, with "+N more".
 
-**Profile**, then **Email notifications**, turns the emails on or off. The bell shows every notice either way.
-
-## 6. Email (SMTP)
-
-Without SMTP settings, emails are printed in the Django terminal. To send real emails, put these lines in `.env` and restart the server:
-
-```
-EMAIL_HOST=smtp.gmail.com
-EMAIL_PORT=587
-EMAIL_HOST_USER=your.address@gmail.com
-EMAIL_HOST_PASSWORD=<an app password, not your normal password>
-DEFAULT_FROM_EMAIL=CaseTrace <your.address@gmail.com>
-```
-
-For Gmail, turn on 2-step verification, then make an app password at Google Account, Security, App passwords. `EMAIL_VERIFICATION=off` skips the email link while developing. Remove that line, or set any other value, to require it.
-
-## 7. Invented data for a demonstration
+## 6. Invented data for a demonstration
 
 | Command (in `backend`) | What it adds |
 |---|---|
@@ -111,6 +94,6 @@ For Gmail, turn on 2-step verification, then make an app password at Google Acco
 
 The command prints the password of the people it makes.
 
-## 8. Still to be checked by the team
+## 7. Still to be checked by the team
 
 Click through every screen in a browser, as each role: `TO BE FILLED BY THE TEAM`.

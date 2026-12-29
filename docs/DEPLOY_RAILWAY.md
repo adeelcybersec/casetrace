@@ -14,7 +14,6 @@ Railway builds the `Dockerfile`. It no longer reads a `railway.json` file, so it
    | `DJANGO_ALLOWED_HOSTS` | `${{RAILWAY_PUBLIC_DOMAIN}},healthcheck.railway.app` |
    | `FRONTEND_URL` | `https://${{RAILWAY_PUBLIC_DOMAIN}}` |
    | `DJANGO_BEHIND_PROXY` | `1` |
-   | `STORAGE_BACKEND` | `local` |
    | `POSTGRES_HOST` | `${{Postgres.PGHOST}}` |
    | `POSTGRES_PORT` | `${{Postgres.PGPORT}}` |
    | `POSTGRES_DB` | `${{Postgres.PGDATABASE}}` |
@@ -27,4 +26,4 @@ Railway builds the `Dockerfile`. It no longer reads a `railway.json` file, so it
 6. After the first start, open a shell on the service and run `setpriv --reuid=casetrace --regid=casetrace --init-groups python manage.py seed_organizations`. Write down the password it prints.
 7. Make a safe copy of `/data/signing_key.pem`. Without it, older signatures cannot be made again.
 
-Railway blocks SMTP on every plan below Pro, so new people cannot confirm their email there. The invented people can log in, because their addresses are already confirmed.
+CaseTrace sends no email, so Railway's block on SMTP does not matter (CR-10). A site administrator adds each new person on the **Users** page.

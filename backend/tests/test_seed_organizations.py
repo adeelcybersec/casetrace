@@ -1,7 +1,6 @@
 """The invented organizations: every role, every table, and only on a demonstration server."""
 
 import pytest
-from django.core import mail
 from django.core.management import CommandError, call_command
 from django.db import connection
 
@@ -23,7 +22,7 @@ def empty_tables() -> list:
 
 
 @pytest.mark.django_db(transaction=True)
-def test_every_role_and_every_table_has_data(settings, client):
+def test_every_role_and_every_table_has_data(settings):
     settings.DEBUG = True
     call_command("seed_organizations")
     assert empty_tables() == []
@@ -38,13 +37,10 @@ def test_every_role_and_every_table_has_data(settings, client):
         cases = Case.objects.filter(organization=organization)
         assert set(cases.values_list("state", flat=True)) == set(Case.State.values)
     assert all(check_record(case.pk)["valid"] for case in Case.objects.all())
-    assert mail.outbox == []
     # On the screens the data reads like real work, but every address is an invented one.
     words = Case.objects.values_list("title", "authority", "description")
     assert not any("invented" in text.lower() for case in words for text in case)
     assert not User.objects.exclude(email__endswith="@example.com").exists()
-    # The invented login provider must not disturb the real login page.
-    assert client.get("/_allauth/browser/v1/config").status_code == 200
     with pytest.raises(CommandError):
         call_command("seed_organizations")
 

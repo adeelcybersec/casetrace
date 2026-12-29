@@ -55,21 +55,11 @@ describe("login", () => {
     await screen.findByText(/server cannot be reached/);
   });
 
-  test("an unconfirmed email is explained", async () => {
-    await logInWith({ status: 401, body: {} });
-    await screen.findByText(/Confirm your email first/);
-  });
-
-  test("a password of 11 characters is refused and 12 is accepted", async () => {
-    serve({ "GET /api/me": NOT_LOGGED_IN, [`POST ${AUTH}/signup`]: { status: 401, body: {} } });
-    open("/signup");
-    await user.type(screen.getByLabelText("Email"), "new@example.com");
-    await user.type(screen.getByLabelText(/Password/), "12345678901");
-    await click("Create account");
-    await screen.findByText("Use at least 12 characters.");
-    await user.type(screen.getByLabelText(/Password/), "2");
-    await click("Create account");
-    await screen.findByRole("heading", { name: "Check your email" });
+  test("the login page offers no sign-up and no password reset", async () => {
+    serve({ "GET /api/me": NOT_LOGGED_IN });
+    open("/login");
+    await screen.findByText(/Ask the site administrator/);
+    expect(screen.queryAllByRole("link")).toHaveLength(0);
   });
 
   test("a person without a name is asked for it", async () => {
@@ -275,11 +265,22 @@ describe("organizations", () => {
     expect(screen.getByRole("button", { name: "Decline" })).toBeTruthy();
   });
 
-  test("the email notifications switch is in the profile", async () => {
-    serve({ "GET /api/me": me(ali), "GET /api/cases": { count: 0, page: 1, pages: 1, next: null, previous: null, results: [] } });
+  test("a person changes their password in the profile", async () => {
+    const wrong = [{ message: "Please type your current password.", param: "current_password" }];
+    let answer: object = { status: 400, body: { errors: wrong } };
+    serve({
+      "GET /api/me": me(ali),
+      "GET /api/cases": { count: 0, page: 1, pages: 1, next: null, previous: null, results: [] },
+      "POST /_allauth/browser/v1/account/password/change": () => answer,
+    });
     open("/profile");
-    const toggle = await screen.findByRole("switch", { name: "Email notifications" });
-    expect(toggle.getAttribute("aria-checked")).toBe("true");
+    await user.type(await screen.findByLabelText("Current password"), "old-password");
+    await user.type(screen.getByLabelText(/New password/), "a-long-new-password");
+    await click("Save password");
+    await screen.findByText("Please type your current password.");
+    answer = {};
+    await click("Save password");
+    await screen.findByText("Your new password is saved.");
   });
 });
 

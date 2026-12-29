@@ -2,6 +2,13 @@
 
 These versions are on branches. Nothing is published or deployed yet. The team decides the date: TO BE FILLED BY THE TEAM.
 
+## After 2.0 (CR-10)
+
+- **Removed:** sign-up, "Forgot password?", every email, Google login, Cloudflare R2, the Windows installer and the Swagger page.
+- **Changed:** the site administrator gives a new person their first password.
+- **New:** each person can change their password in the profile.
+- **For the administrator:** run `python manage.py migrate`. Files kept in R2 must be copied to the folder `MEDIA_ROOT` first.
+
 ## 1.6
 
 - **Removed:** examination of files and disk images, recovering deleted files, the readers for emails, browser histories and Windows event logs, Hayabusa, YARA and olevba, "Check a file", the demo cases made with one click, the examination page and the findings page (CR-08). CaseTrace now manages cases, evidence, custody and reports only.

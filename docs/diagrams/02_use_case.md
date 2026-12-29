@@ -11,7 +11,6 @@ flowchart LR
     inv(["Investigator"])
     analyst(["Forensic analyst"])
     out(["Outsider"])
-    google(["Google"])
     subgraph boundary["CaseTrace and its checker"]
         uc1(("UC-01 Log in"))
         uc2(("UC-02 Manage accounts"))
@@ -30,7 +29,6 @@ flowchart LR
     end
     member --- uc1
     member --- uc5
-    google --- uc1
     member --- uc12
     admin --- uc2
     admin --- uc14
@@ -55,7 +53,7 @@ flowchart LR
 **Parts, for redrawing in StarUML**
 
 - **Boundary:** CaseTrace and its checker
-- **Actors:** Team member, Administrator, Organization owner, Case manager, Investigator, Forensic analyst, Outsider, Google
+- **Actors:** Team member, Administrator, Organization owner, Case manager, Investigator, Forensic analyst, Outsider
 - **Actor generalization:** Administrator, Organization owner, Case manager, Investigator and Forensic analyst are kinds of Team member (Mermaid cannot show this clearly, so draw it in StarUML)
 - **Use cases:** UC-01 to UC-14, as named above
 - **Include:** UC-07 to UC-10, UC-08 to UC-10. The arrow points to the included use case.

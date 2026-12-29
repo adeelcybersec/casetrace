@@ -19,7 +19,7 @@ function AccountForm({ account, close }: { account: Account | null; close: (save
     const name = text(form, "name");
     void run(async () => {
       if (account) await updateUser(account.id, { name, is_active: form.has("is_active") });
-      else await addUser(name, text(form, "email"));
+      else await addUser(name, text(form, "email"), text(form, "password"));
       close(true);
     });
   }
@@ -30,6 +30,9 @@ function AccountForm({ account, close }: { account: Account | null; close: (save
         <h2 className="text-xl font-bold">{account ? `Edit ${account.name || account.email}` : "Add user"}</h2>
         <TextField name="name" label="Name" defaultValue={account?.name} error={fields.name} autoFocus />
         {!account && <TextField name="email" label="Email" type="email" error={fields.email} />}
+        {!account && (
+          <TextField name="password" label="First password, at least 12 characters" type="password" autoComplete="new-password" error={fields.password} />
+        )}
         {account && <CheckField name="is_active" label="Account is active" defaultChecked={account.is_active} />}
         <ErrorMessage error={error} />
         <div className="flex flex-wrap gap-3">
@@ -64,13 +67,12 @@ export function UsersPage() {
         {(accounts) => (
           <Table
             label="Users"
-            columns={[["Name", 18], ["Email", 30], ["Login", 22], ["Status", 14], ["", 16]]}
+            columns={[["Name", 26], ["Email", 40], ["Status", 18], ["", 16]]}
             rows={accounts.map((one) => ({
               key: one.id,
               cells: [
                 one.name || "No name yet",
                 one.email,
-                one.login,
                 <StatusTag>{one.is_active ? "Active" : "Disabled"}</StatusTag>,
                 <button type="button" className="-my-2.5 min-h-11 min-w-11 cursor-pointer text-left text-teal underline" onClick={() => setEditing(one)}>
                   Edit<span className="sr-only"> {one.name || one.email}</span>
@@ -82,6 +84,7 @@ export function UsersPage() {
         )}
       </Loaded>
       <p className="max-w-[44em] text-[15px] text-soft">
+        Give a new person their first password yourself, and ask them to change it in their profile.
         Accounts are disabled, never deleted, because old custody records still name these people.
       </p>
     </>

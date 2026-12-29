@@ -17,7 +17,6 @@ from .serializers import (
     ChangeUserInput,
     NameInput,
     NewUserInput,
-    SettingsInput,
     account_data,
     me_data,
     person_data,
@@ -36,13 +35,6 @@ def me(request):
     if request.method == "PATCH":
         user = services.give_name(user, checked(NameInput, request)["name"])
     return Response(me_data(user))
-
-
-@api_view(["PATCH"])
-def my_settings(request):
-    """The person's own choices. Only email notifications for now."""
-    allowed = checked(SettingsInput, request)["email_notifications"]
-    return Response(me_data(services.set_email_notifications(request.user, allowed)))
 
 
 @api_view(["GET"])
@@ -67,9 +59,9 @@ def people(request):
 def users(request):
     require_administrator(request.user)
     if request.method == "POST":
-        user = services.add_user(request, **checked(NewUserInput, request))
+        user = services.add_user(request.user, **checked(NewUserInput, request))
         return Response(account_data(user), status=201)
-    accounts = User.objects.prefetch_related("socialaccount_set").order_by("first_name", "email")
+    accounts = User.objects.order_by("first_name", "email")
     return Response([account_data(user) for user in accounts])
 
 

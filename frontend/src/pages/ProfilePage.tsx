@@ -1,6 +1,9 @@
-import { useCallback, useState } from "react";
+import { useCallback, type FormEvent } from "react";
 import { Link } from "react-router";
-import { getCases, setEmailNotifications } from "../api";
+import { changePassword, getCases } from "../api";
+import { Button } from "../components/Button";
+import { TextField } from "../components/Fields";
+import { readForm, text } from "../components/formText";
 import { CASE_STATES, ORG_ROLES, ROLES } from "../components/format";
 import { useMe } from "../components/Layout";
 import { Loaded } from "../components/Loaded";
@@ -10,30 +13,31 @@ import { useAction } from "../components/useAction";
 import { Table } from "../components/Table";
 import { useLoad } from "../components/useLoad";
 
-function EmailSetting({ allowed }: { allowed: boolean }) {
-  const [on, setOn] = useState(allowed);
-  const { run, busy, error } = useAction();
+function PasswordForm() {
+  const { run, busy, error, fields } = useAction();
   const toast = useToast();
-  const flip = () =>
-    run(() =>
-      setEmailNotifications(!on).then((me) => {
-        setOn(me.email_notifications);
-        toast(me.email_notifications ? "Email notifications are on." : "Email notifications are off.");
-      }),
-    );
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    const form = readForm(event);
+    const page = event.currentTarget;
+    void run(async () => {
+      await changePassword(text(form, "current_password"), text(form, "new_password"));
+      page.reset();
+      toast("Your new password is saved.");
+    });
+  }
+
   return (
-    <Section title="Settings">
-      <Panel>
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <span>
-            <strong id="email-label">Email notifications</strong>
-            <span className="block text-soft">Invitations, requests to join, answers and handover reminders. The dashboard shows them either way.</span>
-          </span>
-          <button type="button" role="switch" aria-checked={on} aria-labelledby="email-label" disabled={busy} onClick={flip} className={`relative h-7 w-12 flex-none cursor-pointer rounded-full transition-colors ${on ? "bg-teal" : "bg-off"}`}>
-            <span className={`absolute top-1 size-5 rounded-full bg-ink transition-all ${on ? "left-6" : "left-1"}`} />
-          </button>
-        </div>
-        <ErrorMessage error={error} />
+    <Section title="Change your password">
+      <Panel className="max-w-[680px]">
+        <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
+          <TextField name="current_password" label="Current password" type="password" autoComplete="current-password" error={fields.current_password} />
+          <TextField name="new_password" label="New password, at least 12 characters" type="password" autoComplete="new-password" error={fields.new_password} />
+          {!Object.keys(fields).length && <ErrorMessage error={error} />}
+          <Button type="submit" disabled={busy}>
+            Save password
+          </Button>
+        </form>
       </Panel>
     </Section>
   );
@@ -49,7 +53,7 @@ export function ProfilePage() {
       <Panel>
         <Facts items={[["Name", me.name], ["Email", me.email], ["Organization", me.organization?.name ?? "None"], ["Role", kind]]} />
       </Panel>
-      <EmailSetting allowed={me.email_notifications} />
+      <PasswordForm />
       <Section title="Your roles in cases">
         <Loaded state={cases}>
           {({ results: all }) => (

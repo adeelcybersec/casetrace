@@ -9,7 +9,7 @@ import { EvidenceListPage } from "./pages/EvidenceListPage";
 import { EvidencePage } from "./pages/EvidencePage";
 import { HandoversPage } from "./pages/HandoversPage";
 import { LoginPage } from "./pages/LoginPage";
-import { NamePage, PasswordForgottenPage, PasswordResetPage, VerifyEmailPage } from "./pages/AccountPages";
+import { NamePage } from "./pages/NamePage";
 import { NewCasePage } from "./pages/NewCasePage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { NotificationsPage } from "./pages/NotificationsPage";
@@ -17,7 +17,6 @@ import { OrganizationPage } from "./pages/OrganizationPage";
 import { ProfilePage } from "./pages/ProfilePage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { ReviewReportPage } from "./pages/ReviewReportPage";
-import { SignUpPage } from "./pages/SignUpPage";
 import { UsersPage } from "./pages/UsersPage";
 import { WriteReportPage } from "./pages/WriteReportPage";
 
@@ -25,11 +24,7 @@ export function App() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
-      <Route path="/signup" element={<SignUpPage />} />
       <Route path="/name" element={<NamePage />} />
-      <Route path="/verify-email/:key" element={<VerifyEmailPage />} />
-      <Route path="/password/reset" element={<PasswordForgottenPage />} />
-      <Route path="/password/reset/:key" element={<PasswordResetPage />} />
       <Route element={<Layout />}>
         <Route path="/" element={<DashboardPage />} />
         <Route path="/cases" element={<CasesPage />} />

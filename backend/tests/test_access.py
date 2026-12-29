@@ -68,7 +68,6 @@ NOT_ABOUT_ONE_CASE = {
     "organization/invitations",
     "invitations/{invitation}/accept",
     "invitations/{invitation}/decline",
-    "me/settings",
     "notifications",
     "notifications/read",
     "notifications/{notice}/read",
